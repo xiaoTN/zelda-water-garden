@@ -15,6 +15,33 @@ const server = createServer();
 const inspect = (page, u = .5, v = .34) => page.evaluate(([x, y]) => SandGarden.inspect(x, y), [u, v]);
 const advance = (page, count, interval = 34) => page.evaluate(([n, ms]) => window.advanceFrames(n, ms), [count, interval]);
 const screenshot = (page, name) => page.screenshot({ path: path.join(out, name + '.png'), scale: 'css' });
+const waitForNoticeToClear = page => page.waitForFunction(() => {
+  const notice = document.querySelector('#notice');
+  return !notice.classList.contains('show') && getComputedStyle(notice).opacity === '0';
+}, null, { polling: 50 });
+
+async function tapProfile(page) {
+  return page.evaluate(() => {
+    const { columns, rows, spacing } = SandField;
+    const { erodedDepth, mobile } = window.browserSandField;
+    const widths = [];
+    let first = -1, last = -1;
+    for (let row = 0; row < rows; row++) {
+      let count = 0;
+      for (let col = 0; col < columns; col++) {
+        if (erodedDepth[row * columns + col] > .006) count++;
+      }
+      if (count) {
+        if (first < 0) first = row;
+        last = row;
+      }
+      widths.push(count * spacing);
+    }
+    return { first, last, upperWidth: Math.max(0, ...widths.slice(first, first + 5)),
+      lowerWidth: Math.max(0, ...widths.slice(first + 7, last + 1)),
+      movingDepth: mobile.reduce((sum, depth) => sum + depth, 0) };
+  });
+}
 
 async function openScene(browser, url, viewport, options = {}) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 2, ...options.context });
@@ -76,6 +103,30 @@ async function run() {
     await screenshot(page, 'sand-before');
 
     const y = Math.round(viewport.height * .34);
+    await page.evaluate(() => {
+      const brush = SandField.Field.prototype.brush;
+      SandField.Field.prototype.brush = function () {
+        window.browserSandField = this;
+        return brush.apply(this, arguments);
+      };
+    });
+    await page.mouse.click(Math.round(viewport.width * .5), y);
+    await advance(page, 6);
+    const tapStart = await tapProfile(page);
+    assert(tapStart.first >= 0 && tapStart.movingDepth > 0);
+    await screenshot(page, 'sand-tap-start');
+    await advance(page, 10);
+    await screenshot(page, 'sand-tap-spreading');
+    await advance(page, 14);
+    const tapFan = await tapProfile(page);
+    assert(tapFan.last > tapStart.last + 8);
+    assert(tapFan.lowerWidth > tapFan.upperWidth * 1.6);
+    assert(tapFan.movingDepth > tapStart.movingDepth * 2);
+    await screenshot(page, 'sand-tap-fan');
+    await page.getByRole('button', { name: '复原沙丘' }).click();
+    await advance(page, 2);
+    await waitForNoticeToClear(page);
+
     await page.mouse.move(157, y);
     await page.mouse.down();
     await page.mouse.move(233, y, { steps: 8 });
@@ -132,14 +183,19 @@ async function run() {
     await page.getByRole('button', { name: '复原沙丘' }).click();
     await advance(page, 2);
     assert.equal((await inspect(page)).steps, 0);
+    await waitForNoticeToClear(page);
     await page.locator('#sand').focus();
     await page.keyboard.press('Space');
     await advance(page, 3);
     assert((await inspect(page)).active);
+    await advance(page, 21, 50);
+    const lowTap = await tapProfile(page);
+    assert(lowTap.last > lowTap.first + 7 && lowTap.lowerWidth > lowTap.upperWidth * 1.45);
+    await screenshot(page, 'sand-tap-fan-low');
     await page.locator('#light').click();
     await advance(page, 2);
     assert.equal(await page.locator('#light-label').textContent(), '暮色');
-    report.portrait = { initial, held, sliding, low, restored };
+    report.portrait = { initial, tapStart, tapFan, held, sliding, low, restored, lowTap };
     await page.close();
 
     const phone = await openScene(browser, local, { width: 320, height: 568 }, {

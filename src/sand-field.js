@@ -9,7 +9,7 @@
   var interval = 1 / 60, restDepth = .00028, repose = .71;
 
   function duneHeight(x, z) {
-    var crest = -1.39 + .17 * x + .32 * Math.sin(x * .54);
+    var crest = -1.39 + .09 * x + .21 * Math.sin(x * .48);
     var distance = z - crest;
     var height = 2.48 + .24 * Math.cos(x * .25);
     if (distance < 0) {
@@ -38,10 +38,19 @@
     this.incoming = new Float32Array(size);
     this.transport = new Float32Array(size);
     this.settled = new Float32Array(size);
+    this.looseDepth = new Float32Array(size);
+    this.erodedDepth = new Float32Array(size);
     this.revision = 0;
     for (var row = 0; row < rows; row++) {
       for (var col = 0; col < columns; col++) {
         this.base[row * columns + col] = duneHeight(minX + col * spacing, minZ + row * spacing);
+      }
+    }
+    for (var z = 1; z < rows - 1; z++) {
+      for (var x = 1; x < columns - 1; x++) {
+        var i = z * columns + x, h = this.base;
+        var slope = Math.hypot(h[i - 1] - h[i + 1], h[i - columns] - h[i + columns]) / (2 * spacing);
+        this.looseDepth[i] = .04 * Math.max(0, Math.min(1, (slope - .29) / .27));
       }
     }
     this.clear();
@@ -51,6 +60,7 @@
     this.bed.fill(0);
     this.mobile.fill(0);
     this.transport.fill(0);
+    this.erodedDepth.fill(0);
     this.surface.set(this.base);
     this.active = false;
     this.accumulator = 0;
@@ -114,6 +124,7 @@
       this.mobile[k + columns + 1] += amount * u * v;
     }
     var changed = transfers.length > 0;
+    if (changed && !this.active) this.erodedDepth.fill(0);
     this.active = this.active || changed;
     return changed;
   };
@@ -142,6 +153,7 @@
   Field.prototype.step = function () {
     var h = this.surface, bed = this.bed, mobile = this.mobile, incoming = this.incoming;
     var settled = this.settled, transport = this.transport;
+    var looseDepth = this.looseDepth, erodedDepth = this.erodedDepth;
     incoming.fill(0);
     settled.fill(0);
     transport.fill(0);
@@ -167,29 +179,37 @@
           settled[i] = -loosened;
         }
         var center = Math.max(0, slope - .13);
-        var left = Math.max(0, (h[i] - h[i + forward - side]) / (spacing * Math.SQRT2) - .17) * .24;
-        var right = Math.max(0, (h[i] - h[i + forward + side]) / (spacing * Math.SQRT2) - .17) * .24;
+        var left = Math.max(0, (h[i] - h[i + forward - side]) / (spacing * Math.SQRT2) - .17) * .55;
+        var right = Math.max(0, (h[i] - h[i + forward + side]) / (spacing * Math.SQRT2) - .17) * .55;
         var weights = center + left + right;
         var deposit = depth * (weights < .04 ? .23 : .016 + .055 * Math.max(0, .5 - slope));
         if (depth < restDepth) deposit = depth;
         settled[i] += deposit;
-        var outflow = (depth - deposit) * Math.min(.39, weights * .55);
+        var outflow = (depth - deposit) * Math.min(.22, weights * .32);
         if (outflow > 0) {
           incoming[i + forward] += outflow * center / weights;
           incoming[i + forward - side] += outflow * left / weights;
           incoming[i + forward + side] += outflow * right / weights;
           transport[i] = outflow;
         }
-        incoming[i] += depth - deposit - outflow;
       }
     }
     var active = false;
     for (var index = 0; index < h.length; index++) {
-      var depthNext = incoming[index];
+      var arrival = incoming[index];
+      var depthNext = arrival + mobile[index] - settled[index] - transport[index];
+      // Grains arriving from uphill entrain a finite surface layer. The smaller
+      // diagonal flows seed the next cells, so the slide fans out as it travels.
+      if (arrival > .00055 && erodedDepth[index] < looseDepth[index]) {
+        var remaining = Math.max(0, .105 + bed[index] + settled[index]);
+        var eroded = Math.min(looseDepth[index] - erodedDepth[index], remaining, (arrival - .00055) * .78);
+        erodedDepth[index] += eroded;
+        settled[index] -= eroded;
+        depthNext += eroded;
+      }
       // Keep mass within the mesh even if a long slide reaches the overscan.
       var boundary = index < columns || index >= h.length - columns ||
         index % columns === 0 || index % columns === columns - 1;
-      if (boundary) depthNext += mobile[index];
       if (depthNext < restDepth || boundary) {
         settled[index] += depthNext;
         depthNext = 0;

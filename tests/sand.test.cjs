@@ -40,6 +40,31 @@ test('a sideways swipe removes a narrow groove and pushes grains ahead in either
   }
 });
 
+test('one touch recruits the sand below it into a growing triangular slide', () => {
+  const field = new Field();
+  const widthAt = (z) => {
+    const start = Math.round((z - minZ) / spacing) * columns;
+    return field.erodedDepth.subarray(start, start + columns).filter(depth => depth > .006).length * spacing;
+  };
+  field.brush(0, -.65, 1);
+  const initial = summarize(field);
+  for (let i = 0; i < 12; i++) field.update(1 / 60);
+  assert(widthAt(-.55) > 0);
+  assert.equal(widthAt(1), 0, 'the front must travel before lower sand is loosened');
+  for (let i = 12; i < 64; i++) field.update(1 / 60);
+  assert(widthAt(2.5) > widthAt(1) * 1.4);
+  assert(widthAt(1) > widthAt(-.55) * 3);
+  assert(summarize(field).mobile > initial.mobile * 5);
+  for (let i = 64; i < 130; i++) field.update(1 / 60);
+  assert(field.active, 'lower sand still moves after two seconds without input');
+  for (let i = 130; i < 360; i++) field.update(1 / 60);
+  assert.equal(field.active, false);
+  assert(Math.abs(summarize(field).total) < .00001);
+  field.brush(0, -.65, 1);
+  for (let i = 0; i < 90; i++) field.update(1 / 60);
+  assert(field.active && widthAt(1) > .28, 'a settled track can be disturbed again');
+});
+
 test('disturbing the slip face starts a mass-conserving slide that widens and settles after release', () => {
   const field = new Field();
   const z = -.2;
