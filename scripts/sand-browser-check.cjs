@@ -20,6 +20,14 @@ const waitForNoticeToClear = page => page.waitForFunction(() => {
   return !notice.classList.contains('show') && getComputedStyle(notice).opacity === '0';
 }, null, { polling: 50 });
 
+const trackSandField = page => page.evaluate(() => {
+  const brush = SandField.Field.prototype.brush;
+  SandField.Field.prototype.brush = function () {
+    window.browserSandField = this;
+    return brush.apply(this, arguments);
+  };
+});
+
 async function tapProfile(page) {
   return page.evaluate(() => {
     const { columns, rows, spacing } = SandField;
@@ -103,13 +111,7 @@ async function run() {
     await screenshot(page, 'sand-before');
 
     const y = Math.round(viewport.height * .34);
-    await page.evaluate(() => {
-      const brush = SandField.Field.prototype.brush;
-      SandField.Field.prototype.brush = function () {
-        window.browserSandField = this;
-        return brush.apply(this, arguments);
-      };
-    });
+    await trackSandField(page);
     await page.mouse.click(Math.round(viewport.width * .5), y);
     await advance(page, 6);
     const tapStart = await tapProfile(page);
@@ -225,6 +227,29 @@ async function run() {
     for (const [u, v] of [[.01, .01], [.99, .01], [.01, .99], [.99, .99]]) assert((await inspect(desktop, u, v)).hit);
     report.desktop = { desktopState, landscape };
     await desktop.close();
+
+    const markedViewport = { width: 848, height: 925 };
+    const upper = await openScene(browser, url, markedViewport, { errors });
+    await trackSandField(upper);
+    report.upperSlope = {};
+    for (const [name, u, v] of [['header-gap', .5, .05], ['left', .25, .20], ['right', .85, .15]]) {
+      const x = Math.round(u * markedViewport.width);
+      const y = Math.round(v * markedViewport.height);
+      assert.equal(await upper.evaluate(([x, y]) => document.elementFromPoint(x, y).id, [x, y]), 'sand', 'bare sand must receive taps');
+      const { hit } = await inspect(upper, x / markedViewport.width, y / markedViewport.height);
+      assert(hit, 'the touch must pick the upper dune');
+      await upper.mouse.click(x, y);
+      await advance(upper, 23);
+      const flow = await tapProfile(upper);
+      const touchedRow = await upper.evaluate(z => (z - SandField.minZ) / SandField.spacing, hit[2]);
+      assert(flow.last > touchedRow + 10 && flow.movingDepth > 0, `upper ${name} sand must loosen further downhill`);
+      report.upperSlope[name] = { hit, touchedRow, flow };
+      await screenshot(upper, 'sand-upper-' + name);
+      await upper.getByRole('button', { name: '复原沙丘' }).click();
+      await advance(upper, 2);
+      await waitForNoticeToClear(upper);
+    }
+    await upper.close();
 
     const unavailable = await openScene(browser, url, viewport, { errors, noWebGL: true });
     assert.equal((await inspect(unavailable)).renderer, 'unavailable');

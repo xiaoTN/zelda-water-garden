@@ -9,21 +9,15 @@
   var interval = 1 / 60, restDepth = .00028, repose = .71;
 
   function duneHeight(x, z) {
-    var crest = -1.39 + .09 * x + .21 * Math.sin(x * .48);
-    var distance = z - crest;
+    var slopeOrigin = -1.39 + .09 * x + .21 * Math.sin(x * .48);
+    var distance = z - slopeOrigin;
     var height = 2.48 + .24 * Math.cos(x * .25);
-    if (distance < 0) {
-      height -= .43 * (Math.hypot(distance, .36) - .36);
-      height += 1.42 * Math.exp(-Math.pow((distance + 4.45 + .25 * x) / 1.88, 2));
-      var rearDune = 1.48 + .47 * Math.cos(x * .34 + z * .6);
-      var farSlope = Math.max(0, Math.min(1, (-z - 4.75) / 2.4));
-      height += Math.max(0, rearDune - height) * farSlope * farSlope * (3 - 2 * farSlope);
-    } else {
-      // A steep slip face rounds off into the shallow apron at its foot.
-      var apron = .73 * Math.log(1 + Math.exp((distance - 4.75) / .73));
-      height -= .025 * distance + .61 * (distance + .38 * Math.expm1(-distance / .38) - apron + .0011);
-    }
-    var ripples = .009 + .028 / (1 + Math.exp((distance + .45) * 2.7));
+    // Continue the slope beyond the top of the view and round it off at the foot.
+    var faceDistance = Math.max(.7, distance);
+    var apron = .73 * Math.log(1 + Math.exp((faceDistance - 4.75) / .73));
+    height -= .025 * faceDistance + .61 * (faceDistance + .38 * Math.expm1(-faceDistance / .38) - apron + .0011);
+    height += .54 * (faceDistance - distance);
+    var ripples = Math.min(.017, .009 + .028 / (1 + Math.exp((distance + .45) * 2.7)));
     var phase = distance * 13.3 + .65 * Math.sin(x * 2.7 + z) + .8 * Math.sin(x * 1.27 - z * .8);
     var undulation = .073 * Math.sin(x * .88 + z * .56) * Math.cos(z * .9 - x * .32);
     return height + undulation + ripples * (Math.sin(phase) + .24 * Math.sin(phase * 2 + .6));

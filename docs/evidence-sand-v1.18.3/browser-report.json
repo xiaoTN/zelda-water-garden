@@ -1,0 +1,210 @@
+{
+  "portrait": {
+    "initial": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": false,
+      "steps": 0,
+      "revision": 1,
+      "drawCalls": 2,
+      "hit": [
+        0,
+        2.350800078187829,
+        -0.5174699515022301
+      ],
+      "bufferWidth": 585,
+      "bufferHeight": 1266
+    },
+    "tapStart": {
+      "first": 75,
+      "last": 83,
+      "upperWidth": 0.56,
+      "lowerWidth": 0.7000000000000001,
+      "movingDepth": 1.0665666575077921
+    },
+    "tapFan": {
+      "first": 75,
+      "last": 104,
+      "upperWidth": 0.7000000000000001,
+      "lowerWidth": 1.9600000000000002,
+      "movingDepth": 6.116859448637115
+    },
+    "held": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": true,
+      "steps": 4,
+      "revision": 67,
+      "drawCalls": 35,
+      "hit": [
+        0,
+        2.2775210702273974,
+        -0.6027018344617643
+      ],
+      "bufferWidth": 585,
+      "bufferHeight": 1266
+    },
+    "sliding": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": true,
+      "steps": 30,
+      "revision": 93,
+      "drawCalls": 48,
+      "hit": [
+        0,
+        2.3120516540176137,
+        -0.562538808814347
+      ],
+      "bufferWidth": 585,
+      "bufferHeight": 1266
+    },
+    "low": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "low",
+      "triangles": 16640,
+      "active": false,
+      "steps": 394,
+      "revision": 457,
+      "drawCalls": 170,
+      "hit": [
+        0,
+        2.323782025187649,
+        -0.5488950430147854
+      ],
+      "bufferWidth": 390,
+      "bufferHeight": 844
+    },
+    "restored": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "low",
+      "triangles": 16640,
+      "active": false,
+      "steps": 394,
+      "revision": 457,
+      "drawCalls": 171,
+      "hit": [
+        0,
+        2.323782025187649,
+        -0.5488950430147854
+      ],
+      "bufferWidth": 390,
+      "bufferHeight": 844
+    },
+    "lowTap": {
+      "first": 80,
+      "last": 106,
+      "upperWidth": 0.42000000000000004,
+      "lowerWidth": 1.8200000000000003,
+      "movingDepth": 3.031314095307607
+    }
+  },
+  "offlineTouch": {
+    "renderer": "webgl",
+    "textureReady": true,
+    "quality": "normal",
+    "triangles": 66560,
+    "active": true,
+    "steps": 24,
+    "revision": 25,
+    "drawCalls": 14,
+    "hit": [
+      0,
+      2.0987061735014523,
+      -0.16427433870588004
+    ],
+    "bufferWidth": 480,
+    "bufferHeight": 852
+  },
+  "desktop": {
+    "desktopState": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": true,
+      "steps": 28,
+      "revision": 29,
+      "drawCalls": 16,
+      "hit": [
+        0,
+        2.3447518542466987,
+        -0.5245047289836862
+      ],
+      "bufferWidth": 1788,
+      "bufferHeight": 1118
+    },
+    "landscape": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": true,
+      "steps": 38,
+      "revision": 39,
+      "drawCalls": 21,
+      "hit": [
+        0,
+        2.3447518542466987,
+        -0.5245047289836862
+      ],
+      "bufferWidth": 1788,
+      "bufferHeight": 1118
+    }
+  },
+  "upperSlope": {
+    "header-gap": {
+      "hit": [
+        0,
+        3.617846542159941,
+        -2.6933431791147804
+      ],
+      "touchedRow": 60.761834434894425,
+      "flow": {
+        "first": 62,
+        "last": 83,
+        "upperWidth": 0.9800000000000001,
+        "lowerWidth": 1.6800000000000002,
+        "movingDepth": 5.207640206150245
+      }
+    },
+    "left": {
+      "hit": [
+        -1.8872135707259696,
+        2.8053443214219866,
+        -1.7431789074063015
+      ],
+      "touchedRow": 67.54872208995499,
+      "flow": {
+        "first": 64,
+        "last": 90,
+        "upperWidth": 0.42000000000000004,
+        "lowerWidth": 1.54,
+        "movingDepth": 5.541422116919421
+      }
+    },
+    "right": {
+      "hit": [
+        2.5824998096020626,
+        3.2151407143185597,
+        -1.8345246534508117
+      ],
+      "touchedRow": 66.89625247535135,
+      "flow": {
+        "first": 69,
+        "last": 86,
+        "upperWidth": 0.8400000000000001,
+        "lowerWidth": 1.12,
+        "movingDepth": 2.3237978804681916
+      }
+    }
+  }
+}

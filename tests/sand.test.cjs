@@ -93,6 +93,26 @@ test('disturbing the slip face starts a mass-conserving slide that widens and se
   assert.deepEqual(field.surface, field.base);
 });
 
+test('tapping either side of the upper slope carries sand down the visible dune', () => {
+  const camera = new Camera(848 / 925, [0, 8.9, 7.1], [0, 1.05, 0], 43);
+  for (const [u, v] of [[.25, .20], [.85, .15]]) {
+    const field = new Field();
+    const height = (x, z) => field.height(x, z, 1);
+    const hit = intersect(camera, u, v, height);
+    assert(hit, 'the upper sand must be pickable');
+    field.brush(hit[0], hit[2], 1);
+    for (let i = 0; i < 70; i++) field.update(1 / 60);
+    const flowsDownScreen = field.erodedDepth.some((depth, index) => {
+      if (depth < .006) return false;
+      const x = minX + (index % columns) * spacing;
+      const z = minZ + Math.floor(index / columns) * spacing;
+      const screen = camera.project([x, height(x, z), z]);
+      return screen.u >= 0 && screen.u <= 1 && screen.v > v + .15 && screen.v < 1;
+    });
+    assert(flowsDownScreen, `sand touched at ${u}, ${v} should loosen visible sand further downhill`);
+  }
+});
+
 test('both mesh tiers pick the same triangles they render, including after deformation', () => {
   const field = new Field();
   const camera = new Camera(390 / 844, [0, 8.9, 7.1], [0, 1.05, 0], 43);
