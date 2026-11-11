@@ -128,7 +128,7 @@ test('wave-driven paper boat drift is consistent across frame rates and real rip
   for(let i=0;i<100;i++){field.step();boats.update(1/60,i/60,true);moved=Math.max(moved,Math.hypot(b.u-.54,b.v-.49));}
   assert(moved>.0001,'actual wave propagation displaces a resting boat without any finger impulse');
 });
-test('boat footprint stays on screen and avoids other boats and rocks during dragging and resize',()=>{
+test('boat placement requires a visible footprint and dragging preserves collision checks',()=>{
   const boats=new PaperBoats();boats.attach(.462,null,()=>false);
   assert.equal(boats.add(0,.49),null);const first=boats.add(.4,.49);assert(first);assert.equal(boats.add(.4,.49),null);
   const second=boats.add(.7,.49);assert(second);
@@ -137,6 +137,32 @@ test('boat footprint stays on screen and avoids other boats and rocks during dra
   boats.clear();boats.attach(.462,null,()=>false);assert.equal(boats.items.length,0);
   for(let v=.3;v<.8;v+=.1)for(let u=.2;u<.9;u+=.2)boats.add(u,v);
   assert.equal(boats.items.length,boatLimit);assert.equal(boats.geometry().length,boatLimit*boatTriangles*33);
+});
+
+test('a released boat leaves the water viewport and is removed once its hull is outside',()=>{
+  const boats=new PaperBoats();boats.attach(1,null,()=>false);
+  const boat=boats.add(.93,.49);assert(boat);
+  boats.drag(boat,1.005,.49,0);
+  assert.equal(boats.pruneOffscreen(),false,'keep the boat while its stern is still visible');
+  boats.launch(boat,1.5,0);
+  for(let i=0;i<80&&boats.items.length;i++){boats.update(1/60,i/60,true);boats.pruneOffscreen();}
+  assert.equal(boats.items.length,0);
+  assert.equal(boats.geometry().length,0);
+  assert.equal(boat.vx,0);
+});
+
+test('offscreen stones release their bodies while a new stone can enter above its target',()=>{
+  const stones=new FallingStones();stones.attach(1,{heightAt:()=>-.22});
+  const stone=stones.add(.5,.19,()=>.5);assert(stone);
+  const body=stone.body;
+  assert.equal(stones.pruneOffscreen(),false,'keep the intended fall from above');
+  body.position.set(1.02,.2,0);stones.sync(stone);
+  assert.equal(stones.pruneOffscreen(),false,'keep the part of the stone that is still visible');
+  body.position.x=1.5;stones.sync(stone);
+  assert(stones.pruneOffscreen());
+  assert(!stones.world.bodies.includes(body));
+  assert.equal(stones.geometry(false).length,0);
+  assert.equal(stones.geometry(true).length,0);
 });
 
 test('rain ripples stay local and disappear before a finger wave settles',()=>{

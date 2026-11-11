@@ -199,7 +199,15 @@
     gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,this.textures[3]);gl.uniform1i(U.uSnowNormal,3);
     gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,this.textures[4]);gl.uniform1i(U.uLand,4);gl.uniform1f(U.uLandAspect,this.aspect);
     gl.uniform1i(U.uTracks,1);gl.uniform2f(U.uFieldDomain,field.origin,field.span);gl.uniformMatrix4fv(U.uCamera,false,this.camera.matrix);gl.uniform1f(U.uAspect,this.aspect);gl.uniform1f(U.uCloud,kind==='cloud'?1:0);gl.uniform2f(U.uFlow,clouds.flowX,clouds.flowY);gl.uniform1f(U.uTime,time||0);gl.uniform1f(U.uLight,light);gl.uniform1f(U.uObject,0);
-    this.shadowData.fill(0);if(kind==='snow')for(i=0;i<snow.balls.length;i++)this.shadowData.set(this.ballPosition(snow.balls[i]),i*4);
+    this.shadowData.fill(0);
+    if(kind==='snow')for(i=0;i<snow.balls.length;){
+      var ballPosition=this.ballPosition(snow.balls[i]);
+      if(this.camera.excludesSphere(ballPosition)){
+        snow.stopBall(snow.balls[i]);snow.balls.splice(i,1);
+      }else{
+        this.shadowData.set(ballPosition,i*4);i++;
+      }
+    }
     gl.uniform4fv(U['uShadows[0]'],this.shadowData);gl.uniform1f(U.uShadowCount,kind==='snow'?snow.balls.length:0);
     this.count=0;this.drawCalls=0;
     if(kind==='cloud'){

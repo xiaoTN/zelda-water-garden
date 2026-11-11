@@ -6,6 +6,13 @@
     // All visible coordinates are water; only invalid or off-screen input is dry.
     return Number.isFinite(u) && Number.isFinite(v) && u >= 0 && u <= 1 && v >= 0 && v <= 1 ? -1 : 1;
   }
+  function waterClip(x, y, z, aspect, margin) {
+    // Match the orthographic water camera. Positive margin includes a sphere's
+    // radius, and negative margin tests whether that sphere is fully inside.
+    var v = z * .4330127 - y * .25, halfHeight = .5 + margin * .5;
+    return (x < -aspect - margin ? 1 : 0) | (x > aspect + margin ? 2 : 0) |
+      (v < -halfHeight ? 4 : 0) | (v > halfHeight ? 8 : 0);
+  }
   function WaveField(width, height, aspect) {
     this.width = width; this.height = height; this.aspect = aspect || 1;
     this.current = new Float32Array(width * height);
@@ -173,6 +180,6 @@
       mesh.dynamics[i] = field.sample(u,v);
     }
   }
-  root.WaterCore = { WaveField: WaveField, shore: shore, clamp: clamp, rainRadius: rainRadius, bufferSize: bufferSize, seededRandom: seededRandom, waterMesh: waterMesh, updateMesh: updateMesh };
+  root.WaterCore = { WaveField: WaveField, shore: shore, clamp: clamp, rainRadius: rainRadius, bufferSize: bufferSize, seededRandom: seededRandom, waterMesh: waterMesh, updateMesh: updateMesh, waterClip: waterClip };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.WaterCore;
 }(typeof window !== 'undefined' ? window : global));

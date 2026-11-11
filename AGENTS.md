@@ -18,6 +18,7 @@ This is an independent Xiaohongshu offline H5 mini-tool repository. It can be cl
 
 - Build the playable world with real WebGL 3D geometry, world-space lighting, depth testing, and a camera. Snowballs must be sphere meshes; snow and clouds must have spatial depth and deform in world space. Canvas 2D, CSS gradients, and painted sprites must not substitute for these objects.
 - Resolve pointer interactions against the 3D scene. Keep object placement, rolling, surface contact, shadows, and occlusion consistent with the same world coordinates.
+- Offscreen cleanup: reject placements outside the viewport. Delete player-created objects once their full projected bounds leave the viewport, and release their physics bodies, collision data, and pointer references. Allow deliberate entrances aimed at a visible landing point.
 - Reduce resolution, geometry, and optional effects on slow devices. If 3D is unavailable, show an explicit unavailable/recovery state rather than a simulated 2D game. DOM/CSS remain appropriate for interface controls.
 - When changing rendering, validate geometry and camera picking as well as screenshots, interactions, context recovery, and both quality tiers before release.
 

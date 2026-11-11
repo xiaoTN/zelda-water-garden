@@ -66,12 +66,6 @@
     var ground=new C.Body({mass:0,shape:new C.Heightfield(data,{elementSize:step}),collisionFilterGroup:1,collisionFilterMask:2});
     ground.position.set(x0,0,z0);ground.quaternion.setFromEuler(-Math.PI/2,0,0);world.addBody(ground);
     // Use a single support surface: an overlapping floor makes compressed contacts alternate.
-    // Scene bounds sit outside the visible garden, preventing fast impacts from leaving the terrain.
-    var bounds=[[-aspect*1.06,0,0,Math.PI/2],[aspect*1.06,0,0,-Math.PI/2],[0,0,-1.25,0],[0,0,1.25,Math.PI]];
-    for(var wall=0;wall<bounds.length;wall++){
-      var bound=bounds[wall],barrier=new C.Body({mass:0,shape:new C.Plane(),collisionFilterGroup:1,collisionFilterMask:2});
-      barrier.position.set(bound[0],bound[1],bound[2]);barrier.quaternion.setFromEuler(0,bound[3],0);world.addBody(barrier);
-    }
     if(terrain)for(var r=0;r<terrain.rocks.length;r++){
       var rock=terrain.rocks[r],points=[],keys={},cx=(rock.u-.5)*aspect*2,cz=(rock.v-.5)*2/.8660254,cy=(rock.base+rock.top)*.5;
       for(var at=rock.start*stride;at<(rock.start+rock.count)*stride;at+=stride){
@@ -151,11 +145,8 @@
   Stones.prototype.add=function(u,v,random){
     random=random||Math.random;
     if(!this.world||core.shore(u,v)>-.10||this.bed.heightAt(u,v)>-.025)return false;
-    if(this.items.length>=limit){
-      var oldest=this.items[0];
-      this.world.removeBody(oldest.body);this.items.shift();
-    }
-    var s={u:u,v:v,size:.075+random()*.11,tall:1.85+random()*.4,seed:Math.floor(random()*1000000)+1,angle:random()*6.28,entered:false,settled:false};
+    if(this.items.length>=limit)this.removeAt(0);
+    var s={u:u,v:v,size:.075+random()*.11,tall:1.85+random()*.4,seed:Math.floor(random()*1000000)+1,angle:random()*6.28,entered:false,settled:false,seen:false};
     var y=Math.max(1.5,v*4+.25);
     for(var i=0;i<this.items.length;i++){
       var other=this.items[i],dx=(u-other.u)*this.aspect*2,dz=(v-other.v)*2/.8660254;
@@ -163,6 +154,31 @@
     }
     this.createBody(s,y);s.body.angularVelocity.set((random()-.5)*.8,(random()-.5)*.7,(random()-.5)*.8);
     this.sync(s);this.items.push(s);this.revision++;return s;
+  };
+  Stones.prototype.removeAt=function(index){
+    var body=this.items[index].body;
+    this.world.removeBody(body);body.waterStone=null;
+    this.items.splice(index,1);this.revision++;
+  };
+  Stones.prototype.pruneOffscreen=function(){
+    var count=this.items.length,p=this.vector,aspect=this.aspect;
+    for(var i=count-1;i>=0;i--){
+      var s=this.items[i],b=s.body,pos=b.position,r=b.boundingRadius;
+      if(!core.waterClip(pos.x,pos.y,pos.z,aspect,-r)){s.seen=true;continue;}
+      var clip=core.waterClip(pos.x,pos.y,pos.z,aspect,r);
+      if(!clip){
+        var vertices=b.shapes[0].vertices;clip=15;
+        for(var j=0;j<vertices.length&&clip;j++){
+          b.quaternion.vmult(vertices[j],p);
+          clip&=core.waterClip(pos.x+p.x,pos.y+p.y,pos.z+p.z,aspect,0);
+        }
+      }
+      if(!clip){s.seen=true;continue;}
+      // A new stone can start above its visible landing point.
+      if(clip===4&&!s.seen&&!s.entered&&b.velocity.y<=0&&core.shore(s.u,s.v)<0)continue;
+      this.removeAt(i);
+    }
+    return count!==this.items.length;
   };
   Stones.prototype.update=function(dt,onEvent){
     if(!this.world||!this.items.length||dt<=0)return;

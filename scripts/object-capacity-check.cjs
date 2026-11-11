@@ -44,6 +44,56 @@ const out=path.join(__dirname,'../docs/evidence-v'+require('../package.json').ve
       });
       assert(boats.held&&boats.detached);assert.equal(boats.active,0);assert.equal(boats.state.boats.length,12);assert.equal(boats.state.boatTriangles,672);assert.equal(boats.notice,false);
       await page.screenshot({path:path.join(out,'object-replacement-boats-'+(low?'low':'normal')+'.png')});
+      const boatExit=await page.evaluate(()=>{
+        const system=capacityBoats,c=document.getElementById('water');system.clear();
+        const boat=system.add(.93,.49),start=system.inspect()[0];
+        capacitySend(c,'pointerdown',103,start.screenU,start.screenV);
+        capacitySend(c,'pointermove',103,1.01,start.screenV);advanceFrames(2);
+        const partlyVisible=boat.u>1&&system.items.includes(boat);
+        capacitySend(c,'pointermove',103,1.24,start.screenV);advanceFrames(2);
+        const state=WaterGarden.inspect();
+        capacitySend(c,'pointerup',103,1.24,start.screenV);
+        return {partlyVisible,removed:state.boats.length===0&&state.boatTriangles===0&&!boat.held,activePointers:state.activePointers};
+      });
+      assert(boatExit.partlyVisible&&boatExit.removed);assert.equal(boatExit.activePointers,0);
+      await page.locator('[data-mode="leaf"]').click();
+      const leafCount=await page.evaluate(()=>WaterGarden.inspect().leaves);
+      await page.evaluate(()=>{
+        const c=document.getElementById('water');
+        capacitySend(c,'pointerdown',104,1.02,.47);capacitySend(c,'pointerup',104,1.02,.47);
+      });
+      assert.equal(await page.evaluate(()=>WaterGarden.inspect().leaves),leafCount);
+      await page.evaluate(()=>{
+        const c=document.getElementById('water');
+        capacitySend(c,'pointerdown',104,.99,.47);capacitySend(c,'pointerup',104,.99,.47);
+      });
+      assert.equal(await page.evaluate(()=>WaterGarden.inspect().leaves),leafCount+1);
+      await page.locator('[data-mode="touch"]').click();
+      const leafExit=await page.evaluate(()=>{
+        const c=document.getElementById('water');
+        capacitySend(c,'pointerdown',105,.86,.47);capacitySend(c,'pointermove',105,.99,.47);
+        capacitySend(c,'pointerup',105,.99,.47);advanceFrames(70);
+        return WaterGarden.inspect().leaves;
+      });
+      assert.equal(leafExit,leafCount,'the player leaf should float out and leave the active list');
+      await page.locator('[data-mode="stone"]').click();
+      const stoneExit=await page.evaluate(()=>{
+        const c=document.getElementById('water'),add=WaterStones.System.prototype.add;
+        let system;
+        WaterStones.System.prototype.add=function(u,v){system=this;return add.call(this,u,v,()=>.5);};
+        capacitySend(c,'pointerdown',106,.24,.18);capacitySend(c,'pointerup',106,.24,.18);
+        WaterStones.System.prototype.add=add;
+        advanceFrames(4);
+        const stone=system.items[0],kept=!!stone;
+        for(let i=0;i<40&&!stone.settled;i++)advanceFrames(10);
+        const landed=stone.entered&&stone.settled;
+        const body=stone.body;body.position.x=system.aspect+body.boundingRadius+.15;system.sync(stone);
+        advanceFrames(3);
+        const state=WaterGarden.inspect();
+        return {kept,landed,entered:stone.entered,settled:stone.settled,
+          removed:state.stones.length===0&&state.stoneDepth===null&&!system.world.bodies.includes(body)};
+      });
+      assert(stoneExit.kept&&stoneExit.landed&&stoneExit.removed,JSON.stringify(stoneExit));
       await page.locator('[data-scene="snow"]').click();await page.evaluate(()=>advanceFrames(60));await page.locator('[data-nature="2"]').click();
       const snow=await page.evaluate(()=>{
         const s=capacitySurface,snow=s.snow,c=document.getElementById('nature');snow.clear();snow.tuning.growth=0;
@@ -59,9 +109,20 @@ const out=path.join(__dirname,'../docs/evidence-v'+require('../package.json').ve
       });
       assert(snow.held&&snow.kept&&snow.staleStopped&&snow.picked);assert.equal(snow.active,1);assert.equal(snow.state.activePointers,0);assert.equal(snow.state.ballMeshes,12);assert.equal(snow.notice,false);assert(snow.state.triangles<=(low?50000:100000));
       await page.screenshot({path:path.join(out,'object-replacement-snow-'+(low?'low':'normal')+'.png')});
-      reports.push({quality:low?'low':'normal',boats,snow});await page.close();
+      const snowExit=await page.evaluate(()=>{
+        const surface=capacitySurface,snow=surface.snow,c=document.getElementById('nature');snow.clear();
+        const ball=snow.ball(.38,.52,.012*Math.min(surface.aspect,1));
+        const start=surface.camera.project(surface.ballPosition(ball));
+        capacitySend(c,'pointerdown',203,start.u,start.v);const held=NatureGarden.inspect().activePointers===1;
+        capacitySend(c,'pointermove',203,-.28,start.v);advanceFrames(3);
+        const state=NatureGarden.inspect();
+        capacitySend(c,'pointerup',203,-.28,start.v);
+        return {held,removed:!snow.balls.includes(ball)&&state.ballMeshes===0,activePointers:state.activePointers};
+      });
+      assert(snowExit.held&&snowExit.removed);assert.equal(snowExit.activePointers,0);
+      reports.push({quality:low?'low':'normal',boats,snow,boatExit,leafExit,stoneExit,snowExit});await page.close();
     }
     assert.deepEqual(errors,[]);fs.writeFileSync(path.join(out,'object-capacity-report.json'),JSON.stringify({browser:await browser.version(),errors,reports},null,2)+'\n');
-    console.log('Object capacity checks passed: silent FIFO boat/snow replacement, held-object cleanup, stale pointer release, real sphere picking and both geometry tiers.');
+    console.log('Object checks passed: capacity replacement, offscreen removal, body and pointer cleanup, and both geometry tiers.');
   }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

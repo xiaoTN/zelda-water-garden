@@ -29,6 +29,13 @@
     var a=this.matrix,w=a[3]*p[0]+a[7]*p[1]+a[11]*p[2]+a[15];
     return {u:((a[0]*p[0]+a[4]*p[1]+a[8]*p[2]+a[12])/w+1)/2,v:(1-(a[1]*p[0]+a[5]*p[1]+a[9]*p[2]+a[13])/w)/2};
   };
+  Camera.prototype.excludesSphere=function(sphere) {
+    var offset=[sphere[0]-this.eye[0],sphere[1]-this.eye[1],sphere[2]-this.eye[2]], radius=sphere[3];
+    var depth=dot(offset,this.forward), horizontal=this.tan*this.aspect, vertical=this.tan;
+    return depth+radius<.1 || depth-radius>80 ||
+      Math.abs(dot(offset,this.right))-depth*horizontal>radius*Math.hypot(1,horizontal) ||
+      Math.abs(dot(offset,this.up))-depth*vertical>radius*Math.hypot(1,vertical);
+  };
   function intersect(camera,u,v,height) {
     var ray=camera.ray(u,v),o=ray.origin,d=ray.direction,previous=0;
     // Find the first surface crossing, then refine: steep ridges still pick the visible face.

@@ -58,7 +58,7 @@
     b.pitch=tilt((this.height(b.u+c*s/(2*this.aspect),b.v-n*s*slope)-this.height(b.u-c*s/(2*this.aspect),b.v+n*s*slope))/(2*s));
     b.roll=tilt((this.height(b.u+n*s/(2*this.aspect),b.v+c*s*slope)-this.height(b.u-n*s/(2*this.aspect),b.v-c*s*slope))/(2*s));
   };
-  System.prototype.clearAt = function (u,v,angle,ignore) {
+  System.prototype.clearAt = function (u,v,angle,ignore,allowExit) {
     var s=this.size(),c=Math.cos(angle),n=Math.sin(angle);
     var x0=(u-.5)*2*this.aspect,z0=(v-.5)/slope;
     for(var i=0;i<6;i++){var p=points[i];this.hullA[i*2]=x0+p[0]*s*c+p[2]*s*n;this.hullA[i*2+1]=z0-p[0]*s*n+p[2]*s*c;}
@@ -67,7 +67,7 @@
       var x=x0,z=z0;
       if(i<18){var at=Math.floor(i/3)*2,next=(at+2)%12,f=(i%3)/3;x=this.hullA[at]*(1-f)+this.hullA[next]*f;z=this.hullA[at+1]*(1-f)+this.hullA[next+1]*f;}
       var a=.5+x/(2*this.aspect),b=.5+z*slope;
-      if(core.shore(a,b)>-.045 || this.obstacle(a,b))return false;
+      if((!allowExit && core.shore(a,b)>-.045) || this.obstacle(a,b))return false;
     }
     for(i=0;i<this.items.length;i++){
       var other=this.items[i];if(other===ignore || Math.hypot((u-other.u)*2*this.aspect,(v-other.v)/slope)>s*2.4)continue;
@@ -88,8 +88,14 @@
   System.prototype.add = function (u,v) {
     var angle=-.2,oldest=this.items.length>=limit?this.items[0]:null;
     if(!isFinite(u+v) || !this.clearAt(u,v,angle,oldest))return null;
-    if(oldest){oldest.vx=0;oldest.vz=0;oldest.flowX=0;oldest.flowZ=0;oldest.held=false;this.items.shift();}
+    if(oldest)this.removeAt(0);
     var b={id:++this.serial,u:u,v:v,angle:angle,vx:0,vz:0,flowX:0,flowZ:0,held:false,pitch:0,roll:0};this.items.push(b);this.pose(b);return b;
+  };
+  System.prototype.removeAt = function (index) {
+    var boat=this.items[index];
+    boat.vx=boat.vz=boat.flowX=boat.flowZ=0;
+    boat.held=false;
+    this.items.splice(index,1);
   };
   System.prototype.stopMotion = function () { for(var i=0;i<this.items.length;i++){this.items[i].vx=0;this.items[i].vz=0;this.items[i].flowX=0;this.items[i].flowZ=0;this.items[i].held=false;} };
   System.prototype.clear = function () { this.items.length=0; };
@@ -113,14 +119,14 @@
     var target=typeof heading==='number'&&isFinite(heading)?heading:distance>this.size()*.006?Math.atan2(-dz,dx):startAngle,turn=angleDelta(startAngle,target);
     var steps=Math.max(1,Math.ceil(distance/(this.size()*.18)),Math.ceil(Math.abs(turn)/.10));
     b.vx=0;b.vz=0;
-    for(var i=1;i<=steps;i++){var a=startU+(u-startU)*i/steps,d=startV+(v-startV)*i/steps,angle=startAngle+turn*i/steps;if(!this.clearAt(a,d,angle,b))break;b.u=a;b.v=d;b.angle=angle;}
+    for(var i=1;i<=steps;i++){var a=startU+(u-startU)*i/steps,d=startV+(v-startV)*i/steps,angle=startAngle+turn*i/steps;if(!this.clearAt(a,d,angle,b,true))break;b.u=a;b.v=d;b.angle=angle;}
     b.angle=Math.atan2(Math.sin(b.angle),Math.cos(b.angle));
     this.pose(b);return Math.hypot((b.u-startU)*2*this.aspect,(b.v-startV)/slope);
   };
   function angleDelta(from,to){return Math.atan2(Math.sin(to-from),Math.cos(to-from));}
   System.prototype.turn = function(b,target){
     var start=b.angle,delta=angleDelta(start,target),steps=Math.max(1,Math.ceil(Math.abs(delta)/.10));
-    for(var i=1;i<=steps;i++){var angle=start+delta*i/steps;if(!this.clearAt(b.u,b.v,angle,b)){this.pose(b);return false;}b.angle=angle;}
+    for(var i=1;i<=steps;i++){var angle=start+delta*i/steps;if(!this.clearAt(b.u,b.v,angle,b,true)){this.pose(b);return false;}b.angle=angle;}
     b.angle=Math.atan2(Math.sin(b.angle),Math.cos(b.angle));this.pose(b);return true;
   };
   System.prototype.launch = function (b,vx,vz) {
@@ -172,6 +178,20 @@
       out[i*3]=b.x+x1*c+z1*n;out[i*3+1]=b.y+y2;out[i*3+2]=b.z-x1*n+z1*c;
     }
     return out;
+  };
+  System.prototype.pruneOffscreen = function () {
+    var count=this.items.length, radius=this.size()*2.1, aspect=this.aspect;
+    for(var i=count-1;i>=0;i--){
+      var b=this.items[i];
+      if(!core.waterClip(b.x,b.y,b.z,aspect,-radius))continue;
+      var clip=core.waterClip(b.x,b.y,b.z,aspect,radius);
+      if(!clip){
+        var vertices=this.transformed(b);clip=15;
+        for(var j=0;j<vertices.length&&clip;j+=3)clip&=core.waterClip(vertices[j],vertices[j+1],vertices[j+2],aspect,0);
+      }
+      if(clip)this.removeAt(i);
+    }
+    return count!==this.items.length;
   };
   System.prototype.geometry = function () {
     var at=0,out=this.vertices;

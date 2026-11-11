@@ -207,10 +207,10 @@
     if (sceneTransition.phase !== 'idle') return;
     if (!stoneAudio || !stoneAudio.play(.9)) sound(.9,true);
   }
-  function addLeaf(u, v) {
+  function addLeaf(u, v, playerCreated) {
     if (core.shore(u, v) > -.06) return;
     if (leaves.length >= 18) leaves.shift();
-    leaves.push({ u: u, v: v, vx: 0, vy: 0, angle: Math.random() * 6.28, turn: (Math.random() - .5) * .6, size: 10 + Math.random() * 5, hue: Math.random() });
+    leaves.push({ u: u, v: v, vx: 0, vy: 0, angle: Math.random() * 6.28, turn: (Math.random() - .5) * .6, size: 10 + Math.random() * 5, hue: Math.random(), playerCreated: !!playerCreated });
   }
   function addRing(u, v, strength) {
     if (rings.length >= 48) rings.shift();
@@ -245,6 +245,7 @@
   function begin(id, x, y, time) {
     if (sceneTransition.phase !== 'idle') return;
     var p = point(x, y);
+    if (core.shore(p.u, p.v) > 0) return;
     if(sceneKind==='water'&&!renderer)return;
     if (sceneKind === 'sand') {
       var hit = sandRenderer.pick(p.u, p.v);
@@ -274,7 +275,7 @@
     }
     fingers[id] = { u: p.u, v: p.v, startU: p.u, startV: p.v, born: now, last: now, movedAt: now, rippleDistance: 0, travel: 0, charged: false };
     fishSchool.scare(p.u,p.v,.65);
-    if (mode === 'leaf') { addLeaf(p.u, p.v); splash(p.u, p.v, .10, true, true); }
+    if (mode === 'leaf') { addLeaf(p.u, p.v, true); splash(p.u, p.v, .10, true, true); }
     else { splash(p.u, p.v, .32, true, true); }
   }
   function move(id, x, y, time) {
@@ -555,7 +556,9 @@
       snow.update(dt, natureWeather.snow);
     }
     else clouds.update(dt, natureWeather.cloud, reduced);
+    var ballCount=snow.balls.length;
     natureRenderer.draw(sceneKind, light, now, natureWeather[sceneKind], reduced);
+    if(snow.balls.length!==ballCount)pruneObjectPointers();
   }
   var buttons = document.querySelectorAll('[data-mode]');
   for (var b = 0; b < buttons.length; b++) buttons[b].addEventListener('click', function () {
@@ -676,9 +679,10 @@
       var leaf = leaves[i], gx = field.sample(leaf.u + .005, leaf.v) - field.sample(leaf.u - .005, leaf.v), gy = field.sample(leaf.u, leaf.v + .005) - field.sample(leaf.u, leaf.v - .005);
       leaf.vx = core.clamp(leaf.vx * Math.pow(.72, dt) - gx * dt * .045, -.09, .09); leaf.vy = core.clamp(leaf.vy * Math.pow(.72, dt) - gy * dt * .045, -.09, .09);
       var u = leaf.u + (leaf.vx + (reduced ? 0 : .0012 * Math.sin(now * .3 + i))) * dt, v = leaf.v + (leaf.vy + (reduced ? 0 : .0007)) * dt;
-      if (core.shore(u, v) < -.075) { leaf.u = u; leaf.v = v; } else { leaf.vx *= -.45; leaf.vy *= -.45; }
+      if (leaf.playerCreated || core.shore(u, v) < -.075) { leaf.u = u; leaf.v = v; } else { leaf.vx *= -.45; leaf.vy *= -.45; }
       leaf.angle += (leaf.turn + gx * 3) * dt * .15;
       var x = leaf.u * width, y = leaf.v * height, s = leaf.size, bob = reduced ? 0 : Math.sin(now * 1.8 + i) * .6;
+      if(leaf.playerCreated&&(x+s<0||x-s>width||y+bob+s<0||y+bob-s>height)){leaves.splice(i--,1);continue;}
       ctx.save(); ctx.translate(x, y + bob); ctx.rotate(leaf.angle);
       ctx.shadowColor = 'rgba(7,54,40,.5)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 3;
       ctx.beginPath(); ctx.moveTo(-s, 0); ctx.quadraticCurveTo(-s * .6, -s * .7, s, 0); ctx.quadraticCurveTo(-s * .2, s * .65, -s, 0);
@@ -734,6 +738,7 @@
       if (sceneKind !== 'water') { accumulator = 0; updateNature(dt); }
       else if(renderer) {
       stoneDrops.update(dt,stoneEvent);
+      if(stoneDrops.pruneOffscreen())stoneBedDirty=true;
       if(stoneBedDirty){refreshStoneBed();stoneBedDirty=false;}
       fishSchool.anticipate(stoneDrops.items);
       fishSchool.update(dt,field.bathymetry,reduced,field);
@@ -751,6 +756,10 @@
       while (accumulator >= 1 / 60 && steps < 5) { field.step(); accumulator -= 1 / 60; steps++; }
       if (steps === 5) accumulator = 0;
       boats.update(dt,reduced ? 0 : now,reduced);
+      if(boats.pruneOffscreen()){
+        pruneObjectPointers();
+        if(strokeAudio&&!Object.keys(fingers).length)strokeAudio.release();
+      }
       renderer.draw(reduced ? 0 : now, light);
       drawLife(dt);
       }
