@@ -1,0 +1,175 @@
+(function (root, factory) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.SandField = factory();
+}(typeof window !== 'undefined' ? window : this, function () {
+  'use strict';
+  var columns = 209, rows = 161, spacing = .14;
+  var minX = -(columns - 1) * spacing / 2, minZ = -(rows - 1) * spacing / 2;
+  var interval = 1 / 60, restDepth = .00028, repose = .71;
+
+  function duneHeight(x, z) {
+    var crest = -1.39 + .17 * x + .32 * Math.sin(x * .54);
+    var distance = z - crest;
+    var height = 2.48 + .24 * Math.cos(x * .25);
+    if (distance < 0) {
+      height -= .43 * (Math.hypot(distance, .36) - .36);
+      height += 1.42 * Math.exp(-Math.pow((distance + 4.45 + .25 * x) / 1.88, 2));
+      var rearDune = 1.48 + .47 * Math.cos(x * .34 + z * .6);
+      var farSlope = Math.max(0, Math.min(1, (-z - 4.75) / 2.4));
+      height += Math.max(0, rearDune - height) * farSlope * farSlope * (3 - 2 * farSlope);
+    } else {
+      // A steep slip face rounds off into the shallow apron at its foot.
+      var apron = .73 * Math.log(1 + Math.exp((distance - 4.75) / .73));
+      height -= .025 * distance + .61 * (distance + .38 * Math.expm1(-distance / .38) - apron + .0011);
+    }
+    var ripples = .009 + .028 / (1 + Math.exp((distance + .45) * 2.7));
+    var phase = distance * 13.3 + .65 * Math.sin(x * 2.7 + z) + .8 * Math.sin(x * 1.27 - z * .8);
+    var undulation = .073 * Math.sin(x * .88 + z * .56) * Math.cos(z * .9 - x * .32);
+    return height + undulation + ripples * (Math.sin(phase) + .24 * Math.sin(phase * 2 + .6));
+  }
+
+  function Field() {
+    var size = columns * rows;
+    this.base = new Float32Array(size);
+    this.bed = new Float32Array(size);
+    this.mobile = new Float32Array(size);
+    this.surface = new Float32Array(size);
+    this.incoming = new Float32Array(size);
+    this.transport = new Float32Array(size);
+    this.settled = new Float32Array(size);
+    this.revision = 0;
+    for (var row = 0; row < rows; row++) {
+      for (var col = 0; col < columns; col++) {
+        this.base[row * columns + col] = duneHeight(minX + col * spacing, minZ + row * spacing);
+      }
+    }
+    this.clear();
+  }
+
+  Field.prototype.clear = function () {
+    this.bed.fill(0);
+    this.mobile.fill(0);
+    this.transport.fill(0);
+    this.surface.set(this.base);
+    this.active = false;
+    this.accumulator = 0;
+    this.steps = 0;
+    this.revision++;
+  };
+
+  Field.prototype.height = function (x, z, stride) {
+    var gx = (x - minX) / spacing, gz = (z - minZ) / spacing;
+    if (gx < 0 || gx > columns - 1 || gz < 0 || gz > rows - 1) return -Infinity;
+    var ix = Math.min(columns - 1 - stride, Math.floor(gx / stride) * stride);
+    var iz = Math.min(rows - 1 - stride, Math.floor(gz / stride) * stride);
+    var u = (gx - ix) / stride, v = (gz - iz) / stride;
+    var i = iz * columns + ix, row = stride * columns, h = this.surface;
+    // Sample the same two triangles and diagonal as the indexed mesh.
+    if (u + v <= 1) return h[i] * (1 - u - v) + h[i + stride] * u + h[i + row] * v;
+    return h[i + row + stride] * (u + v - 1) + h[i + stride] * (1 - v) + h[i + row] * (1 - u);
+  };
+
+  Field.prototype.brush = function (x, z, strength) {
+    var gx = (x - minX) / spacing, gz = (z - minZ) / spacing;
+    var radius = .34 / spacing, changed = false;
+    var right = Math.min(columns - 2, Math.floor(gx + radius));
+    var bottom = Math.min(rows - 2, Math.floor(gz + radius));
+    for (var row = Math.max(1, Math.ceil(gz - radius)); row <= bottom; row++) {
+      for (var col = Math.max(1, Math.ceil(gx - radius)); col <= right; col++) {
+        var falloff = Math.max(0, 1 - (Math.pow(col - gx, 2) + Math.pow(row - gz, 2)) / (radius * radius));
+        var i = row * columns + col;
+        var depth = Math.min(Math.max(0, this.bed[i] + .19), .067 * strength * falloff * falloff);
+        if (depth < restDepth) continue;
+        this.bed[i] -= depth;
+        this.mobile[i] += depth;
+        changed = true;
+      }
+    }
+    this.active = this.active || changed;
+    return changed;
+  };
+
+  Field.prototype.stroke = function (from, to) {
+    var dx = to[0] - from[0], dz = to[2] - from[2];
+    var count = Math.ceil(Math.hypot(dx, dz) / .13);
+    for (var i = 1; i <= count; i++) {
+      this.brush(from[0] + dx * i / count, from[2] + dz * i / count, .58);
+    }
+  };
+
+  Field.prototype.update = function (dt) {
+    if (!this.active) return;
+    this.accumulator += Math.min(.08, dt);
+    while (this.active && this.accumulator >= interval) {
+      this.step();
+      this.accumulator -= interval;
+    }
+    if (!this.active) this.accumulator = 0;
+  };
+
+  Field.prototype.step = function () {
+    var h = this.surface, bed = this.bed, mobile = this.mobile, incoming = this.incoming;
+    var settled = this.settled, transport = this.transport;
+    incoming.fill(0);
+    settled.fill(0);
+    transport.fill(0);
+    for (var row = 1; row < rows - 1; row++) {
+      for (var col = 1; col < columns - 1; col++) {
+        var i = row * columns + col;
+        var depth = mobile[i];
+        var adjacent = mobile[i - 1] + mobile[i + 1] + mobile[i - columns] + mobile[i + columns];
+        if (depth < restDepth && adjacent < .0018) {
+          settled[i] = depth;
+          continue;
+        }
+        var west = h[i - 1], east = h[i + 1], north = h[i - columns], south = h[i + columns];
+        var alongX = Math.abs(west - east) > Math.abs(north - south);
+        var forward = alongX ? (east < west ? 1 : -1) : (south < north ? columns : -columns);
+        var side = alongX ? columns : 1;
+        var slope = (h[i] - h[i + forward]) / spacing;
+        // The steep edge above a disturbed patch can release fresh sand even after touch-up.
+        var excess = this.base[i] + bed[i] - this.base[i + forward] - bed[i + forward] - repose * spacing;
+        var loosened = Math.min(.009, Math.max(0, excess) * .13);
+        if (mobile[i + forward] > .0018 && loosened > restDepth) {
+          depth += loosened;
+          settled[i] = -loosened;
+        }
+        var center = Math.max(0, slope - .13);
+        var left = Math.max(0, (h[i] - h[i + forward - side]) / (spacing * Math.SQRT2) - .17) * .40;
+        var right = Math.max(0, (h[i] - h[i + forward + side]) / (spacing * Math.SQRT2) - .17) * .40;
+        var weights = center + left + right;
+        var deposit = depth * (weights < .04 ? .23 : .010 + .048 * Math.max(0, .5 - slope));
+        if (depth < restDepth) deposit = depth;
+        settled[i] += deposit;
+        var outflow = (depth - deposit) * Math.min(.39, weights * .55);
+        if (outflow > 0) {
+          incoming[i + forward] += outflow * center / weights;
+          incoming[i + forward - side] += outflow * left / weights;
+          incoming[i + forward + side] += outflow * right / weights;
+          transport[i] = outflow;
+        }
+        incoming[i] += depth - deposit - outflow;
+      }
+    }
+    var active = false;
+    for (var index = 0; index < h.length; index++) {
+      var depthNext = incoming[index];
+      // Keep mass within the mesh even if a long slide reaches the overscan.
+      if (depthNext < restDepth || index < columns || index >= h.length - columns ||
+          index % columns === 0 || index % columns === columns - 1) {
+        settled[index] += depthNext;
+        depthNext = 0;
+      }
+      bed[index] += settled[index];
+      mobile[index] = depthNext;
+      h[index] = this.base[index] + bed[index] + depthNext;
+      active = active || depthNext > 0;
+    }
+    this.active = active;
+    this.steps++;
+    this.revision++;
+  };
+
+  return { Field: Field, columns: columns, rows: rows, spacing: spacing, minX: minX, minZ: minZ };
+}));

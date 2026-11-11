@@ -13,6 +13,7 @@
     <canvas id="fallback" aria-hidden="true"></canvas>
     <canvas id="life" aria-hidden="true"></canvas>
     <canvas id="nature" aria-hidden="true" tabindex="-1"></canvas>
+    <canvas id="sand" aria-hidden="true" tabindex="-1" aria-label="交互沙丘，轻触或滑动拨沙，也可按空格或回车触碰中央"></canvas>
     <div class="vignette" aria-hidden="true"></div>
     <div id="scene-veil" aria-hidden="true" hidden></div>
     <header class="topbar">
@@ -26,6 +27,7 @@
       <button data-scene="water" class="selected" aria-pressed="true"><span aria-hidden="true">≈</span> 水面</button>
       <button data-scene="snow" aria-pressed="false"><span aria-hidden="true">❄</span> 雪地</button>
       <button data-scene="cloud" aria-pressed="false"><span aria-hidden="true">☁</span> 云层</button>
+      <button data-scene="sand" aria-pressed="false"><span aria-hidden="true">∿</span> 沙丘</button>
     </nav>
     <div id="cursor" aria-hidden="true"><span></span></div>
     <div class="pool-caption" aria-hidden="true"><span>✧</span> 一池水，一点宁静 <span>✧</span></div>
@@ -82,6 +84,9 @@
   <script src="./hyrule-background.js"></script>
   <script src="./nature-surface.js"></script>
   <script src="./nature-renderer.js"></script>
+  <script src="./sand-field.js"></script>
+  <script src="./sand-texture.js"></script>
+  <script src="./sand-renderer.js"></script>
   <script src="./weather.js"></script>
   <script src="./water-tap-asset.js"></script>
   <script src="./water-swipe-asset.js"></script>

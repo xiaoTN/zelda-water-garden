@@ -1,0 +1,184 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const createServer = require('./serve.cjs');
+
+const bundled = process.env.CODEX_NODE_MODULES || path.join(process.env.USERPROFILE || '',
+  '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules');
+let chromium;
+try { ({ chromium } = require('playwright')); }
+catch { ({ chromium } = require(path.join(bundled, 'playwright'))); }
+
+const out = path.resolve(__dirname, '../docs/evidence-sand');
+const server = createServer();
+const inspect = (page, u = .5, v = .34) => page.evaluate(([x, y]) => SandGarden.inspect(x, y), [u, v]);
+const advance = (page, count, interval = 34) => page.evaluate(([n, ms]) => window.advanceFrames(n, ms), [count, interval]);
+const screenshot = (page, name) => page.screenshot({ path: path.join(out, name + '.png'), scale: 'css' });
+
+async function openScene(browser, url, viewport, options = {}) {
+  const page = await browser.newPage({ viewport, deviceScaleFactor: 2, ...options.context });
+  page.on('pageerror', error => options.errors.push(error.message));
+  await page.addInitScript(({ noWebGL, legacyTouch }) => {
+    let queued = new Map(), clock = 0, sequence = 0;
+    window.requestAnimationFrame = callback => { queued.set(++sequence, callback); return sequence; };
+    window.cancelAnimationFrame = id => { queued.delete(id); };
+    window.advanceFrames = (count, ms) => {
+      for (let i = 0; i < count; i++) {
+        clock += ms;
+        const pending = queued;
+        queued = new Map();
+        pending.forEach(callback => callback(clock));
+      }
+    };
+    if (legacyTouch) window.PointerEvent = undefined;
+    if (noWebGL) {
+      const getContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (kind, attributes) {
+        if (this.id === 'sand' && kind === 'webgl') return null;
+        return getContext.call(this, kind, attributes);
+      };
+    }
+  }, { noWebGL: !!options.noWebGL, legacyTouch: !!options.legacyTouch });
+  await page.goto(url);
+  await advance(page, 2);
+  await page.locator('[data-scene=sand]').evaluate(button => button.click());
+  await advance(page, 24);
+  assert.equal(await page.title(), '片刻 · 沙丘');
+  if (!options.noWebGL) {
+    const state = await inspect(page);
+    assert.equal(state.renderer, 'webgl', state.error);
+    await page.waitForFunction(() => SandGarden.inspect().textureReady, null, { polling: 50 });
+    await advance(page, 2);
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('#loading')).opacity === '0', null, { polling: 50 });
+  }
+  return page;
+}
+
+async function run() {
+  fs.mkdirSync(out, { recursive: true });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const url = 'http://127.0.0.1:' + server.address().port;
+  const local = pathToFileURL(path.resolve(__dirname, '../src/index.html')).href;
+  const browser = await chromium.launch({
+    channel: process.env.BROWSER_CHANNEL || 'msedge', headless: true, args: ['--enable-unsafe-swiftshader']
+  });
+  const errors = [], report = {};
+  try {
+    const viewport = { width: 390, height: 844 };
+    const page = await openScene(browser, url, viewport, { errors });
+    const initial = await inspect(page);
+    assert.equal(initial.quality, 'normal');
+    assert.equal(initial.triangles, 66560);
+    assert(initial.hit);
+    assert(initial.bufferWidth <= viewport.width * 1.5);
+    for (const [u, v] of [[.01, .01], [.99, .01], [.01, .99], [.99, .99]]) assert((await inspect(page, u, v)).hit);
+    await screenshot(page, 'sand-before');
+
+    const y = Math.round(viewport.height * .34);
+    await page.mouse.move(157, y);
+    await page.mouse.down();
+    await page.mouse.move(233, y, { steps: 8 });
+    await page.mouse.up();
+    assert((await inspect(page)).active);
+    await advance(page, 13);
+    const sliding = await inspect(page);
+    assert(sliding.steps >= 24 && sliding.active);
+    assert(Math.abs(sliding.hit[1] - initial.hit[1]) > .025);
+    await screenshot(page, 'sand-flow');
+    await advance(page, 13);
+    assert((await inspect(page)).steps > sliding.steps);
+    await screenshot(page, 'sand-flow-later');
+
+    // Switch away mid-slide and resume from the same field on return.
+    await page.locator('[data-scene=cloud]').evaluate(button => button.click());
+    await advance(page, 25);
+    const paused = await inspect(page);
+    await advance(page, 22);
+    assert.equal((await inspect(page)).revision, paused.revision);
+    await page.locator('[data-scene=sand]').evaluate(button => button.click());
+    await advance(page, 25);
+    assert((await inspect(page)).steps > paused.steps);
+
+    await advance(page, 220, 58);
+    const low = await inspect(page);
+    assert.equal(low.quality, 'low');
+    assert.equal(low.triangles, 16640);
+    assert.equal(low.bufferWidth, viewport.width);
+    assert.equal(low.active, false);
+    assert(low.hit);
+    await screenshot(page, 'sand-settled-low');
+
+    await page.evaluate(() => {
+      window.sandLoss = document.querySelector('#sand').getContext('webgl').getExtension('WEBGL_lose_context');
+      window.sandLoss.loseContext();
+    });
+    await page.waitForFunction(() => !document.querySelector('#render-status').hidden, null, { polling: 50 });
+    assert.match(await page.locator('#render-status').textContent(), /3D 沙丘暂时中断/);
+    assert.equal((await inspect(page)).renderer, 'unavailable');
+    await page.evaluate(() => window.sandLoss.restoreContext());
+    await page.waitForFunction(() => SandGarden.inspect().textureReady, null, { polling: 50 });
+    await advance(page, 2);
+    const restored = await inspect(page);
+    assert.equal(restored.quality, 'low');
+    assert.deepEqual(restored.hit, low.hit);
+    assert.equal(restored.revision, low.revision);
+    assert(await page.locator('#render-status').isHidden());
+
+    await page.getByRole('button', { name: '复原沙丘' }).click();
+    await advance(page, 2);
+    assert.equal((await inspect(page)).steps, 0);
+    await page.locator('#sand').focus();
+    await page.keyboard.press('Space');
+    await advance(page, 3);
+    assert((await inspect(page)).active);
+    await page.locator('#light').click();
+    await advance(page, 2);
+    assert.equal(await page.locator('#light-label').textContent(), '暮色');
+    report.portrait = { initial, sliding, low, restored };
+    await page.close();
+
+    const phone = await openScene(browser, local, { width: 320, height: 568 }, {
+      errors, legacyTouch: true, context: { isMobile: true, hasTouch: true, reducedMotion: 'reduce' }
+    });
+    const nav = await phone.locator('.scene-switch').boundingBox();
+    assert(nav.x >= 0 && nav.x + nav.width <= 320);
+    await phone.touchscreen.tap(160, 224);
+    await advance(phone, 12);
+    const offline = await inspect(phone, .5, 224 / 568);
+    assert(offline.textureReady && offline.active && offline.steps > 0 && offline.hit);
+    report.offlineTouch = offline;
+    await screenshot(phone, 'sand-offline-touch');
+    await phone.close();
+
+    const desktop = await openScene(browser, url, { width: 1440, height: 900 }, { errors });
+    await desktop.mouse.click(711, 340);
+    await advance(desktop, 14);
+    await screenshot(desktop, 'sand-desktop');
+    const desktopState = await inspect(desktop);
+    assert(desktopState.active);
+    for (const [u, v] of [[.01, .01], [.99, .01], [.01, .99], [.99, .99]]) assert((await inspect(desktop, u, v)).hit);
+    await desktop.setViewportSize({ width: 844, height: 390 });
+    await advance(desktop, 5);
+    const landscape = await inspect(desktop);
+    assert(landscape.steps > desktopState.steps && landscape.hit);
+    for (const [u, v] of [[.01, .01], [.99, .01], [.01, .99], [.99, .99]]) assert((await inspect(desktop, u, v)).hit);
+    report.desktop = { desktopState, landscape };
+    await desktop.close();
+
+    const unavailable = await openScene(browser, url, viewport, { errors, noWebGL: true });
+    assert.equal((await inspect(unavailable)).renderer, 'unavailable');
+    assert.match(await unavailable.locator('#render-status').textContent(), /3D 沙丘无法加载/);
+    assert(await unavailable.locator('#sand').isHidden());
+    await screenshot(unavailable, 'sand-unavailable');
+    await unavailable.close();
+    assert.deepEqual(errors, []);
+    fs.writeFileSync(path.join(out, 'browser-report.json'), JSON.stringify(report, null, 2) + '\n');
+    console.log('Sand browser checks passed: normal/low WebGL, screen rays, ongoing flow, switching, resize, offline touch, keyboard and context recovery.');
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+}
+
+run().catch(error => { console.error(error); process.exitCode = 1; server.close(); });

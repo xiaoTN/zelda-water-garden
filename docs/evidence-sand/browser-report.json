@@ -1,0 +1,125 @@
+{
+  "portrait": {
+    "initial": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": false,
+      "steps": 0,
+      "revision": 1,
+      "drawCalls": 2,
+      "hit": [
+        0,
+        2.350800078187829,
+        -0.5174699515022301
+      ],
+      "bufferWidth": 585,
+      "bufferHeight": 1266
+    },
+    "sliding": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": true,
+      "steps": 26,
+      "revision": 27,
+      "drawCalls": 15,
+      "hit": [
+        0,
+        2.3047062452048976,
+        -0.5710823609398537
+      ],
+      "bufferWidth": 585,
+      "bufferHeight": 1266
+    },
+    "low": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "low",
+      "triangles": 16640,
+      "active": false,
+      "steps": 225,
+      "revision": 226,
+      "drawCalls": 89,
+      "hit": [
+        0,
+        2.2951007106036565,
+        -0.5822546983347427
+      ],
+      "bufferWidth": 390,
+      "bufferHeight": 844
+    },
+    "restored": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "low",
+      "triangles": 16640,
+      "active": false,
+      "steps": 225,
+      "revision": 226,
+      "drawCalls": 90,
+      "hit": [
+        0,
+        2.2951007106036565,
+        -0.5822546983347427
+      ],
+      "bufferWidth": 390,
+      "bufferHeight": 844
+    }
+  },
+  "offlineTouch": {
+    "renderer": "webgl",
+    "textureReady": true,
+    "quality": "normal",
+    "triangles": 66560,
+    "active": true,
+    "steps": 24,
+    "revision": 25,
+    "drawCalls": 14,
+    "hit": [
+      0,
+      2.1001912340887374,
+      -0.16268818645443517
+    ],
+    "bufferWidth": 480,
+    "bufferHeight": 852
+  },
+  "desktop": {
+    "desktopState": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": true,
+      "steps": 28,
+      "revision": 29,
+      "drawCalls": 16,
+      "hit": [
+        0,
+        2.3446404395951523,
+        -0.5246343169899221
+      ],
+      "bufferWidth": 1788,
+      "bufferHeight": 1118
+    },
+    "landscape": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": true,
+      "steps": 38,
+      "revision": 39,
+      "drawCalls": 21,
+      "hit": [
+        0,
+        2.3446404395951523,
+        -0.5246343169899221
+      ],
+      "bufferWidth": 1788,
+      "bufferHeight": 1118
+    }
+  }
+}

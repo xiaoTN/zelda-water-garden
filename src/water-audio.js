@@ -15,7 +15,7 @@
   }
   SceneMixer.prototype.output=function(kind){return this.buses[kind];};
   SceneMixer.prototype.select=function(kind){
-    if(kind===this.kind||!this.buses[kind])return;
+    if(kind===this.kind||(!this.buses[kind]&&kind!=='sand'))return;
     this.kind=kind;
     for(var name in this.buses){var param=this.buses[name].gain;holdParameter(param,this.context.currentTime);param.setTargetAtTime(name===kind?1:0,this.context.currentTime,.16);}
   };

@@ -10,11 +10,13 @@
   var fishSchool = new window.WaterFish.System();
   var stoneDrops = new window.WaterStones.System(), fallbackTerrain = null, fallbackBed = null, stoneBedDirty = false;
   var now = 0, lastFrame = 0, lastRender = 0, accumulator = 0, frameId = 0, lostCount = 0, fallbackMode = false;
+  var waterStatus = '';
   var slowFrames = 0, frameSamples = 0, frameTotal = 0, quality = 'normal', resized = false;
   var audio = null, master = null, sceneAudio = null, music = null, audioLast = 0, audioNodes = [], noticeTimer = 0;
   var pageInactive = false;
   var hints = { touch: '轻触起涟漪 · 滑动拨水 · 长按蓄波', leaf: '轻放一片叶 · 拨水送它远行', boat: '轻放纸船 · 拖动随行 · 轻甩送它远去', stone: '轻点落石，让涟漪慢慢散开' };
   var sceneKind = 'water', natureCanvas = document.getElementById('nature');
+  var sandCanvas = document.getElementById('sand'), sandRenderer = null;
   var tuning = new window.GardenTuning.Settings(), developer = window.GardenDeveloper.prepare(tuning);
   var boats = new window.WaterBoats.System(tuning.values);
   var snow = new window.GardenNature.Snow(tuning.values), clouds = new window.GardenNature.Clouds(tuning.values);
@@ -148,7 +150,7 @@
   function fallbackOn(message) {
     if (renderer) renderer.destroy(); renderer = null; fallbackMode = true; quality = 'unavailable';
     canvas.style.display = 'none'; fallback.style.display = 'none';
-    document.getElementById('render-status').textContent=message || '3D 场景初始化失败，请刷新重试。';
+    waterStatus = message || '3D 场景初始化失败，请刷新重试。';
     if (field) {
       scene = window.WaterScene.create(field.aspect, true);
       prepareFallbackStones();
@@ -164,6 +166,7 @@
     overlay.width = size.width; overlay.height = size.height; fallback.width = size.width; fallback.height = size.height;
     ctx.setTransform(size.scale, 0, 0, size.scale, 0, 0); fctx.setTransform(size.scale, 0, 0, size.scale, 0, 0);
     natureRenderer.resize(width, height, quality !== 'normal');
+    if (sandRenderer) sandRenderer.resize(width, height, quality !== 'normal');
     if (renderer) renderer.destroy(); renderer = null;
     var aspect = width / height, nx = aspect >= 1 ? 192 : Math.max(64, Math.round(192 * aspect)), ny = aspect >= 1 ? Math.max(64, Math.round(192 / aspect)) : 192;
     field = new core.WaveField(nx, ny, aspect); scene = window.WaterScene.create(aspect, fallbackMode);
@@ -243,6 +246,13 @@
     if (sceneTransition.phase !== 'idle') return;
     var p = point(x, y);
     if(sceneKind==='water'&&!renderer)return;
+    if (sceneKind === 'sand') {
+      var hit = sandRenderer.pick(p.u, p.v);
+      if (!hit) return;
+      sandRenderer.field.brush(hit[0], hit[2], 1);
+      fingers[id] = { sand: hit, screenX: x, screenY: y };
+      return;
+    }
     if (sceneKind !== 'water') { if(!natureRenderer.available())return; p=natureRenderer.surface.point(p.u,p.v,sceneKind,clouds,true); if(p)beginNature(id, p, x, y, time); return; }
     var boat=boats.pick(p.u,p.v,true),surface=boats.surface(p.u,p.v),gesture=time===undefined?inputTime():time;
     if(boat && boat.held)return;
@@ -269,6 +279,14 @@
   }
   function move(id, x, y, time) {
     var f = fingers[id]; if (!f) return;
+    if (f.sand) {
+      if (Math.hypot(x - f.screenX, y - f.screenY) < 1) return;
+      var hit = sandRenderer.pick(x / width, y / height);
+      if (hit) sandRenderer.field.stroke(f.sand, hit);
+      f.screenX = x; f.screenY = y;
+      if (hit) f.sand = hit;
+      return;
+    }
     var p = point(x, y), dx = (p.u - f.u) * width, dy = (p.v - f.v) * height, distance = Math.sqrt(dx * dx + dy * dy);
     if (sceneKind !== 'water') {
       if(!natureRenderer.available())return;
@@ -302,6 +320,7 @@
   }
   function end(id, cancelled, time) {
     var f = fingers[id]; if (!f) return;
+    if (f.sand) { delete fingers[id]; return; }
     if (sceneKind !== 'water') {
       if (sceneKind === 'snow' && f.ball) {
         if (!cancelled && f.fling) { var velocity = f.fling.velocity(time===undefined?inputTime():time); snow.launch(f.ball,velocity[0],velocity[1]); }
@@ -354,7 +373,7 @@
       surface.addEventListener('mousedown', function (event) { if (event.button === 0) begin('mouse', event.clientX, event.clientY, gestureTime(event)); });
     }
   }
-  bindInteractions(canvas); bindInteractions(fallback); bindInteractions(natureCanvas);
+  bindInteractions(canvas); bindInteractions(fallback); bindInteractions(natureCanvas); bindInteractions(sandCanvas);
   if (!window.PointerEvent) {
     window.addEventListener('mousemove', function (event) { move('mouse', event.clientX, event.clientY, gestureTime(event)); });
     window.addEventListener('mouseup', function (event) { end('mouse', false, gestureTime(event)); });
@@ -362,18 +381,28 @@
   function keyRipple(event) { if (sceneKind !== 'cloud' && (event.key === ' ' || event.key === 'Enter')) { event.preventDefault(); begin('key', width * .5, height * .49); end('key', false); } }
   canvas.addEventListener('keydown', keyRipple); fallback.addEventListener('keydown', keyRipple);
   natureCanvas.addEventListener('keydown', keyRipple);
+  sandCanvas.addEventListener('keydown', keyRipple);
   function syncSurfaces() {
-    var water = sceneKind === 'water';
-    document.getElementById('render-status').hidden = water ? !fallbackMode : natureRenderer.available();
+    var water = sceneKind === 'water', sandScene = sceneKind === 'sand';
+    var sandAvailable = sandScene && sandRenderer.available();
+    var status = document.getElementById('render-status');
+    status.hidden = water ? !fallbackMode : sandScene ? sandAvailable : natureRenderer.available();
+    if (sandScene && !sandAvailable) {
+      status.textContent = sandRenderer.lost ? '3D 沙丘暂时中断，等待恢复；也可刷新重试。' : '3D 沙丘无法加载，请刷新重试。';
+    } else if (water && fallbackMode) {
+      status.textContent = waterStatus;
+    }
     canvas.style.display = water && !fallbackMode ? 'block' : 'none';
     fallback.style.display = 'none'; overlay.style.display = water && !fallbackMode ? 'block' : 'none';
-    natureCanvas.style.display = water ? 'none' : 'block';
+    natureCanvas.style.display = water || sandScene ? 'none' : 'block';
+    sandCanvas.style.display = sandAvailable ? 'block' : 'none';
     canvas.setAttribute('aria-hidden', String(!water || fallbackMode)); canvas.tabIndex = water && !fallbackMode ? 0 : -1;
     fallback.setAttribute('aria-hidden', 'true'); fallback.tabIndex = -1;
-    natureCanvas.setAttribute('aria-hidden', String(water)); natureCanvas.tabIndex = sceneKind === 'snow' ? 0 : -1;
+    natureCanvas.setAttribute('aria-hidden', String(water || sandScene)); natureCanvas.tabIndex = sceneKind === 'snow' ? 0 : -1;
+    sandCanvas.setAttribute('aria-hidden', String(!sandAvailable)); sandCanvas.tabIndex = sandAvailable ? 0 : -1;
   }
   function syncNatureControls() {
-    var water = sceneKind === 'water', snowScene = sceneKind === 'snow';
+    var water = sceneKind === 'water', snowScene = sceneKind === 'snow', sandScene = sceneKind === 'sand';
     var toolbar = document.querySelector('.toolbar'); toolbar.hidden = sceneKind === 'cloud';
     document.querySelector('.modes').hidden = !water;
     document.getElementById('nature-modes').hidden = !snowScene;
@@ -383,32 +412,37 @@
       var active = i === natureModes.snow;
       controls[i].classList.toggle('selected', active); controls[i].setAttribute('aria-pressed', String(active));
     }
-    hint.textContent = water ? hints[mode] : snowScene ? snowHints[natureModes.snow] : '滑动拨开云海';
+    hint.textContent = water ? hints[mode] : snowScene ? snowHints[natureModes.snow] : sandScene ? '轻触或划过沙坡，看细沙慢慢滑落' : '滑动拨开云海';
     natureCanvas.setAttribute('aria-label', snowScene ? '交互雪地，' + hint.textContent + '；空格或回车触碰中央' : '交互云层，滑动拨开云海');
     var weatherName = rain ? window.WaterWeather.profiles[weather.level].name : '下雨';
     var rainButton = document.getElementById('rain'); rainButton.hidden = !water; rainButton.querySelector('span').textContent = weatherName;
     rainButton.setAttribute('aria-pressed', String(rain)); rainButton.setAttribute('aria-label', rain ? '选择雨势，当前' + weatherName : '开启小雨并选择雨势');
-    document.getElementById('reset').querySelector('span').textContent = water ? '平静' : '新雪';
-    document.getElementById('reset').setAttribute('aria-label', water ? '让水池归于平静' : '铺一场新雪，清除足迹和雪球');
-    toolbar.setAttribute('aria-label', water ? '水面互动' : '雪地互动');
+    document.getElementById('reset').querySelector('span').textContent = water ? '平静' : sandScene ? '复原' : '新雪';
+    document.getElementById('reset').setAttribute('aria-label', water ? '让水池归于平静' : sandScene ? '复原沙丘' : '铺一场新雪，清除足迹和雪球');
+    toolbar.setAttribute('aria-label', water ? '水面互动' : sandScene ? '沙丘互动' : '雪地互动');
   }
   function commitScene(kind) {
     if (kind === sceneKind) return;
     fingers = {}; cursor.style.display = 'none'; accumulator = 0; slowFrames = 0; frameSamples = 0; frameTotal = 0; stopAudio(); sceneKind = kind;
     if(sceneAudio)sceneAudio.select(kind);
     if(music)music.select('water');
+    if (kind === 'sand' && !sandRenderer) {
+      sandRenderer = new window.SandRenderer(sandCanvas, syncSandContext);
+      sandRenderer.resize(width, height, quality !== 'normal');
+    }
     garden.setAttribute('data-scene', kind); garden.classList.remove('touched');
-    var titles = { water: '水光', snow: '雪落', cloud: '云间' };
+    var titles = { water: '水光', snow: '雪落', cloud: '云间', sand: '沙丘' };
     document.getElementById('scene-title').textContent = titles[kind]; document.title = '片刻 · ' + titles[kind];
     garden.setAttribute('aria-label', document.title);
-    document.getElementById('scene-subtitle').textContent = { water: '风过水面，留下一点温柔', snow: '雪落无声，时光也轻了', cloud: '天光轻落，云影缓行' }[kind];
-    document.querySelector('.pool-caption').textContent = { water: '✧ 一池水，一点宁静 ✧', snow: '✧ 把足迹，轻轻留在雪里 ✧', cloud: '✧ 拨开云，遇见一线天光 ✧' }[kind];
-    document.querySelector('.footnote').textContent = { water: '风吹过的地方，水会记得。', snow: '每一步，都有柔软的回声。', cloud: '让心事，随云慢慢走。' }[kind];
+    document.getElementById('scene-subtitle').textContent = { water: '风过水面，留下一点温柔', snow: '雪落无声，时光也轻了', cloud: '天光轻落，云影缓行', sand: '' }[kind];
+    document.querySelector('.pool-caption').textContent = { water: '✧ 一池水，一点宁静 ✧', snow: '✧ 把足迹，轻轻留在雪里 ✧', cloud: '✧ 拨开云，遇见一线天光 ✧', sand: '' }[kind];
+    document.querySelector('.footnote').textContent = { water: '风吹过的地方，水会记得。', snow: '每一步，都有柔软的回声。', cloud: '让心事，随云慢慢走。', sand: '' }[kind];
     var selectors = document.querySelectorAll('[data-scene]');
     for (var i = 0; i < selectors.length; i++) if (selectors[i].tagName === 'BUTTON') { var selected = selectors[i].getAttribute('data-scene') === kind; selectors[i].classList.toggle('selected', selected); selectors[i].setAttribute('aria-pressed', String(selected)); }
     showRainOptions(false); if(weatherAudio){weatherAudio.stop();if(kind==='water')weatherAudio.setLevel(weather.level);}
     syncSurfaces(); syncNatureControls();
-    if (kind !== 'water') natureRenderer.draw(kind, light, now, natureWeather[kind], reduced);
+    if (kind === 'sand') sandRenderer.draw(light, reduced);
+    else if (kind !== 'water') natureRenderer.draw(kind, light, now, natureWeather[kind], reduced);
     if (audioActive()) initAudio();
   }
   function syncSceneTransition() {
@@ -503,6 +537,13 @@
   function snowBallPosition(ball){return natureRenderer.surface.ballPosition(ball);}
   function ballHeld(ball){for(var id in fingers)if(fingers[id].ball===ball)return true;return false;}
   function updateNature(dt) {
+    if (sceneKind === 'sand') {
+      if (sandRenderer.available()) {
+        sandRenderer.field.update(dt);
+        sandRenderer.draw(light, reduced);
+      }
+      return;
+    }
     if(!natureRenderer.available()){fingers={};snow.stopMotion();if(rollAudio)rollAudio.stop();natureRenderer.draw(sceneKind,light,now,false,reduced);return;}
     for (var id in fingers) {
       var f = fingers[id], selected = natureModes[sceneKind];
@@ -527,7 +568,7 @@
     light = (light + 1) % 3; var name = ['晨光','暮色','月夜'][light];
     document.getElementById('light-label').textContent = name; this.setAttribute('aria-label', '切换光照，当前' + name);
     this.querySelector('.sun-icon').textContent = ['☼','☷','☾'][light];
-    notice(sceneKind === 'water' ? ['晨光落在水底','把一池水染成暮色','月光与萤火，陪你片刻'][light] : sceneKind === 'snow' ? ['晨光照亮新雪','雪原染上晚霞','月光静静落在雪上'][light] : ['晨光穿过云隙','把云海染成暮色','在月光下，慢慢拨云'][light]);
+    notice(sceneKind === 'water' ? ['晨光落在水底','把一池水染成暮色','月光与萤火，陪你片刻'][light] : sceneKind === 'snow' ? ['晨光照亮新雪','雪原染上晚霞','月光静静落在雪上'][light] : sceneKind === 'sand' ? name : ['晨光穿过云隙','把云海染成暮色','在月光下，慢慢拨云'][light]);
   });
   function showRainOptions(show) {
     rainOptions.hidden = !show; document.getElementById('rain').setAttribute('aria-expanded', String(show));
@@ -557,6 +598,12 @@
   document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && !rainOptions.hidden) { showRainOptions(false); document.getElementById('rain').focus(); } });
   document.getElementById('reset').addEventListener('click', function () {
     if(sceneKind==='cloud')return;
+    if (sceneKind === 'sand') {
+      fingers = {};
+      sandRenderer.field.clear();
+      notice('沙丘已复原');
+      return;
+    }
     if (strokeAudio) strokeAudio.stop();
     if (rollAudio) rollAudio.stop();
     if (rippleAudio) rippleAudio.stop();
@@ -716,6 +763,7 @@
       if (frameTotal / frameSamples > .045) slowFrames++; else slowFrames = 0;
       frameSamples = 0; frameTotal = 0;
       if (slowFrames >= 2 && quality === 'normal') { quality = 'low'; if (renderer) { renderer.low = true; renderer.resize(width, height); } natureRenderer.resize(width, height, true); drops.length = 0; slowFrames = 0; }
+      if (quality !== 'normal' && sandRenderer && !sandRenderer.low) sandRenderer.resize(width, height, true);
       if (quality !== 'normal') slowFrames = 0;
     }
     frameId = requestAnimationFrame(tick);
@@ -725,7 +773,13 @@
     event.preventDefault(); lostCount++; fallbackOn('3D 水面暂时中断，等待恢复'); fingers = {};
     if (sceneKind === 'water') finishSceneTransition();
   });
-  natureCanvas.addEventListener('webglcontextlost', function () { snow.stopMotion(); if (sceneKind !== 'water') { finishSceneTransition(); syncSurfaces(); } });
+  natureCanvas.addEventListener('webglcontextlost', function () { snow.stopMotion(); if (sceneKind === 'snow' || sceneKind === 'cloud') { finishSceneTransition(); syncSurfaces(); } });
+  function syncSandContext() {
+    if (sceneKind !== 'sand') return;
+    fingers = {};
+    syncSurfaces();
+    sandRenderer.draw(light, reduced);
+  }
   canvas.addEventListener('webglcontextrestored', function () {
     if (lostCount > 1) return;
     fallbackMode = false; quality = 'low'; syncSurfaces(); resized = true;
@@ -787,6 +841,17 @@
     bufferHeight: renderer ? canvas.height : fallback.height, activePointers: Object.keys(fingers).length
   }; } };
   window.NatureGarden = { inspect: function () { return { scene: sceneKind, renderLight: natureRenderer.light, renderer: natureRenderer.available() ? 'webgl' : 'unavailable', camera: natureRenderer.surface && natureRenderer.surface.camera ? 'perspective' : null, ballMeshes: natureRenderer.available() && sceneKind === 'snow' ? snow.balls.length : 0, drawCalls: natureRenderer.surface ? natureRenderer.surface.drawCalls : 0, closedCloudMesh: !!(natureRenderer.surface && natureRenderer.surface.cloudMesh), triangles: natureRenderer.surface ? natureRenderer.surface.count / 3 : 0, cloudCarve: clouds.field.inspect().depth, mode: sceneKind === 'cloud' ? 'swipe' : natureModes[sceneKind], weather: sceneKind === 'water' ? rain : natureWeather[sceneKind], snow: snow.inspect(), cloud: clouds.inspect(), activePointers: Object.keys(fingers).length, bufferWidth: natureCanvas.width, bufferHeight: natureCanvas.height }; } };
+  window.SandGarden = { inspect: function (u, v) {
+    if (!sandRenderer) return null;
+    return {
+      renderer: sandRenderer.available() ? 'webgl' : 'unavailable',
+      error: sandRenderer.error, textureReady: sandRenderer.textureReady,
+      quality: sandRenderer.low ? 'low' : 'normal', triangles: sandRenderer.count / 3,
+      active: sandRenderer.field.active, steps: sandRenderer.field.steps, revision: sandRenderer.field.revision,
+      drawCalls: sandRenderer.drawCalls, hit: typeof u === 'number' ? sandRenderer.pick(u, v) : null,
+      bufferWidth: sandCanvas.width, bufferHeight: sandCanvas.height
+    };
+  } };
   resize();
   frameId=requestAnimationFrame(function () { garden.classList.add('ready'); frameId = requestAnimationFrame(tick); });
 }());

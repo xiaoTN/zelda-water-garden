@@ -233,6 +233,9 @@ test('scene gains crossfade continuously, keep three buses and support rapid rev
     for(const kind of ['snow','cloud','water','cloud']){context.currentTime+=.08;mixer.select(kind);assert.equal(mixer.kind,kind);}
     assert.equal(buses.length,3);assert.equal(events.filter(e=>e[0]==='target').length,12);assert(events.filter(e=>e[0]==='target').every(e=>e[3]>0));
     assert(events.some(e=>e[0]===(hold?'hold':'cancel')));const count=events.length;mixer.select('cloud');assert.equal(events.length,count);
+    mixer.select('sand');assert.equal(mixer.kind,'sand');
+    assert.deepEqual(events.filter(e=>e[0]==='target').slice(-3).map(e=>e[1]),[0,0,0]);
+    mixer.select('water');assert.deepEqual(events.filter(e=>e[0]==='target').slice(-3).map(e=>e[1]),[1,0,0]);
   }
 });
 
