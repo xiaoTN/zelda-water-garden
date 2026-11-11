@@ -4,11 +4,11 @@
   var vertexSource = [
     'attribute vec3 aPosition;',
     'attribute vec3 aNormal;',
-    'attribute vec3 aSand;',
+    'attribute vec4 aSand;',
     'uniform mat4 uCamera;',
     'varying vec3 vPosition;',
     'varying vec3 vNormal;',
-    'varying vec3 vSand;',
+    'varying vec4 vSand;',
     'void main(){',
     '  vPosition = aPosition;',
     '  vNormal = aNormal;',
@@ -29,12 +29,11 @@
     'uniform float uDetail;',
     'varying vec3 vPosition;',
     'varying vec3 vNormal;',
-    'varying vec3 vSand;',
+    'varying vec4 vSand;',
     'void main(){',
     '  vec2 world = vPosition.xz;',
     '  float flow = smoothstep(.0011, .009, vSand.x);',
     '  float front = smoothstep(.00035, .004, vSand.z);',
-    '  float edge = smoothstep(.00055, .0016, vSand.x) * (1. - smoothstep(.0016, .005, vSand.x));',
     '  vec2 uv = world * .38;',
     '  vec2 downhill = vNormal.xz / max(.28, length(vNormal.xz));',
     '  vec3 staticGrain = texture2D(uSand, uv).rgb;',
@@ -51,11 +50,13 @@
     '  vec3 sand = mix(vec3(.82, .64, .44), grain * vec3(1.05, 1.07, 1.13), .57);',
     '  float patch = sin(world.x * .9 + sin(world.y * .55)) * sin(world.y * 1.36);',
     '  float drift = sin(world.y * 33. - uTime * 24. + sin(world.x * 9.) * 1.4);',
-    '  float hollow = smoothstep(.012, .13, -vSand.y);',
-    '  float contact = 1. - .24 * hollow - .075 * edge;',
+    '  float hollow = smoothstep(.013, .10, -vSand.y);',
+    '  float lip = smoothstep(.004, .046, vSand.w) * smoothstep(.004, .022, abs(vSand.y) + vSand.x);',
+    '  float contact = 1. - .11 * hollow - .32 * lip;',
     '  vec3 color = sand * uLightColor * (.51 + .76 * sun + .040 * patch) * contact;',
-    '  color *= mix(vec3(1.), vec3(1.105, 1.075, 1.01), flow);',
-    '  color += sand * front * (.102 + .042 * drift);',
+    '  color *= mix(vec3(1.), vec3(.986, .969, .947), flow);',
+    '  float movingGrains = slidingGrain.r - staticGrain.r;',
+    '  color += sand * (flow * movingGrains * .38 + front * (.058 + .046 * drift));',
     '  gl_FragColor = vec4(color, 1.);',
     '}'
   ].join('\n');
@@ -188,7 +189,7 @@
     if (stride === this.stride) return;
     this.stride = stride;
     var cols = (grid.columns - 1) / stride + 1, rows = (grid.rows - 1) / stride + 1;
-    this.vertices = new Float32Array(cols * rows * 9);
+    this.vertices = new Float32Array(cols * rows * 10);
     var indices = new Uint16Array((cols - 1) * (rows - 1) * 6), offset = 0;
     for (var row = 0; row < rows - 1; row++) {
       for (var col = 0; col < cols - 1; col++) {
@@ -238,6 +239,9 @@
         var next = Math.abs(slopeX) > Math.abs(slopeZ) ?
           row * columns + (slopeX > 0 ? east : west) : (slopeZ > 0 ? south : north) + col;
         vertices[offset++] = Math.max(0, field.mobile[i] - field.mobile[next]) / stride;
+        var shoulders = (surface[row * columns + west] + surface[row * columns + east] +
+          surface[north + col] + surface[south + col]) * .25;
+        vertices[offset++] = Math.max(0, shoulders - surface[i]) / stride;
       }
     }
     var gl = this.gl;
@@ -269,11 +273,11 @@
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indexBuffer);
     var attributes = this.attributes;
     gl.enableVertexAttribArray(attributes.aPosition);
-    gl.vertexAttribPointer(attributes.aPosition, 3, gl.FLOAT, false, 36, 0);
+    gl.vertexAttribPointer(attributes.aPosition, 3, gl.FLOAT, false, 40, 0);
     gl.enableVertexAttribArray(attributes.aNormal);
-    gl.vertexAttribPointer(attributes.aNormal, 3, gl.FLOAT, false, 36, 12);
+    gl.vertexAttribPointer(attributes.aNormal, 3, gl.FLOAT, false, 40, 12);
     gl.enableVertexAttribArray(attributes.aSand);
-    gl.vertexAttribPointer(attributes.aSand, 3, gl.FLOAT, false, 36, 24);
+    gl.vertexAttribPointer(attributes.aSand, 4, gl.FLOAT, false, 40, 24);
     gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0);
     this.drawCalls++;
     this.lastLight = light;

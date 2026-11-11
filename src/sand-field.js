@@ -70,31 +70,62 @@
     return h[i + row + stride] * (u + v - 1) + h[i + stride] * (1 - v) + h[i + row] * (1 - u);
   };
 
-  Field.prototype.brush = function (x, z, strength) {
+  Field.prototype.brush = function (x, z, strength, dx, dz) {
     var gx = (x - minX) / spacing, gz = (z - minZ) / spacing;
-    var radius = .34 / spacing, changed = false;
+    var radius = .29 / spacing, transfers = [];
+    var reach = .23 / spacing;
+    if (dx === undefined) {
+      var centerX = Math.max(1, Math.min(columns - 2, Math.round(gx)));
+      var centerZ = Math.max(1, Math.min(rows - 2, Math.round(gz)));
+      var center = centerZ * columns + centerX, h = this.surface;
+      dx = h[center - 1] - h[center + 1];
+      dz = h[center - columns] - h[center + columns];
+      var slope = Math.max(.08, Math.hypot(dx, dz));
+      dx /= slope;
+      dz /= slope;
+      reach = .14 / spacing;
+    }
     var right = Math.min(columns - 2, Math.floor(gx + radius));
     var bottom = Math.min(rows - 2, Math.floor(gz + radius));
     for (var row = Math.max(1, Math.ceil(gz - radius)); row <= bottom; row++) {
       for (var col = Math.max(1, Math.ceil(gx - radius)); col <= right; col++) {
         var falloff = Math.max(0, 1 - (Math.pow(col - gx, 2) + Math.pow(row - gz, 2)) / (radius * radius));
         var i = row * columns + col;
-        var depth = Math.min(Math.max(0, this.bed[i] + .19), .067 * strength * falloff * falloff);
-        if (depth < restDepth) continue;
+        var depth = Math.min(Math.max(0, this.bed[i] + .18), .071 * strength * falloff * falloff);
+        var loose = this.mobile[i] * Math.min(.7, strength * falloff);
+        if (depth + loose < restDepth) continue;
         this.bed[i] -= depth;
-        this.mobile[i] += depth;
-        changed = true;
+        this.mobile[i] -= loose;
+        transfers.push([col + dx * reach, row + dz * reach, depth + loose]);
       }
     }
+    // Deposit the displaced grains just ahead of the touch. Buffer the transfers
+    // so a grain cannot be picked up twice by the same stamp.
+    for (var j = 0; j < transfers.length; j++) {
+      var transfer = transfers[j];
+      var tx = Math.max(0, Math.min(columns - 1.001, transfer[0]));
+      var tz = Math.max(0, Math.min(rows - 1.001, transfer[1]));
+      var ix = Math.floor(tx), iz = Math.floor(tz);
+      var u = tx - ix, v = tz - iz, amount = transfer[2];
+      var k = iz * columns + ix;
+      this.mobile[k] += amount * (1 - u) * (1 - v);
+      this.mobile[k + 1] += amount * u * (1 - v);
+      this.mobile[k + columns] += amount * (1 - u) * v;
+      this.mobile[k + columns + 1] += amount * u * v;
+    }
+    var changed = transfers.length > 0;
     this.active = this.active || changed;
     return changed;
   };
 
   Field.prototype.stroke = function (from, to) {
     var dx = to[0] - from[0], dz = to[2] - from[2];
-    var count = Math.ceil(Math.hypot(dx, dz) / .13);
-    for (var i = 1; i <= count; i++) {
-      this.brush(from[0] + dx * i / count, from[2] + dz * i / count, .58);
+    var distance = Math.hypot(dx, dz);
+    if (distance < .0001) return;
+    var count = Math.ceil(distance / .09), strength = .78 * distance / (count * .09);
+    for (var i = 0; i < count; i++) {
+      var t = (i + .5) / count;
+      this.brush(from[0] + dx * t, from[2] + dz * t, strength, dx / distance, dz / distance);
     }
   };
 
@@ -130,16 +161,16 @@
         var slope = (h[i] - h[i + forward]) / spacing;
         // The steep edge above a disturbed patch can release fresh sand even after touch-up.
         var excess = this.base[i] + bed[i] - this.base[i + forward] - bed[i + forward] - repose * spacing;
-        var loosened = Math.min(.009, Math.max(0, excess) * .13);
+        var loosened = Math.min(.012, Math.max(0, excess) * .19);
         if (mobile[i + forward] > .0018 && loosened > restDepth) {
           depth += loosened;
           settled[i] = -loosened;
         }
         var center = Math.max(0, slope - .13);
-        var left = Math.max(0, (h[i] - h[i + forward - side]) / (spacing * Math.SQRT2) - .17) * .40;
-        var right = Math.max(0, (h[i] - h[i + forward + side]) / (spacing * Math.SQRT2) - .17) * .40;
+        var left = Math.max(0, (h[i] - h[i + forward - side]) / (spacing * Math.SQRT2) - .17) * .24;
+        var right = Math.max(0, (h[i] - h[i + forward + side]) / (spacing * Math.SQRT2) - .17) * .24;
         var weights = center + left + right;
-        var deposit = depth * (weights < .04 ? .23 : .010 + .048 * Math.max(0, .5 - slope));
+        var deposit = depth * (weights < .04 ? .23 : .016 + .055 * Math.max(0, .5 - slope));
         if (depth < restDepth) deposit = depth;
         settled[i] += deposit;
         var outflow = (depth - deposit) * Math.min(.39, weights * .55);
@@ -156,8 +187,10 @@
     for (var index = 0; index < h.length; index++) {
       var depthNext = incoming[index];
       // Keep mass within the mesh even if a long slide reaches the overscan.
-      if (depthNext < restDepth || index < columns || index >= h.length - columns ||
-          index % columns === 0 || index % columns === columns - 1) {
+      var boundary = index < columns || index >= h.length - columns ||
+        index % columns === 0 || index % columns === columns - 1;
+      if (boundary) depthNext += mobile[index];
+      if (depthNext < restDepth || boundary) {
         settled[index] += depthNext;
         depthNext = 0;
       }

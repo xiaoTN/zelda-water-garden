@@ -1,0 +1,142 @@
+{
+  "portrait": {
+    "initial": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": false,
+      "steps": 0,
+      "revision": 1,
+      "drawCalls": 2,
+      "hit": [
+        0,
+        2.350800078187829,
+        -0.5174699515022301
+      ],
+      "bufferWidth": 585,
+      "bufferHeight": 1266
+    },
+    "held": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": true,
+      "steps": 4,
+      "revision": 5,
+      "drawCalls": 4,
+      "hit": [
+        0,
+        2.2857100471161127,
+        -0.5931771160033179
+      ],
+      "bufferWidth": 585,
+      "bufferHeight": 1266
+    },
+    "sliding": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": true,
+      "steps": 30,
+      "revision": 31,
+      "drawCalls": 17,
+      "hit": [
+        0,
+        2.304610746932144,
+        -0.5711934363737692
+      ],
+      "bufferWidth": 585,
+      "bufferHeight": 1266
+    },
+    "low": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "low",
+      "triangles": 16640,
+      "active": false,
+      "steps": 194,
+      "revision": 195,
+      "drawCalls": 81,
+      "hit": [
+        0,
+        2.292824668436338,
+        -0.5849019961764466
+      ],
+      "bufferWidth": 390,
+      "bufferHeight": 844
+    },
+    "restored": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "low",
+      "triangles": 16640,
+      "active": false,
+      "steps": 194,
+      "revision": 195,
+      "drawCalls": 82,
+      "hit": [
+        0,
+        2.292824668436338,
+        -0.5849019961764466
+      ],
+      "bufferWidth": 390,
+      "bufferHeight": 844
+    }
+  },
+  "offlineTouch": {
+    "renderer": "webgl",
+    "textureReady": true,
+    "quality": "normal",
+    "triangles": 66560,
+    "active": true,
+    "steps": 24,
+    "revision": 25,
+    "drawCalls": 14,
+    "hit": [
+      0,
+      2.10060004290209,
+      -0.1622515490369043
+    ],
+    "bufferWidth": 480,
+    "bufferHeight": 852
+  },
+  "desktop": {
+    "desktopState": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": true,
+      "steps": 28,
+      "revision": 29,
+      "drawCalls": 16,
+      "hit": [
+        0,
+        2.3448553107088506,
+        -0.5243843972636082
+      ],
+      "bufferWidth": 1788,
+      "bufferHeight": 1118
+    },
+    "landscape": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": true,
+      "steps": 38,
+      "revision": 39,
+      "drawCalls": 21,
+      "hit": [
+        0,
+        2.3448553107088506,
+        -0.5243843972636082
+      ],
+      "bufferWidth": 1788,
+      "bufferHeight": 1118
+    }
+  }
+}

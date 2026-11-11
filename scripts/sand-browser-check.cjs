@@ -10,7 +10,7 @@ let chromium;
 try { ({ chromium } = require('playwright')); }
 catch { ({ chromium } = require(path.join(bundled, 'playwright'))); }
 
-const out = path.resolve(__dirname, '../docs/evidence-sand');
+const out = path.resolve(__dirname, '../docs/evidence-sand-v' + require('../package.json').version);
 const server = createServer();
 const inspect = (page, u = .5, v = .34) => page.evaluate(([x, y]) => SandGarden.inspect(x, y), [u, v]);
 const advance = (page, count, interval = 34) => page.evaluate(([n, ms]) => window.advanceFrames(n, ms), [count, interval]);
@@ -79,6 +79,10 @@ async function run() {
     await page.mouse.move(157, y);
     await page.mouse.down();
     await page.mouse.move(233, y, { steps: 8 });
+    await advance(page, 2);
+    const held = await inspect(page);
+    assert(held.active && held.steps > 0);
+    await screenshot(page, 'sand-pushed-lip');
     await page.mouse.up();
     assert((await inspect(page)).active);
     await advance(page, 13);
@@ -135,7 +139,7 @@ async function run() {
     await page.locator('#light').click();
     await advance(page, 2);
     assert.equal(await page.locator('#light-label').textContent(), '暮色');
-    report.portrait = { initial, sliding, low, restored };
+    report.portrait = { initial, held, sliding, low, restored };
     await page.close();
 
     const phone = await openScene(browser, local, { width: 320, height: 568 }, {

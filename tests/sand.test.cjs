@@ -22,6 +22,24 @@ function summarize(field) {
   return { total, mobile, z: momentZ / mobile, front, head, width: east - west };
 }
 
+test('a sideways swipe removes a narrow groove and pushes grains ahead in either direction', () => {
+  for (const direction of [-1, 1]) {
+    const field = new Field();
+    field.stroke([-direction * .42, 0, -.2], [direction * .42, 0, -.2]);
+    let displaced = 0, loose = 0, bedMoment = 0, looseMoment = 0;
+    for (let i = 0; i < field.mobile.length; i++) {
+      const x = minX + (i % columns) * spacing;
+      displaced -= field.bed[i];
+      loose += field.mobile[i];
+      bedMoment -= field.bed[i] * x;
+      looseMoment += field.mobile[i] * x;
+    }
+    assert(displaced > .5);
+    assert(Math.abs(displaced - loose) < .00001);
+    assert(direction * (looseMoment / loose - bedMoment / displaced) > .19);
+  }
+});
+
 test('disturbing the slip face starts a mass-conserving slide that widens and settles after release', () => {
   const field = new Field();
   const z = -.2;
