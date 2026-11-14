@@ -18,12 +18,12 @@ canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display
 .scene-switch button + button { margin-left: 3px; }
 .scene-switch span { margin-right: 5px; font-size: 18px; vertical-align: -1px; }
 .scene-switch .selected { background: #d3cf9e; color: #213d31; }
-#garden[data-scene="snow"] .vignette, #garden[data-scene="cloud"] .vignette { background: linear-gradient(180deg,rgba(20,40,59,.65),transparent 27%,transparent 67%,rgba(23,44,61,.84)); }
-#garden[data-scene="snow"] .toolbar, #garden[data-scene="cloud"] .toolbar { background: rgba(30,52,69,.91); border-color: rgba(218,235,245,.3); }
-#garden[data-scene="snow"] .selected, #garden[data-scene="cloud"] .selected { background: #e1e8e5; color: #355568; }
-#garden[data-scene="snow"] .scene-switch, #garden[data-scene="cloud"] .scene-switch { background: rgba(32,54,72,.82); }
-#garden[data-scene="snow"] .pool-caption, #garden[data-scene="cloud"] .pool-caption { text-shadow: 0 1px 8px #355568; }
-#garden[data-scene="snow"] .hint, #garden[data-scene="cloud"] .hint { color: #e1ebef; text-shadow: 0 1px 5px #263e53; }
+#garden[data-scene="snow"] .vignette { background: linear-gradient(180deg,rgba(20,40,59,.65),transparent 27%,transparent 67%,rgba(23,44,61,.84)); }
+#garden[data-scene="snow"] .toolbar { background: rgba(30,52,69,.91); border-color: rgba(218,235,245,.3); }
+#garden[data-scene="snow"] .selected { background: #e1e8e5; color: #355568; }
+#garden[data-scene="snow"] .scene-switch { background: rgba(32,54,72,.82); }
+#garden[data-scene="snow"] .pool-caption { text-shadow: 0 1px 8px #355568; }
+#garden[data-scene="snow"] .hint { color: #e1ebef; text-shadow: 0 1px 5px #263e53; }
 #garden[data-scene="sand"] { background: #513520; }
 #garden[data-scene="sand"] .vignette { background: linear-gradient(180deg, rgba(40,23,13,.68), transparent 29%, transparent 70%, rgba(46,26,13,.76)); }
 #garden[data-scene="sand"] .scene-switch,

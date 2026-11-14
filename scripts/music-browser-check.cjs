@@ -27,7 +27,7 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'docs/evidence-v'+req
       const buffer=c.createBuffer(1,8000*10,8000);buffer.getChannelData(0).fill(1);
       const clock={state:'running',get currentTime(){return time;},decodeAudioData(bytes,done){done(buffer);},createBuffer:c.createBuffer.bind(c),createBufferSource:c.createBufferSource.bind(c),createGain:c.createGain.bind(c)};
       const music=new WaterSound.Music(clock,c.destination,GardenMusicAssets,()=>.5);
-      music.select('water');time=.6;music.select('snow');time=.7;music.select('water');time=1.5;music.select('cloud');
+      music.select('water');time=.6;music.select('snow');time=.7;music.select('water');time=1.5;music.select('snow');
       const rendered=(await c.startRendering()).getChannelData(0);let largestJump=0;
       for(let i=1;i<rendered.length;i++)largestJump=Math.max(largestJump,Math.abs(rendered[i]-rendered[i-1]));
       return {first:rendered[0],atFadeIn:rendered[800],settled:rendered[30000],largestJump,voices:music.inspect().voices};
@@ -39,7 +39,7 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'docs/evidence-v'+req
     await page.waitForFunction(()=>WaterGarden.inspect().music.voices.length===1);
     await page.evaluate(()=>{window.firstWaterVoice=sharedMusic.tracks.water.node;window.firstMusicTime=sharedMusic.context.currentTime;});
     const snapshots=[];
-    for(const scene of ['water','snow','cloud','water']){
+    for(const scene of ['water','snow','sand','water']){
       await page.locator('button[data-scene="'+scene+'"]').click();
       await page.waitForFunction(scene=>NatureGarden.inspect().scene===scene&&WaterGarden.inspect().sceneTransition.phase==='idle',scene);
       await page.waitForFunction(()=>WaterGarden.inspect().music.voices.some(v=>v.scene==='water'&&!v.fading));
@@ -48,7 +48,7 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'docs/evidence-v'+req
       assert(await page.evaluate(()=>sharedMusic.tracks.water.node===firstWaterVoice),'scene changes must retain the same playback source');
       assert.equal(state.scene,'water');assert.equal(state.voices.length,1);
     }
-    for(let i=0;i<12;i++)await page.locator('button[data-scene="'+['snow','cloud','water'][i%3]+'"]').click();
+    for(let i=0;i<12;i++)await page.locator('button[data-scene="'+['snow','sand','water'][i%3]+'"]').click();
     await page.waitForTimeout(1800);assert.equal((await page.evaluate(()=>WaterGarden.inspect().music)).voices.length,1);
     assert(await page.evaluate(()=>sharedMusic.tracks.water.node===firstWaterVoice&&sharedMusic.context.currentTime>firstMusicTime+2),'rapid switching neither restarts nor pauses shared music');
     const paused=await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));return WaterGarden.inspect().music;});
@@ -56,7 +56,7 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'docs/evidence-v'+req
     await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'));});
     await page.waitForFunction(()=>WaterGarden.inspect().music.voices.length===1);
     assert.equal((await page.evaluate(()=>WaterGarden.inspect().music)).scene,'water');assert.equal(networkRequests,0);
-    reports.push({scenario:'one continuous water loop across water/snow/cloud and rapid switches; hidden-page release and resume over file URL',snapshots,networkRequests,result:'passed'});
+    reports.push({scenario:'one continuous water loop across water/snow/sand and rapid switches; hidden-page release and resume over file URL',snapshots,networkRequests,result:'passed'});
     assert.deepEqual(errors,[]);
     fs.writeFileSync(path.join(out,'music-browser-report.json'),JSON.stringify({browser:await browser.version(),reports,errors},null,2)+'\n');
     console.log('Music browser checks passed: '+reports.length+' scenarios');

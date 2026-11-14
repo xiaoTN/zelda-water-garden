@@ -192,7 +192,11 @@ async function run() {
         await page.waitForFunction(()=>WaterGarden.inspect().tapVoices===0);
         await page.waitForFunction(()=>WaterGarden.inspect().sceneTransition.phase==='idle'&&NatureGarden.inspect().scene==='snow');
         const natureTails=[];
-        for(const next of ['cloud','water']){
+        for(const next of ['sand','water']){
+          if(next==='water'){
+            await page.locator('button[data-scene="snow"]').click();
+            await page.waitForFunction(()=>WaterGarden.inspect().sceneTransition.phase==='idle'&&NatureGarden.inspect().scene==='snow');
+          }
           await page.waitForTimeout(250);
           // Dispatch both DOM events in one turn so the naturally brief (.22s) sound cannot finish between test commands.
           const transition=await page.evaluate(next=>{
@@ -208,7 +212,7 @@ async function run() {
           await page.waitForFunction(()=>WaterGarden.inspect().sceneSoundNodes===0&&!WaterGarden.inspect().rollAudio);
           await page.waitForFunction(next=>WaterGarden.inspect().sceneTransition.phase==='idle'&&NatureGarden.inspect().scene===next,next);
         }
-        reports.push({scenario:'water tap, snow and cloud sounds retain fading tails across every scene boundary and release their nodes',tapRetained:tapSwitch.after.tapFading,natureTails,result:'passed'});
+        reports.push({scenario:'water taps and snow sounds retain fading tails across scene boundaries and release their nodes',tapRetained:tapSwitch.after.tapFading,natureTails,result:'passed'});
         await page.locator('#reset').click();
       }
       assert.equal(state.fish.length,5);assert.equal(state.fishTriangles,1175);
@@ -529,9 +533,9 @@ async function run() {
         await page.waitForFunction(()=>!WaterGarden.inspect().strokeAudio&&!WaterGarden.inspect().rainAudioFading&&!WaterGarden.inspect().rippleAudio);
         await page.waitForFunction(()=>WaterGarden.inspect().sceneTransition.phase==='idle'&&NatureGarden.inspect().scene==='snow');
         assert.equal((await inspect()).audioState,'running','scene changes keep default audio available');
-        await page.locator('button[data-scene="cloud"]').click();await page.locator('button[data-scene="water"]').click();await page.waitForFunction(()=>WaterGarden.inspect().sceneTransition.phase==='idle'&&NatureGarden.inspect().scene==='water');assert((await inspect()).rainAudio);
+        await page.locator('button[data-scene="sand"]').click();await page.locator('button[data-scene="water"]').click();await page.waitForFunction(()=>WaterGarden.inspect().sceneTransition.phase==='idle'&&NatureGarden.inspect().scene==='water');assert((await inspect()).rainAudio);
         await page.locator('#reset').click();
-        reports.push({scenario:'water audio tails fade and release across snow/cloud scene switches, then resume on return',result:'passed'});
+        reports.push({scenario:'water audio tails fade and release across snow and sand scene switches, then resume on return',result:'passed'});
       }
       await page.locator('#light').click(); assert.equal((await inspect()).light, 1); await page.locator('#light').click(); assert.equal((await inspect()).light, 2);
       if (viewport.width === 390) await page.screenshot({ path: path.join(out, 'mobile-moon-rain.png') });
@@ -615,7 +619,7 @@ async function run() {
         reports.push({scenario:'stone recording starts automatically at physical water entry and uses its own sample',played:state.stonePlayed,result:'passed'});
         const stoneSwitch=await page.evaluate(()=>{
           document.querySelector('button[data-scene="snow"]').click();const leaving=WaterGarden.inspect();
-          document.querySelector('button[data-scene="cloud"]').click();document.querySelector('button[data-scene="water"]').click();
+          document.querySelector('button[data-scene="sand"]').click();document.querySelector('button[data-scene="water"]').click();
           return {leaving,returning:WaterGarden.inspect()};
         });
         assert(stoneSwitch.leaving.stoneFading>0&&stoneSwitch.leaving.stoneVoices>0);

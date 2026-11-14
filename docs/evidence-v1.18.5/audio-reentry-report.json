@@ -1,0 +1,70 @@
+{
+  "browser": "157.0.4341.46",
+  "reports": [
+    {
+      "scenario": "cached-page re-entry resumes actual music PCM without visibilitychange",
+      "state": "running",
+      "rms": 0.0005442480111891118,
+      "voices": 1,
+      "contexts": 1
+    },
+    {
+      "scenario": "interrupted audio retries on the next gesture after a rejected resume",
+      "state": "running",
+      "rms": 0.0018865295068548119,
+      "voices": 1,
+      "contexts": 1
+    },
+    {
+      "scenario": "rapid exits and returns do not leave a late suspension behind",
+      "state": "running",
+      "rms": 0.003064285454716401,
+      "voices": 1,
+      "contexts": 1
+    },
+    {
+      "scenario": "snow scene music becomes audible again after re-entry",
+      "state": "running",
+      "rms": 0.00018368942750782212,
+      "voices": 1,
+      "contexts": 1
+    },
+    {
+      "scenario": "sand scene music becomes audible again after re-entry",
+      "state": "running",
+      "rms": 0.0004087505079358144,
+      "voices": 1,
+      "contexts": 1
+    },
+    {
+      "scenario": "water scene music becomes audible again after re-entry",
+      "state": "running",
+      "rms": 0.0008095492195846466,
+      "voices": 1,
+      "contexts": 1
+    },
+    {
+      "scenario": "rain ambience also restores at its selected level",
+      "rainLevel": 1,
+      "state": "running",
+      "rms": 0.001333838598914004,
+      "voices": 1,
+      "contexts": 1
+    },
+    {
+      "scenario": "a closed native context is rebuilt on the next gesture",
+      "state": "running",
+      "rms": 0.003947918610166843,
+      "voices": 1,
+      "contexts": 2
+    },
+    {
+      "scenario": "short recorded effects play after rebuilding the audio graph",
+      "state": "running",
+      "rms": 0.003947918610166843,
+      "voices": 1,
+      "contexts": 2
+    }
+  ],
+  "errors": []
+}

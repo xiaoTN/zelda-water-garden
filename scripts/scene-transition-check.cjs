@@ -23,17 +23,17 @@ const server = require('./serve.cjs')(), reports = [], errors = [];
       if(low)await page.evaluate(() => advanceFrames(200, 60));
       assert.equal(await page.evaluate(()=>WaterGarden.inspect().quality),low?'low':'normal');
       const tuning=await page.evaluate(()=>WaterGarden.inspect().tuning);
-      assert.equal(tuning.cloudBrush,.045);assert.equal(tuning.cloudHalo,.12);assert.equal(tuning.cloudPush,1.7);assert.equal(tuning.cloudRecovery,1.4);assert.equal(tuning.sceneDuration,.66);
+      assert.equal(tuning.sceneDuration,.66);
       await page.locator('.dev-toggle').click();
-      await page.locator('#tuning-cloudPush').fill('0');await page.locator('#tuning-cloudPush').dispatchEvent('input');
-      assert.equal(await page.evaluate(()=>WaterGarden.inspect().tuning.cloudPush),0);
+      await page.locator('#tuning-waterStroke').fill('0.5');await page.locator('#tuning-waterStroke').dispatchEvent('input');
+      assert.equal(await page.evaluate(()=>WaterGarden.inspect().tuning.waterStroke),.5);
       await page.getByRole('button',{name:'恢复默认',exact:true}).click();
       assert.deepEqual(await page.evaluate(()=>WaterGarden.inspect().tuning),tuning,'restore defaults uses the selected parameters');
       await page.locator('.dev-toggle').click();
       reports.push({quality:low?'low':'normal',scenario:'selected defaults and panel reset',tuning,result:'passed'});
       const coverFrames=Math.ceil(tuning.sceneDuration/3/.02),coverHalf=Math.floor(coverFrames/2);
       const revealFrames=Math.ceil(tuning.sceneDuration*2/3/.02),revealHalf=Math.floor(revealFrames/2);
-      for (const target of ['snow','cloud','water','cloud','snow','water']) {
+      for (const target of ['snow','sand','water','sand','snow','water']) {
         const before = await page.evaluate(() => NatureGarden.inspect().scene);
         await page.evaluate(target => document.querySelector('button[data-scene="'+target+'"]').click(),target);
         assert.equal(await page.evaluate(()=>NatureGarden.inspect().scene),before,'the world must not change on the click');
@@ -41,7 +41,8 @@ const server = require('./serve.cjs')(), reports = [], errors = [];
         const cover = await page.evaluate(()=>WaterGarden.inspect().sceneTransition);
         assert(cover.opacity>.3&&cover.opacity<.7&&cover.current===before);
         const guarded=await page.evaluate(()=>{
-          const canvas=document.getElementById(NatureGarden.inspect().scene==='water'?'water':'nature');
+          const scene=NatureGarden.inspect().scene;
+          const canvas=document.getElementById(scene==='snow'?'nature':scene);
           canvas.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0,buttons:1,pointerId:901,clientX:innerWidth/2,clientY:innerHeight/2}));
           const button=document.querySelector('button[data-scene="'+WaterGarden.inspect().sceneTransition.target+'"]'),b=button.getBoundingClientRect();
           return {pointers:WaterGarden.inspect().activePointers,nav:document.elementFromPoint(b.x+b.width/2,b.y+b.height/2).closest('button')===button};
@@ -59,7 +60,10 @@ const server = require('./serve.cjs')(), reports = [], errors = [];
         assert.equal(await page.evaluate(()=>WaterGarden.inspect().sceneTransition.phase),'idle');
         assert(await page.locator('#scene-veil').isHidden());
         assert.equal(await page.evaluate(()=>document.getElementById('garden').getAttribute('aria-busy')),'false');
-        const state = await page.evaluate(()=>NatureGarden.inspect().scene==='water'?WaterGarden.inspect():NatureGarden.inspect());
+        const state = await page.evaluate(()=>{
+          const scene=NatureGarden.inspect().scene;
+          return scene==='water'?WaterGarden.inspect():scene==='sand'?SandGarden.inspect():NatureGarden.inspect();
+        });
         assert.equal(state.renderer,'webgl');assert((state.surfaceTriangles||state.triangles)>0);
         reports.push({quality:low?'low':'normal',from:before,to:target,cover:cover.opacity,midpoint:midpoint.opacity,reveal:reveal.opacity});
       }
@@ -67,21 +71,21 @@ const server = require('./serve.cjs')(), reports = [], errors = [];
       await page.evaluate(()=>{document.querySelector('[data-scene="snow"]').click();advanceFrames(20);});
       const rapid=await page.evaluate(()=>{
         const before=WaterGarden.inspect().sceneTransition.opacity;
-        document.querySelector('[data-scene="cloud"]').click();const after=WaterGarden.inspect().sceneTransition.opacity;
+        document.querySelector('[data-scene="sand"]').click();const after=WaterGarden.inspect().sceneTransition.opacity;
         document.querySelector('[data-scene="water"]').click();advanceFrames(60);
         return {before,after,final:WaterGarden.inspect().sceneTransition};
       });
       assert.equal(rapid.before,rapid.after);assert.equal(rapid.final.current,'water');assert.equal(rapid.final.phase,'idle');
       await page.evaluate(()=>{document.querySelector('[data-scene="snow"]').click();advanceFrames(5);window.dispatchEvent(new Event('pagehide'));});
       assert.equal(await page.evaluate(()=>WaterGarden.inspect().sceneTransition.current),'snow');assert(await page.locator('#scene-veil').isHidden());
-      await page.evaluate(()=>{window.dispatchEvent(new Event('pageshow'));advanceFrames(5);document.querySelector('[data-scene="cloud"]').click();advanceFrames(5);window.dispatchEvent(new Event('resize'));advanceFrames(60);});
-      assert.equal(await page.evaluate(()=>WaterGarden.inspect().sceneTransition.current),'cloud');assert(await page.locator('#scene-veil').isHidden());
-      // Exercise a real context loss while the outgoing nature world is under its veil.
-      await page.evaluate(()=>{document.querySelector('[data-scene="snow"]').click();advanceFrames(5);window.sceneLoss=document.getElementById('nature').getContext('webgl').getExtension('WEBGL_lose_context');sceneLoss.loseContext();});
+      await page.evaluate(()=>{window.dispatchEvent(new Event('pageshow'));advanceFrames(5);document.querySelector('[data-scene="sand"]').click();advanceFrames(5);window.dispatchEvent(new Event('resize'));advanceFrames(60);});
+      assert.equal(await page.evaluate(()=>WaterGarden.inspect().sceneTransition.current),'sand');assert(await page.locator('#scene-veil').isHidden());
+      // Lose the active snow context during the transition reveal.
+      await page.evaluate(()=>{document.querySelector('[data-scene="snow"]').click();advanceFrames(16);window.sceneLoss=document.getElementById('nature').getContext('webgl').getExtension('WEBGL_lose_context');sceneLoss.loseContext();});
       await page.waitForFunction(()=>NatureGarden.inspect().renderer==='unavailable');
       assert(await page.locator('#scene-veil').isHidden());assert(await page.locator('#render-status').isVisible());
       await page.evaluate(()=>sceneLoss.restoreContext());await page.waitForFunction(()=>NatureGarden.inspect().renderer==='webgl');
-      await page.evaluate(()=>advanceFrames(5));assert(await page.locator('#render-status').isHidden());
+      await page.evaluate(()=>advanceFrames(40));assert(await page.locator('#render-status').isHidden());
       await page.evaluate(()=>{document.querySelector('[data-nature="0"]').click();document.getElementById('nature').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0,buttons:1,pointerId:902,clientX:innerWidth/2,clientY:innerHeight/2}));});
       assert.equal(await page.evaluate(()=>WaterGarden.inspect().activePointers),1,'world-space picking works after transition and context recovery');
       await page.evaluate(()=>{document.querySelector('button[data-scene="water"]').click();advanceFrames(60);document.querySelector('button[data-scene="snow"]').click();advanceFrames(5);window.waterSceneLoss=document.getElementById('water').getContext('webgl').getExtension('WEBGL_lose_context');waterSceneLoss.loseContext();});
@@ -91,8 +95,8 @@ const server = require('./serve.cjs')(), reports = [], errors = [];
       await page.evaluate(()=>waterSceneLoss.restoreContext());await page.waitForFunction(()=>WaterGarden.inspect().sceneTransition.phase==='idle');
       await page.waitForTimeout(100);await page.evaluate(()=>advanceFrames(5));
       assert.equal(await page.evaluate(()=>WaterGarden.inspect().renderer),'webgl','the outgoing water context recovers while snow remains visible');
-      await page.evaluate(()=>{document.querySelector('button[data-scene="cloud"]').click();advanceFrames(5);Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
-      assert.equal(await page.evaluate(()=>NatureGarden.inspect().scene),'cloud');assert(await page.locator('#scene-veil').isHidden());
+      await page.evaluate(()=>{document.querySelector('button[data-scene="sand"]').click();advanceFrames(5);Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
+      assert.equal(await page.evaluate(()=>NatureGarden.inspect().scene),'sand');assert(await page.locator('#scene-veil').isHidden());
       await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'));advanceFrames(5);});
       reports.push({quality:low?'low':'normal',scenario:'retarget, page return, resize, real context loss/recovery and picking',result:'passed'});
       await page.close();

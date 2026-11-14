@@ -47,7 +47,7 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'docs/evidence-v'+req
     }
     assert.equal((await audible()).contexts,1,'ordinary returns reuse one audio graph');
     reports.push({scenario:'rapid exits and returns do not leave a late suspension behind',...await audible()});
-    for(const scene of ['snow','cloud','water']){
+    for(const scene of ['snow','sand','water']){
       await page.locator('[data-scene="'+scene+'"]').click();await page.waitForTimeout(1600);await waitAudible();
       await page.evaluate(()=>{window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));});
       await page.waitForFunction(()=>WaterGarden.inspect().audioState==='suspended');

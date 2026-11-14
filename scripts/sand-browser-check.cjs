@@ -146,7 +146,7 @@ async function run() {
     await screenshot(page, 'sand-flow-later');
 
     // Switch away mid-slide and resume from the same field on return.
-    await page.locator('[data-scene=cloud]').evaluate(button => button.click());
+    await page.locator('[data-scene=snow]').evaluate(button => button.click());
     await advance(page, 25);
     const paused = await inspect(page);
     await advance(page, 22);

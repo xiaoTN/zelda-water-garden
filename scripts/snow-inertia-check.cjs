@@ -77,7 +77,7 @@ const out=path.join(__dirname,'../docs/evidence-v'+require('../package.json').ve
     for(const safeTop of [0,48]){
       await compact.evaluate(top=>document.getElementById('garden').style.setProperty('--safe-area-inset-top',top+'px'),safeTop);
       const nav=await compact.locator('.scene-switch').boundingBox(),toggle=await compact.locator('.dev-toggle').boundingBox();assert(toggle.y>=nav.y+nav.height,'the local panel does not cover scene selection on compact screens or safe areas');
-      await compact.locator('button[data-scene="cloud"]').click();await compact.waitForFunction(()=>WaterGarden.inspect().sceneTransition.phase==='idle');
+      await compact.locator('button[data-scene="snow"]').click();await compact.waitForFunction(()=>WaterGarden.inspect().sceneTransition.phase==='idle');
     }
     await compact.close();reports.push({scenario:'compact panel layout and safe area',result:'passed'});
     // Uploaded/offline tools and bridged containers never show or load the local debug panel.

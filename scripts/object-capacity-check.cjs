@@ -100,12 +100,12 @@ const out=path.join(__dirname,'../docs/evidence-v'+require('../package.json').ve
         for(let i=0;i<12;i++)snow.ball(.20+(i%4)*.20,.32+Math.floor(i/4)*.20,.008*Math.min(s.aspect,1));
         advanceFrames(2);const oldest=snow.balls[0],others=snow.balls.slice(1),p=s.camera.project(s.ballPosition(oldest));
         capacitySend(c,'pointerdown',201,p.u,p.v);const held=NatureGarden.inspect().activePointers===1;
-        const x=(.5-.5)*12*s.aspect,z=(.42-.5)*12,q=s.camera.project([x,s.height(x,z,'snow',snow,s.clouds),z]);
+        const x=(.5-.5)*12*s.aspect,z=(.42-.5)*12,q=s.camera.project([x,s.height(x,z,snow),z]);
         capacitySend(c,'pointerdown',202,q.u,q.v);capacitySend(c,'pointermove',202,q.u+8/innerWidth,q.v);
         const created=snow.balls[11],active=NatureGarden.inspect().activePointers;
         const kept=snow.balls.length===12&&others.every((ball,i)=>snow.balls[i]===ball)&&created!==oldest;
         capacitySend(c,'pointermove',201,p.u+.05,p.v);capacitySend(c,'pointerup',201,p.u+.05,p.v);capacitySend(c,'pointercancel',202,q.u,q.v);advanceFrames(2);
-        return {held,active,kept,staleStopped:oldest.vx===0&&oldest.vz===0&&!snow.balls.includes(oldest),state:NatureGarden.inspect(),notice:document.getElementById('notice').classList.contains('show'),picked:snow.balls.every(ball=>{const p=s.camera.project(s.ballPosition(ball));return s.point(p.u,p.v,'snow',s.clouds,true).ball===ball;})};
+        return {held,active,kept,staleStopped:oldest.vx===0&&oldest.vz===0&&!snow.balls.includes(oldest),state:NatureGarden.inspect(),notice:document.getElementById('notice').classList.contains('show'),picked:snow.balls.every(ball=>{const p=s.camera.project(s.ballPosition(ball));return s.point(p.u,p.v,true).ball===ball;})};
       });
       assert(snow.held&&snow.kept&&snow.staleStopped&&snow.picked);assert.equal(snow.active,1);assert.equal(snow.state.activePointers,0);assert.equal(snow.state.ballMeshes,12);assert.equal(snow.notice,false);assert(snow.state.triangles<=(low?50000:100000));
       await page.screenshot({path:path.join(out,'object-replacement-snow-'+(low?'low':'normal')+'.png')});
