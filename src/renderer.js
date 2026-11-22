@@ -104,11 +104,14 @@
     '  float glint=texture2D(uNoise,p*vec2(.95,1.28)+vec2(-uTime*.008,uTime*.011)+detail*.011+slope*.028).r;',
     '  float lit=smoothstep(.39,.66,sky.b+detail.x*.12);',
     '  float facing=dot(slope,vec2(-.43,-.90));',
-    '  col=mix(col,vec3(.06,.49,.66),.30*smoothstep(.015,.10,-facing));',
-    '  float crest=smoothstep(.048,.067,facing)*(1.-smoothstep(.076,.109,facing))*smoothstep(.43,.66,sky.g+detail.y*.22);',
-    '  float ink=max(glint*(.20+.80*lit),crest*.74);',
+    // Keep a low highlight on steep fronts and let the thinning wave catch light as it spreads.
+    '  float trough=smoothstep(.014,.089,-facing);',
+    '  col=mix(col,vec3(.045,.43,.64),.37*trough);',
+    '  float crest=smoothstep(.020,.055,facing)*(1.-.80*smoothstep(.079,.133,facing));',
+    '  float crestLight=.32+.68*smoothstep(.40,.66,sky.g+detail.y*.22);',
+    '  float ink=max(glint*(.20+.80*lit),crest*crestLight*.83);',
     '  col=mix(col,vec3(.88,1.,.945),ink);',
-    '  alpha=mix(.18,.36,deep)+shade*.05+ink*.43;',
+    '  alpha=mix(.18,.36,deep)+shade*.05+ink*.43+trough*.045;',
     // Outside this distance even the maximum shore push cannot move foam into the pixel.
     '  float boundaryDistance=bedSample.b*.25/(.7*min(uAspect,1.));',
     '  if(boundaryDistance<.305){',

@@ -1,0 +1,400 @@
+{
+  "viewport": [
+    390,
+    844
+  ],
+  "dpr": 2,
+  "frameRate": 60,
+  "reducedMotion": true,
+  "lumaThreshold": 10,
+  "before": "1.18.6",
+  "after": "1.18.7",
+  "beforeSamples": [
+    {
+      "gesture": "tap",
+      "quality": "normal",
+      "quiet": {
+        "brightPct": 0,
+        "darkPct": 0,
+        "meanLumaDelta": 0
+      },
+      "samples": [
+        {
+          "frames": 3,
+          "brightPct": 0.028221921620911472,
+          "darkPct": 0,
+          "meanLumaDelta": 0.024319223799838693
+        },
+        {
+          "frames": 9,
+          "brightPct": 0.045933610362311084,
+          "darkPct": 0,
+          "meanLumaDelta": 0.046246672830075754
+        },
+        {
+          "frames": 18,
+          "brightPct": 0.05547067353075703,
+          "darkPct": 0,
+          "meanLumaDelta": 0.04945424954018187
+        },
+        {
+          "frames": 30,
+          "brightPct": 0,
+          "darkPct": 0,
+          "meanLumaDelta": 0.04210365619861433
+        },
+        {
+          "frames": 45,
+          "brightPct": 0.00019463394221318255,
+          "darkPct": 0.0007785357688527302,
+          "meanLumaDelta": 0.04301548857985631
+        },
+        {
+          "frames": 60,
+          "brightPct": 0.00019463394221318255,
+          "darkPct": 0.0003892678844263651,
+          "meanLumaDelta": 0.04023835690027246
+        }
+      ],
+      "glError": 0
+    },
+    {
+      "gesture": "swipe",
+      "quality": "normal",
+      "quiet": {
+        "brightPct": 0,
+        "darkPct": 0,
+        "meanLumaDelta": 0
+      },
+      "samples": [
+        {
+          "frames": 3,
+          "brightPct": 0.2578899734324669,
+          "darkPct": 0.0027248751909845557,
+          "meanLumaDelta": 0.1662060246990433
+        },
+        {
+          "frames": 9,
+          "brightPct": 0.466926827369425,
+          "darkPct": 0,
+          "meanLumaDelta": 0.2378125570034309
+        },
+        {
+          "frames": 18,
+          "brightPct": 0.47743706024893684,
+          "darkPct": 0.0011678036532790953,
+          "meanLumaDelta": 0.2419147246416288
+        },
+        {
+          "frames": 30,
+          "brightPct": 0.12223011570987864,
+          "darkPct": 0.001751705479918643,
+          "meanLumaDelta": 0.14545412186024292
+        },
+        {
+          "frames": 45,
+          "brightPct": 0.001751705479918643,
+          "darkPct": 0.002530241248771373,
+          "meanLumaDelta": 0.10573226505240248
+        },
+        {
+          "frames": 60,
+          "brightPct": 0.01654388508812052,
+          "darkPct": 0.019463394221318257,
+          "meanLumaDelta": 0.09951455102810315
+        }
+      ],
+      "glError": 0
+    },
+    {
+      "gesture": "tap",
+      "quality": "low",
+      "quiet": {
+        "brightPct": 0,
+        "darkPct": 0,
+        "meanLumaDelta": 7.526324438433048e-06
+      },
+      "samples": [
+        {
+          "frames": 3,
+          "brightPct": 0.018961180143852154,
+          "darkPct": 0,
+          "meanLumaDelta": 0.0210726929510759
+        },
+        {
+          "frames": 9,
+          "brightPct": 0.05098450660902468,
+          "darkPct": 0,
+          "meanLumaDelta": 0.04143578606732491
+        },
+        {
+          "frames": 18,
+          "brightPct": 0.05688354043155646,
+          "darkPct": 0,
+          "meanLumaDelta": 0.04952788094064316
+        },
+        {
+          "frames": 30,
+          "brightPct": 0,
+          "darkPct": 0,
+          "meanLumaDelta": 0.03942407817062307
+        },
+        {
+          "frames": 45,
+          "brightPct": 0,
+          "darkPct": 0,
+          "meanLumaDelta": 0.03875279424591263
+        },
+        {
+          "frames": 60,
+          "brightPct": 0,
+          "darkPct": 0,
+          "meanLumaDelta": 0.03638394872896375
+        }
+      ],
+      "glError": 0
+    },
+    {
+      "gesture": "swipe",
+      "quality": "low",
+      "quiet": {
+        "brightPct": 0,
+        "darkPct": 0,
+        "meanLumaDelta": 3.0135635641962353e-06
+      },
+      "samples": [
+        {
+          "frames": 3,
+          "brightPct": 0.23048367863749172,
+          "darkPct": 0,
+          "meanLumaDelta": 0.15875959920278016
+        },
+        {
+          "frames": 9,
+          "brightPct": 0.44832657051241537,
+          "darkPct": 0,
+          "meanLumaDelta": 0.23037404930745747
+        },
+        {
+          "frames": 18,
+          "brightPct": 0.4736081440375516,
+          "darkPct": 0.0008427191175045402,
+          "meanLumaDelta": 0.2326391114369065
+        },
+        {
+          "frames": 30,
+          "brightPct": 0.07668743969291315,
+          "darkPct": 0.0012640786762568102,
+          "meanLumaDelta": 0.13154325887910495
+        },
+        {
+          "frames": 45,
+          "brightPct": 0.0012640786762568102,
+          "darkPct": 0.0029495169112658906,
+          "meanLumaDelta": 0.09648823606249211
+        },
+        {
+          "frames": 60,
+          "brightPct": 0.019803899261356693,
+          "darkPct": 0.01643302279133853,
+          "meanLumaDelta": 0.09284233062399962
+        }
+      ],
+      "glError": 0
+    }
+  ],
+  "afterSamples": [
+    {
+      "gesture": "tap",
+      "quality": "normal",
+      "quiet": {
+        "brightPct": 0,
+        "darkPct": 0,
+        "meanLumaDelta": 0
+      },
+      "samples": [
+        {
+          "frames": 3,
+          "brightPct": 0.1015989178352813,
+          "darkPct": 0.22071489046974901,
+          "meanLumaDelta": 0.06875647089735842
+        },
+        {
+          "frames": 9,
+          "brightPct": 0.3271796568603599,
+          "darkPct": 0.3044074856214175,
+          "meanLumaDelta": 0.1430102910750536
+        },
+        {
+          "frames": 18,
+          "brightPct": 0.2968167618751034,
+          "darkPct": 0.20728514845703944,
+          "meanLumaDelta": 0.17485698881826978
+        },
+        {
+          "frames": 30,
+          "brightPct": 0.14597545665988693,
+          "darkPct": 0.09439746197339353,
+          "meanLumaDelta": 0.13627863366968976
+        },
+        {
+          "frames": 45,
+          "brightPct": 0.20650661268818668,
+          "darkPct": 0.0009731697110659128,
+          "meanLumaDelta": 0.11808850472471075
+        },
+        {
+          "frames": 60,
+          "brightPct": 0.08427649697830805,
+          "darkPct": 0.0003892678844263651,
+          "meanLumaDelta": 0.07955064511418075
+        }
+      ],
+      "glError": 0
+    },
+    {
+      "gesture": "swipe",
+      "quality": "normal",
+      "quiet": {
+        "brightPct": 0,
+        "darkPct": 0,
+        "meanLumaDelta": 0
+      },
+      "samples": [
+        {
+          "frames": 3,
+          "brightPct": 0.6971787810076199,
+          "darkPct": 0.9653843533773855,
+          "meanLumaDelta": 0.4476905818581988
+        },
+        {
+          "frames": 9,
+          "brightPct": 1.3024903412906177,
+          "darkPct": 0.7989723327851144,
+          "meanLumaDelta": 0.6275769265354435
+        },
+        {
+          "frames": 18,
+          "brightPct": 1.5954144243214574,
+          "darkPct": 0.6294461691174323,
+          "meanLumaDelta": 0.71798062886234
+        },
+        {
+          "frames": 30,
+          "brightPct": 0.8517181311248869,
+          "darkPct": 0.3125821111943712,
+          "meanLumaDelta": 0.47522770575251144
+        },
+        {
+          "frames": 45,
+          "brightPct": 0.6576680907383439,
+          "darkPct": 0.23453390036688498,
+          "meanLumaDelta": 0.4161799301265336
+        },
+        {
+          "frames": 60,
+          "brightPct": 0.18762712029350798,
+          "darkPct": 0.18918419183121343,
+          "meanLumaDelta": 0.28720705353411985
+        }
+      ],
+      "glError": 0
+    },
+    {
+      "gesture": "tap",
+      "quality": "low",
+      "quiet": {
+        "brightPct": 0,
+        "darkPct": 0,
+        "meanLumaDelta": 0
+      },
+      "samples": [
+        {
+          "frames": 3,
+          "brightPct": 0.07879423748667451,
+          "darkPct": 0.21067977937613502,
+          "meanLumaDelta": 0.05930922988113514
+        },
+        {
+          "frames": 9,
+          "brightPct": 0.2477594205463348,
+          "darkPct": 0.29621576980284586,
+          "meanLumaDelta": 0.12585142019239362
+        },
+        {
+          "frames": 18,
+          "brightPct": 0.3029575227428822,
+          "darkPct": 0.21994968966868497,
+          "meanLumaDelta": 0.17453448533035695
+        },
+        {
+          "frames": 30,
+          "brightPct": 0.14031273306450592,
+          "darkPct": 0.09396318160175622,
+          "meanLumaDelta": 0.13012672051640367
+        },
+        {
+          "frames": 45,
+          "brightPct": 0.18539820585099884,
+          "darkPct": 0.0004213595587522701,
+          "meanLumaDelta": 0.108622337112935
+        },
+        {
+          "frames": 60,
+          "brightPct": 0.07626608013416088,
+          "darkPct": 0,
+          "meanLumaDelta": 0.07259435968095501
+        }
+      ],
+      "glError": 0
+    },
+    {
+      "gesture": "swipe",
+      "quality": "low",
+      "quiet": {
+        "brightPct": 0,
+        "darkPct": 0,
+        "meanLumaDelta": 3.0135635641962353e-06
+      },
+      "samples": [
+        {
+          "frames": 3,
+          "brightPct": 0.6851306425311912,
+          "darkPct": 0.9897736035090824,
+          "meanLumaDelta": 0.4383647043951843
+        },
+        {
+          "frames": 9,
+          "brightPct": 1.2910456880169554,
+          "darkPct": 0.7913132513367632,
+          "meanLumaDelta": 0.6193465336855981
+        },
+        {
+          "frames": 18,
+          "brightPct": 1.6205488629612308,
+          "darkPct": 0.5751557976968487,
+          "meanLumaDelta": 0.7105292638427705
+        },
+        {
+          "frames": 30,
+          "brightPct": 0.8827482755860058,
+          "darkPct": 0.29790120803785497,
+          "meanLumaDelta": 0.462876262709214
+        },
+        {
+          "frames": 45,
+          "brightPct": 0.6358315741571755,
+          "darkPct": 0.23764679113628032,
+          "meanLumaDelta": 0.39394046020883217
+        },
+        {
+          "frames": 60,
+          "brightPct": 0.19972443084857602,
+          "darkPct": 0.19340403746729196,
+          "meanLumaDelta": 0.2628817622941233
+        }
+      ],
+      "glError": 0
+    }
+  ]
+}
