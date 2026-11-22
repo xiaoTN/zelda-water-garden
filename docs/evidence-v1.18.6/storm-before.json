@@ -1,0 +1,26 @@
+{
+  "label": "before",
+  "viewport": [
+    390,
+    844
+  ],
+  "dpr": 2,
+  "cpuThrottle": 4,
+  "browser": "157.0.4341.60",
+  "durationMs": 5017.5,
+  "callbacks": 300,
+  "draws": 151,
+  "fps": 30.015608116184634,
+  "frameP95Ms": 34.70000001788139,
+  "submitP95Ms": 4.300000011920929,
+  "startQuality": "normal",
+  "endQuality": "normal",
+  "impacts": 3221,
+  "energy": 196.3949880753882,
+  "dimensions": [
+    585,
+    1266
+  ],
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 (0x00002786) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "error": 0
+}

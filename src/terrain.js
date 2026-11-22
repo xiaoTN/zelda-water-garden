@@ -5,20 +5,17 @@
     // A level submerged bed has no rim and lets resting stones stay at rest.
     return -.22;
   }
-  function create(aspect,low) {
-    var ground=[],cells=low?48:80;
+  function create(aspect) {
+    var ground=[];
     function point(u,v){return [(u-.5)*aspect*2,elevation(u,v),(v-.5)*2/.8660254,u,v];}
     function triangle(a,b,c){
       var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
       var nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
       [a,b,c].forEach(function(p){ground.push(p[0],p[1],p[2],p[3],p[4],nx/len,ny/len,nz/len,1,1,1);});
     }
-    for(var y=0;y<cells;y++)for(var x=0;x<cells;x++){
-      // The tilted camera projects the bed downward; cover that offset off screen.
-      var u=x/cells*1.16-.08,v=y/cells*1.16-.08,step=1.16/cells;
-      var a=point(u,v),b=point(u+step,v),c=point(u,v+step),d=point(u+step,v+step);
-      triangle(a,c,b);triangle(b,c,d);
-    }
+    // A level bed needs one plane. The overscan covers the tilted camera at every aspect.
+    var a=point(-.08,-.08),b=point(1.08,-.08),c=point(-.08,1.08),d=point(1.08,1.08);
+    triangle(a,c,b);triangle(b,c,d);
     return {ground:new Float32Array(ground),stones:new Float32Array(0),shadows:new Float32Array(0),rocks:[],blocks:function(){return false;}};
   }
   // Rasterize the same 3D triangles from above. Heights describe real geometry, not a shore-color proxy.
@@ -77,8 +74,15 @@
   // Composite animated geometry into the displayed water depth, retaining the solid bed for physics.
   function dynamicDepth(bed,vertices,reuse) {
     var w=bed.width,h=bed.height,count=w*h;
-    var state=reuse&&reuse.width===w&&reuse.height===h?reuse:{width:w,height:h,heights:new Float32Array(count),rows:new Float32Array(count),pixels:new Uint8Array(count*4)};
-    var heights=state.heights,pixels=state.pixels,rows=state.rows;heights.fill(0);rows.fill(0);pixels.set(bed.pixels);
+    var state=reuse&&reuse.width===w&&reuse.height===h?reuse:{width:w,height:h,heights:new Float32Array(count),rows:new Float32Array(count),pixels:new Uint8Array(count*4),firstRow:h,lastRow:-1};
+    var heights=state.heights,pixels=state.pixels,rows=state.rows;
+    var oldFirst=state.firstRow,oldLast=state.lastRow;
+    if(oldFirst<=oldLast){
+      var start=oldFirst*w,end=(oldLast+1)*w;
+      heights.fill(0,start,end);rows.fill(0,start,end);
+      if(state.bed===bed)pixels.set(bed.pixels.subarray(start*4,end*4),start*4);
+    }
+    if(state.bed!==bed){pixels.set(bed.pixels);state.bed=bed;}
     var minX=w,maxX=-1,minY=h,maxY=-1;
     for(var at=0;at<vertices.length;at+=33){
       var ax=vertices[at+3]*w-.5,ay=vertices[at+4]*h-.5,bx=vertices[at+14]*w-.5,by=vertices[at+15]*h-.5,cx=vertices[at+25]*w-.5,cy=vertices[at+26]*h-.5;
@@ -95,7 +99,12 @@
       }
     }
     // Separable coverage/height reconstruction avoids pixel steps on the moving silhouette.
-    minX=Math.max(0,minX-2);maxX=Math.min(w-1,maxX+2);minY=Math.max(0,minY-2);maxY=Math.min(h-1,maxY+2);
+    if(minX<=maxX&&minY<=maxY){
+      minX=Math.max(0,minX-2);maxX=Math.min(w-1,maxX+2);minY=Math.max(0,minY-2);maxY=Math.min(h-1,maxY+2);
+    }else{minY=h;maxY=-1;}
+    state.firstRow=minY;state.lastRow=maxY;
+    // Include the previous silhouettes so moving or disappearing fish leave no trail.
+    state.uploadFirst=Math.min(oldFirst,minY);state.uploadLast=Math.max(oldLast,maxY);
     for(y=minY;y<=maxY;y++)for(x=minX;x<=maxX;x++){
       var row=y*w;
       rows[row+x]=(heights[row+Math.max(0,x-2)]+4*heights[row+Math.max(0,x-1)]+6*heights[row+x]+4*heights[row+Math.min(w-1,x+1)]+heights[row+Math.min(w-1,x+2)])/16;

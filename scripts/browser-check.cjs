@@ -242,17 +242,21 @@ async function run() {
           try{
             const visible=difference(read(true),read(false));
             const solidDraw=renderer.drawSolid;
-            renderer.drawSolid=function(buffer,count,pass){if(pass!==5)solidDraw.call(this,buffer,count,pass);};
+            const withShadow=read(true);
+            renderer.drawSolid=function(buffer,count,pass){if(pass!==7)solidDraw.call(this,buffer,count,pass);};
+            const shadowPixels=difference(withShadow,read(true));
+            renderer.drawSolid=function(buffer,count,pass){if(pass!==5&&pass!==7)solidDraw.call(this,buffer,count,pass);};
             const shallowWater=difference(read(true),read(false));renderer.drawSolid=solidDraw;
             const poseA=read(true);for(let n=0;n<4;n++)school.update(.075,field.bathymetry,false);const animated=difference(poseA,read(true));
             // An opaque solid above all fish must fully occlude their underwater draw pass.
             const cover=[];for(const p of [[-1,-1],[-1,1],[1,-1],[1,-1],[-1,1],[1,1]])cover.push(p[0],.05,p[1],.5+p[0]/2,.5+p[1]*.433,0,1,0,.4,.5,.3);
             renderer.terrain.stones=new Float32Array(cover);gl.bindBuffer(gl.ARRAY_BUFFER,renderer.stones);gl.bufferData(gl.ARRAY_BUFFER,renderer.terrain.stones,gl.STATIC_DRAW);
             const occluded=difference(read(true),read(false));
-            return {visible,shallowWater,animated,occluded,error:gl.getError()};
+            return {visible,shadowPixels,shallowWater,animated,occluded,error:gl.getError()};
           }finally{renderer.destroy();}
         });
         assert(fishCheck.visible>100,'Blender fish must be visible underwater');
+        assert(fishCheck.shadowPixels>100,'moving fish must project visible shadows onto the bed');
         assert(fishCheck.shallowWater>100,'fish geometry must change the existing water material even when its color pass is hidden');
         assert(fishCheck.animated>50,'the baked tail pose must change visible pixels');
         assert.equal(fishCheck.occluded,0,'rocks must hide fish');assert.equal(fishCheck.error,0);
@@ -262,7 +266,7 @@ async function run() {
           const canvas=document.createElement('canvas'),field=new WaterCore.WaveField(32,32,1);
           const proto=WebGLRenderingContext.prototype,source=proto.shaderSource;let renderer;
           try{
-            proto.shaderSource=function(shader,text){return source.call(this,shader,text.replace('alpha=mix(.62,.94,smoothstep(.008,.18,depth));','col=vec3(heightAt(uv));alpha=1.;'));};
+            proto.shaderSource=function(shader,text){return source.call(this,shader,text.replace('float deep=smoothstep(.02,.23,depth);','gl_FragColor=vec4(vec3(heightAt(uv)),1.);return;float deep=0.;'));};
             renderer=new WaterRenderer(canvas,WaterScene.create(1),field);proto.shaderSource=source;renderer.resize(640,640);
             for(let y=0;y<32;y++)field.current[y*32+15]=.6;
             const gl=renderer.gl,measure=low=>{
@@ -289,6 +293,7 @@ async function run() {
           let renderer;
           try {
             proto.shaderSource = function(shader,source) {
+              source = source.replace('if(boundaryDistance<.305){','col=vec3(0.);alpha=1.;if(boundaryDistance<.305){');
               source = source.replace('col=mix(col,vec3(.91,1.,.96),clamp(advancing*.82+lace*.6+wetRim,0.,.90));','col=vec3(clamp(advancing*.82+lace*.6+wetRim,0.,.90));');
               return shaderSource.call(this,shader,source);
             };
@@ -350,7 +355,7 @@ async function run() {
           const proto=WebGLRenderingContext.prototype,source=proto.shaderSource;let renderer;
           try {
             // Inspect the depth actually consumed by the water material, without lighting/foam hiding the result.
-            proto.shaderSource=function(shader,text){return source.call(this,shader,text.replace('alpha=mix(.62,.94,smoothstep(.008,.18,depth));','col=vec3(clamp(depth/.22,0.,1.));alpha=1.;'));};
+            proto.shaderSource=function(shader,text){return source.call(this,shader,text.replace('float deep=smoothstep(.02,.23,depth);','gl_FragColor=vec4(vec3(clamp(depth/.22,0.,1.)),1.);return;float deep=0.;'));};
             renderer=new WaterRenderer(canvas,WaterScene.create(.8),field);proto.shaderSource=source;renderer.resize(320,400);installWaterObstacleFixture(renderer);
             const gl=renderer.gl,bed=renderer.bed;
             const read=()=>{renderer.draw(4,0);const p=new Uint8Array(canvas.width*canvas.height*4);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,p);return p;};

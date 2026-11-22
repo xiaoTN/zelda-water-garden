@@ -1,0 +1,4816 @@
+{
+  "browser": "157.0.4341.60",
+  "date": "2026-11-22",
+  "errors": [],
+  "reports": [
+    {
+      "scenario": "supplied swipe sample renders continuously across two loop seams",
+      "duration": 6.5,
+      "loopDuration": 6.38,
+      "channels": 1,
+      "peak": 0.43821054697036743,
+      "afterLoop": 0.43821054697036743,
+      "seam": 0.027246478013694286,
+      "adjacent": 0.027246478013694286,
+      "bytes": 52763,
+      "result": "passed"
+    },
+    {
+      "scenario": "real WebAudio PCM validates long-sound fades, continuous rain level changes and swipe fade reversal",
+      "swipe": {
+        "sameVoice": true,
+        "early": 0.15280450815334917,
+        "settled": 0.8999999761581421,
+        "tail": 0.24753186907619237,
+        "end": 0.004171219019917771,
+        "resumed": 0.0010995209668180905,
+        "switchJump": 0,
+        "stopJump": 0
+      },
+      "resumed": {
+        "sameVoice": true,
+        "early": 0.15280450815334917,
+        "settled": 0.8999999761581421,
+        "tail": 0.24753186907619237,
+        "end": 0.8943412631750107,
+        "resumed": 0.8992340981960296,
+        "switchJump": 2.2351741790771484e-8,
+        "stopJump": 0
+      },
+      "rain": {
+        "sameVoice": true,
+        "early": 0.002280833659460768,
+        "settled": 0.04378741742111743,
+        "tail": 0.0228646989678964,
+        "end": 0.0005274848379485774,
+        "resumed": 0.1083740834146738,
+        "switchJump": 0,
+        "stopJump": 0.0000010058283805847168
+      },
+      "result": "passed"
+    },
+    {
+      "scenario": "real three-channel PCM validates scene fade-in/out and rapid reversals",
+      "before": [
+        1,
+        0,
+        0
+      ],
+      "early": [
+        0.9394130110740662,
+        0.060586944222450256,
+        0
+      ],
+      "tail": [
+        0.5352612733840942,
+        0.46473848819732666,
+        0
+      ],
+      "end": [
+        0.0019009866518899798,
+        0.9980788826942444,
+        0
+      ],
+      "jumps": [
+        0,
+        0.000447690486907959,
+        0.00030606985092163086,
+        0.00002384185791015625
+      ],
+      "sumError": 0.0000424371100962162,
+      "result": "passed"
+    },
+    {
+      "scenario": "real one-shot PCM preserves the ordinary attack and fades the interrupted scene tail",
+      "attack": 0.5,
+      "before": 0.5,
+      "jump": 0,
+      "tail": 0.14325231313705444,
+      "end": 0.0024139725137501955,
+      "stopped": 0,
+      "result": "passed"
+    },
+    {
+      "scenario": "sound is enabled by default with no toggle; first touch plays the recorded tap, swipes use their own sound and reset releases voices",
+      "duration": 0.6083900226757369,
+      "channels": 2,
+      "peak": 0.10975364595651627,
+      "bytes": 5686,
+      "result": "passed"
+    },
+    {
+      "scenario": "supplied stone impact sample decodes and renders non-silent PCM",
+      "duration": 3.1300226757369614,
+      "channels": 1,
+      "peak": 0.9268043041229248,
+      "bytes": 25805,
+      "result": "passed"
+    },
+    {
+      "scenario": "supplied ripple recording renders offline across two smooth loop boundaries",
+      "duration": 8.010884353741497,
+      "loopDuration": 7.890884353741496,
+      "channels": 2,
+      "bytes": 64827,
+      "peak": 0.8344364166259766,
+      "afterLoops": 0.7990422248840332,
+      "seamError": 0,
+      "result": "passed"
+    },
+    {
+      "scenario": "real ripple PCM fades in, scales with wave strength and fades to silence while weak ripples remain",
+      "sameVoice": true,
+      "fadeSeconds": 0.6500000000000004,
+      "early": 0.002756067318841815,
+      "quiet": 0.050401072949171066,
+      "medium": 0.2526019811630249,
+      "strong": 0.8430030345916748,
+      "reduced": 0.0794212743639946,
+      "tail": 0.018150608986616135,
+      "retainedTail": 0.002260013250634074,
+      "end": 0.0003058598085772246,
+      "jumps": [
+        7.450580596923828e-9,
+        5.364418029785156e-7,
+        0,
+        0.0000064373016357421875
+      ],
+      "result": "passed"
+    },
+    {
+      "scenario": "pointer release leaves wave-driven sound, weak remaining waves become silent, and fresh waves resume before reset",
+      "remaining": {
+        "developer": true,
+        "tuning": {
+          "boatInertia": 1.1,
+          "boatFriction": 1.25,
+          "boatThrowThreshold": 0.15,
+          "boatMaxSpeed": 1.5,
+          "boatSize": 0.6,
+          "boatRocking": 0.7,
+          "boatFlow": 1,
+          "inertia": 1.15,
+          "friction": 4.6,
+          "throwThreshold": 3.8,
+          "maxSpeed": 10,
+          "growth": 0.035,
+          "initialRadius": 0.01,
+          "snowBrush": 0.04,
+          "snowfall": 1,
+          "waterStroke": 1,
+          "sceneDuration": 0.66
+        },
+        "boats": [],
+        "boatTriangles": 0,
+        "boatLimit": 12,
+        "sceneTransition": {
+          "current": "water",
+          "target": "water",
+          "phase": "idle",
+          "opacity": 0
+        },
+        "fishTime": 3.273399999999996,
+        "fish": [
+          {
+            "u": 0.390956368909953,
+            "v": 0.3977478629632967,
+            "y": -0.06956182987570429,
+            "angle": 0.8904468466718293,
+            "fear": 0,
+            "speed": 0.026215245875508397,
+            "swim": 3.645461267734028,
+            "flowX": -0.0010246256561251277,
+            "flowZ": -0.004362086161046911
+          },
+          {
+            "u": 0.5818486890826375,
+            "v": 0.38210048298972676,
+            "y": -0.09122044766309681,
+            "angle": 4.70211854597258,
+            "fear": 0.040363381080275686,
+            "speed": 0.030105418988783043,
+            "swim": 4.697848734209387,
+            "flowX": 0.004575071784806597,
+            "flowZ": -0.009860997771074808
+          },
+          {
+            "u": 0.4467992587772593,
+            "v": 0.6211116525334709,
+            "y": -0.10933101553011051,
+            "angle": -1.2398593135130718,
+            "fear": 0,
+            "speed": 0.018108239259350744,
+            "swim": 3.786284678272111,
+            "flowX": 0.004107900315101263,
+            "flowZ": 0.005163191616290906
+          },
+          {
+            "u": 0.6051513469711902,
+            "v": 0.6005887459968666,
+            "y": -0.0940963535979394,
+            "angle": 2.9479514564632643,
+            "fear": 0,
+            "speed": 0.028639079051424772,
+            "swim": 4.317700694501313,
+            "flowX": 0.003917062759566597,
+            "flowZ": 0.01092070769340189
+          },
+          {
+            "u": 0.48508505977663663,
+            "v": 0.35174138123469595,
+            "y": -0.08708535989724529,
+            "angle": 2.1148940336322597,
+            "fear": 0,
+            "speed": 0.029513761879413472,
+            "swim": 4.970587410496279,
+            "flowX": 0.002869847706298828,
+            "flowZ": -0.009762505035566742
+          }
+        ],
+        "fishTriangles": 1175,
+        "ready": true,
+        "stones": [],
+        "stoneImpacts": 0,
+        "stonePhysicsTime": 0,
+        "stoneDynamicBodies": 0,
+        "stoneDepth": null,
+        "mode": "touch",
+        "light": 0,
+        "rain": false,
+        "rainLevel": 0,
+        "rainStreaks": 0,
+        "rainImpacts": 0,
+        "rainTransition": false,
+        "rainSpeed": 0,
+        "rainRippleScale": 1,
+        "lightningCount": 0,
+        "lightningFlash": 0,
+        "lightningNext": null,
+        "thunderPending": false,
+        "thunderPlayed": 0,
+        "rainAudio": false,
+        "rainAudioFading": false,
+        "weatherAudioNodes": 0,
+        "strokeAudio": false,
+        "strokeSpeed": 0,
+        "audioState": "running",
+        "strokeAudioFading": false,
+        "sceneSoundNodes": 0,
+        "sceneSoundFading": 0,
+        "audioScene": "water",
+        "music": {
+          "scene": "water",
+          "voices": [
+            {
+              "scene": "water",
+              "offset": 16.674835487314972,
+              "duration": 111.92047916666667,
+              "loop": true,
+              "fading": false
+            }
+          ],
+          "loading": 0
+        },
+        "strokeReady": true,
+        "strokeDuration": 6.38,
+        "tapReady": true,
+        "tapVoices": 0,
+        "tapPlayed": 2,
+        "stoneReady": true,
+        "stoneVoices": 0,
+        "stonePlayed": 0,
+        "tapFading": 0,
+        "stoneFading": 0,
+        "rippleReady": true,
+        "rippleAudio": true,
+        "rippleLevel": 0.5590024573424979,
+        "rippleFading": false,
+        "rippleDuration": 7.890875,
+        "rollReady": true,
+        "rollAudio": false,
+        "rollSpeed": 0,
+        "rollFading": false,
+        "rollPosition": 0,
+        "rollDuration": 9.4,
+        "audioEnabled": true,
+        "leaves": 3,
+        "leafPositions": [
+          {
+            "u": 0.30655047418156267,
+            "v": 0.4759455100095203
+          },
+          {
+            "u": 0.8385323605706826,
+            "v": 0.5608146117653584
+          },
+          {
+            "u": 0.7005079951615074,
+            "v": 0.29079281181853195
+          }
+        ],
+        "drops": 0,
+        "rings": 0,
+        "energy": 24.610339676363324,
+        "steps": 186,
+        "quality": "normal",
+        "renderer": "webgl",
+        "surfaceVertices": 7740,
+        "surfaceTriangles": 15104,
+        "waterMaps": 2,
+        "width": 390,
+        "height": 844,
+        "bufferWidth": 487,
+        "bufferHeight": 1055,
+        "activePointers": 0
+      },
+      "quieter": {
+        "developer": true,
+        "tuning": {
+          "boatInertia": 1.1,
+          "boatFriction": 1.25,
+          "boatThrowThreshold": 0.15,
+          "boatMaxSpeed": 1.5,
+          "boatSize": 0.6,
+          "boatRocking": 0.7,
+          "boatFlow": 1,
+          "inertia": 1.15,
+          "friction": 4.6,
+          "throwThreshold": 3.8,
+          "maxSpeed": 10,
+          "growth": 0.035,
+          "initialRadius": 0.01,
+          "snowBrush": 0.04,
+          "snowfall": 1,
+          "waterStroke": 1,
+          "sceneDuration": 0.66
+        },
+        "boats": [],
+        "boatTriangles": 0,
+        "boatLimit": 12,
+        "sceneTransition": {
+          "current": "water",
+          "target": "water",
+          "phase": "idle",
+          "opacity": 0
+        },
+        "fishTime": 3.8066999999999958,
+        "fish": [
+          {
+            "u": 0.39879794798825235,
+            "v": 0.4026251502822417,
+            "y": -0.06960589107703256,
+            "angle": 1.0423636551455373,
+            "fear": 0,
+            "speed": 0.02540958302736068,
+            "swim": 4.25284964430918,
+            "flowX": 0.002672100894241991,
+            "flowZ": -0.0006460811491467087
+          },
+          {
+            "u": 0.5819458562353339,
+            "v": 0.37554070674141377,
+            "y": -0.0941840765933755,
+            "angle": 4.73100394750892,
+            "fear": 0.029215834620419705,
+            "speed": 0.025571942486672668,
+            "swim": 5.3456183871104495,
+            "flowX": -0.000948915323747034,
+            "flowZ": 0.0024035606739326986
+          },
+          {
+            "u": 0.44907179833824745,
+            "v": 0.6173019700936481,
+            "y": -0.10826700209641625,
+            "angle": -1.40834574897562,
+            "fear": 0,
+            "speed": 0.01941965400337666,
+            "swim": 4.321990587190135,
+            "flowX": 0.0005647318818433333,
+            "flowZ": -0.002368069144172879
+          },
+          {
+            "u": 0.588979155205208,
+            "v": 0.6024463290619801,
+            "y": -0.09006344847708847,
+            "angle": 2.949112874209334,
+            "fear": 0,
+            "speed": 0.02981838644595309,
+            "swim": 4.959772697770105,
+            "flowX": -0.0007633192484129765,
+            "flowZ": -0.002351995090291198
+          },
+          {
+            "u": 0.4751581339193001,
+            "v": 0.35648435009711016,
+            "y": -0.0885263925632279,
+            "angle": 2.283012225337069,
+            "fear": 0,
+            "speed": 0.027828431214129406,
+            "swim": 5.606450284020951,
+            "flowX": 0.0007229024070716883,
+            "flowZ": 0.001856759472658548
+          }
+        ],
+        "fishTriangles": 1175,
+        "ready": true,
+        "stones": [],
+        "stoneImpacts": 0,
+        "stonePhysicsTime": 0,
+        "stoneDynamicBodies": 0,
+        "stoneDepth": null,
+        "mode": "touch",
+        "light": 0,
+        "rain": false,
+        "rainLevel": 0,
+        "rainStreaks": 0,
+        "rainImpacts": 0,
+        "rainTransition": false,
+        "rainSpeed": 0,
+        "rainRippleScale": 1,
+        "lightningCount": 0,
+        "lightningFlash": 0,
+        "lightningNext": null,
+        "thunderPending": false,
+        "thunderPlayed": 0,
+        "rainAudio": false,
+        "rainAudioFading": false,
+        "weatherAudioNodes": 0,
+        "strokeAudio": false,
+        "strokeSpeed": 0,
+        "audioState": "running",
+        "strokeAudioFading": false,
+        "sceneSoundNodes": 0,
+        "sceneSoundFading": 0,
+        "audioScene": "water",
+        "music": {
+          "scene": "water",
+          "voices": [
+            {
+              "scene": "water",
+              "offset": 16.674835487314972,
+              "duration": 111.92047916666667,
+              "loop": true,
+              "fading": false
+            }
+          ],
+          "loading": 0
+        },
+        "strokeReady": true,
+        "strokeDuration": 6.38,
+        "tapReady": true,
+        "tapVoices": 0,
+        "tapPlayed": 2,
+        "stoneReady": true,
+        "stoneVoices": 0,
+        "stonePlayed": 0,
+        "tapFading": 0,
+        "stoneFading": 0,
+        "rippleReady": true,
+        "rippleAudio": true,
+        "rippleLevel": 0.3897924494583467,
+        "rippleFading": false,
+        "rippleDuration": 7.890875,
+        "rollReady": true,
+        "rollAudio": false,
+        "rollSpeed": 0,
+        "rollFading": false,
+        "rollPosition": 0,
+        "rollDuration": 9.4,
+        "audioEnabled": true,
+        "leaves": 3,
+        "leafPositions": [
+          {
+            "u": 0.33887962701213864,
+            "v": 0.4744359815376247
+          },
+          {
+            "u": 0.8717868477391848,
+            "v": 0.5612155194188285
+          },
+          {
+            "u": 0.7005882608491446,
+            "v": 0.29116836697712256
+          }
+        ],
+        "drops": 0,
+        "rings": 0,
+        "energy": 14.860371300474625,
+        "steps": 218,
+        "quality": "normal",
+        "renderer": "webgl",
+        "surfaceVertices": 7740,
+        "surfaceTriangles": 15104,
+        "waterMaps": 2,
+        "width": 390,
+        "height": 844,
+        "bufferWidth": 487,
+        "bufferHeight": 1055,
+        "activePointers": 0
+      },
+      "weakSilent": {
+        "developer": true,
+        "tuning": {
+          "boatInertia": 1.1,
+          "boatFriction": 1.25,
+          "boatThrowThreshold": 0.15,
+          "boatMaxSpeed": 1.5,
+          "boatSize": 0.6,
+          "boatRocking": 0.7,
+          "boatFlow": 1,
+          "inertia": 1.15,
+          "friction": 4.6,
+          "throwThreshold": 3.8,
+          "maxSpeed": 10,
+          "growth": 0.035,
+          "initialRadius": 0.01,
+          "snowBrush": 0.04,
+          "snowfall": 1,
+          "waterStroke": 1,
+          "sceneDuration": 0.66
+        },
+        "boats": [],
+        "boatTriangles": 0,
+        "boatLimit": 12,
+        "sceneTransition": {
+          "current": "water",
+          "target": "water",
+          "phase": "idle",
+          "opacity": 0
+        },
+        "fishTime": 7.2035000000000275,
+        "fish": [
+          {
+            "u": 0.40058299413348053,
+            "v": 0.42965033728728036,
+            "y": -0.084169641451293,
+            "angle": 2.069980387748976,
+            "fear": 0,
+            "speed": 0.0150762993220611,
+            "swim": 7.753773036271288,
+            "flowX": -0.0004509113691954492,
+            "flowZ": 0.00019885414034438213
+          },
+          {
+            "u": 0.578693443416215,
+            "v": 0.3462430162089765,
+            "y": -0.10501847741063862,
+            "angle": 4.426576926351592,
+            "fear": 0.003728642316375354,
+            "speed": 0.020731825644644694,
+            "swim": 8.899777079808986,
+            "flowX": 0.0006586383261206332,
+            "flowZ": -0.00005142250978931742
+          },
+          {
+            "u": 0.41211011159059047,
+            "v": 0.584267039530549,
+            "y": -0.08862625473082483,
+            "angle": -2.3394396321506066,
+            "fear": 0,
+            "speed": 0.02908129699693,
+            "swim": 8.133166803563146,
+            "flowX": -0.0001544992303006188,
+            "flowZ": -0.0007747067707590747
+          },
+          {
+            "u": 0.4927499249441351,
+            "v": 0.6023249952578775,
+            "y": -0.08253570866413745,
+            "angle": 3.548756247541276,
+            "fear": 0,
+            "speed": 0.02463671452437508,
+            "swim": 9.021505720521679,
+            "flowX": 0.0006590889598022652,
+            "flowZ": -0.0007251721291264079
+          },
+          {
+            "u": 0.40260998835062617,
+            "v": 0.3701697405905462,
+            "y": -0.1097949455177883,
+            "angle": 3.023980781217361,
+            "fear": 0,
+            "speed": 0.019809709853395325,
+            "swim": 9.266301509960583,
+            "flowX": -0.000619823779804367,
+            "flowZ": 0.00035743414628414355
+          }
+        ],
+        "fishTriangles": 1175,
+        "ready": true,
+        "stones": [],
+        "stoneImpacts": 0,
+        "stonePhysicsTime": 0,
+        "stoneDynamicBodies": 0,
+        "stoneDepth": null,
+        "mode": "touch",
+        "light": 0,
+        "rain": false,
+        "rainLevel": 0,
+        "rainStreaks": 0,
+        "rainImpacts": 0,
+        "rainTransition": false,
+        "rainSpeed": 0,
+        "rainRippleScale": 1,
+        "lightningCount": 0,
+        "lightningFlash": 0,
+        "lightningNext": null,
+        "thunderPending": false,
+        "thunderPlayed": 0,
+        "rainAudio": false,
+        "rainAudioFading": false,
+        "weatherAudioNodes": 0,
+        "strokeAudio": false,
+        "strokeSpeed": 0,
+        "audioState": "running",
+        "strokeAudioFading": false,
+        "sceneSoundNodes": 0,
+        "sceneSoundFading": 0,
+        "audioScene": "water",
+        "music": {
+          "scene": "water",
+          "voices": [
+            {
+              "scene": "water",
+              "offset": 16.674835487314972,
+              "duration": 111.92047916666667,
+              "loop": true,
+              "fading": false
+            }
+          ],
+          "loading": 0
+        },
+        "strokeReady": true,
+        "strokeDuration": 6.38,
+        "tapReady": true,
+        "tapVoices": 0,
+        "tapPlayed": 2,
+        "stoneReady": true,
+        "stoneVoices": 0,
+        "stonePlayed": 0,
+        "tapFading": 0,
+        "stoneFading": 0,
+        "rippleReady": true,
+        "rippleAudio": false,
+        "rippleLevel": 0,
+        "rippleFading": false,
+        "rippleDuration": 7.890875,
+        "rollReady": true,
+        "rollAudio": false,
+        "rollSpeed": 0,
+        "rollFading": false,
+        "rollPosition": 0,
+        "rollDuration": 9.4,
+        "audioEnabled": true,
+        "leaves": 3,
+        "leafPositions": [
+          {
+            "u": 0.4543543134546061,
+            "v": 0.4702116978960948
+          },
+          {
+            "u": 0.9884631926117171,
+            "v": 0.5636668448037062
+          },
+          {
+            "u": 0.698830773622784,
+            "v": 0.2935060268487731
+          }
+        ],
+        "drops": 0,
+        "rings": 0,
+        "energy": 1.0465598863594245,
+        "steps": 422,
+        "quality": "normal",
+        "renderer": "webgl",
+        "surfaceVertices": 7740,
+        "surfaceTriangles": 15104,
+        "waterMaps": 2,
+        "width": 390,
+        "height": 844,
+        "bufferWidth": 487,
+        "bufferHeight": 1055,
+        "activePointers": 0
+      },
+      "result": "passed"
+    },
+    {
+      "scenario": "water taps and snow sounds retain fading tails across scene boundaries and release their nodes",
+      "tapRetained": 1,
+      "natureTails": [
+        {
+          "from": "snow",
+          "to": "sand",
+          "retained": 1
+        },
+        {
+          "from": "snow",
+          "to": "water",
+          "retained": 1
+        }
+      ],
+      "result": "passed"
+    },
+    {
+      "scenario": "pointer stroke startles fish",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "before": {
+        "u": 0.3327223066655048,
+        "v": 0.41914729419955316,
+        "y": -0.1038294352470692,
+        "angle": 3.945061476919986,
+        "fear": 0,
+        "speed": 0.017513682261867322,
+        "swim": 10.886014988395175,
+        "flowX": 0,
+        "flowZ": 0
+      },
+      "alarm": {
+        "u": 0.33113355173701636,
+        "v": 0.41314789671482743,
+        "y": -0.11604122386969004,
+        "angle": 4.910373221635542,
+        "fear": 0.6395055849768084,
+        "speed": 0.1403198407523396,
+        "swim": 11.354804090444409,
+        "flowX": 0.011478698939673126,
+        "flowZ": -0.010030075562153996
+      },
+      "fleeing": {
+        "u": 0.36642915209654037,
+        "v": 0.3922478397569872,
+        "y": -0.12766100866025165,
+        "angle": 5.327145260331706,
+        "fear": 0.5173060893085746,
+        "speed": 0.15045402659250018,
+        "swim": 12.850181684507831,
+        "flowX": -0.011221198378357519,
+        "flowZ": 0.012538337038981582
+      },
+      "result": "passed"
+    },
+    {
+      "scenario": "Blender fish animation, underwater visibility and occlusion",
+      "visible": 4145,
+      "shadowPixels": 1745,
+      "shallowWater": 2147,
+      "animated": 4264,
+      "occluded": 0,
+      "error": 0,
+      "result": "passed"
+    },
+    {
+      "scenario": "smooth wave reconstruction",
+      "linear": {
+        "kink": 12,
+        "peak": 153
+      },
+      "smooth": {
+        "kink": 2,
+        "peak": 102
+      },
+      "antialias": true,
+      "result": "passed"
+    },
+    {
+      "scenario": "isolated coastal foam coupling",
+      "changed": 750,
+      "remote": 0,
+      "resetDifference": 0,
+      "result": "passed"
+    },
+    {
+      "scenario": "3D stone and water depth occlusion",
+      "dry": 3808,
+      "dryCovered": 0,
+      "wet": 6720,
+      "wetTinted": 6720,
+      "error": 0,
+      "result": "passed"
+    },
+    {
+      "scenario": "geometry-derived water material depth",
+      "shallowerPixels": 7181,
+      "error": 0,
+      "result": "passed"
+    },
+    {
+      "scenario": "four rain levels",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "presets": [
+        {
+          "level": 1,
+          "streaks": 48,
+          "impacts": 8,
+          "energy": 27.962700955454338
+        },
+        {
+          "level": 2,
+          "streaks": 168,
+          "impacts": 75,
+          "energy": 9.807299226187784
+        },
+        {
+          "level": 3,
+          "streaks": 420,
+          "impacts": 288,
+          "energy": 6.2464375911007375
+        },
+        {
+          "level": 4,
+          "streaks": 840,
+          "impacts": 816,
+          "energy": 16.799642741177827
+        }
+      ],
+      "result": "passed"
+    },
+    {
+      "scenario": "real rain buttons preserve falling streaks through gradual and interrupted transitions",
+      "boundaries": [
+        {
+          "target": 1,
+          "before": {
+            "count": 840,
+            "current": {
+              "count": 840,
+              "speed": 1.85,
+              "length": 1.4,
+              "wind": 0.07,
+              "cloud": 0.23,
+              "impacts": 640,
+              "thunder": 1,
+              "rippleScale": 2,
+              "intensity": 4
+            },
+            "particles": [
+              {
+                "u": 0.7166430532341821,
+                "v": 0.9772758584199597,
+                "altitude": 0.062148584720539655,
+                "span": 0.6620611540941753,
+                "speed": 1.5166787885161583,
+                "depth": 0.03304395361816048
+              },
+              {
+                "u": 0.8944384489793468,
+                "v": 0.9710910476238483,
+                "altitude": 0.31177877400329196,
+                "span": 0.513157301143139,
+                "speed": 1.5502580996139368,
+                "depth": 0.06329558523778067
+              },
+              {
+                "u": 0.2798804071197364,
+                "v": 0.4207883489968558,
+                "altitude": 0.26369856476718156,
+                "span": 0.6819042735668276,
+                "speed": 1.9606456108750465,
+                "depth": 0.4330140638513932
+              },
+              {
+                "u": 0.794291352013875,
+                "v": 0.45151462858370084,
+                "altitude": 0.4171615889403455,
+                "span": 0.5774806314984351,
+                "speed": 1.6596174177856315,
+                "depth": 0.16181749350056873
+              },
+              {
+                "u": 0.01867559766467078,
+                "v": 0.7690285419354138,
+                "altitude": 0.1898299374408828,
+                "span": 0.3708403558541117,
+                "speed": 1.8738138552094368,
+                "depth": 0.3547872569454382
+              },
+              {
+                "u": 0.07452911673754486,
+                "v": 0.9715089625373396,
+                "altitude": 0.14993883312596723,
+                "span": 0.5724011601426304,
+                "speed": 2.5886171998569933,
+                "depth": 0.9987542341053995
+              },
+              {
+                "u": 0.7196553051520086,
+                "v": 0.46164831284911595,
+                "altitude": 0.44931625051585067,
+                "span": 0.4842841440441058,
+                "speed": 2.1064996101360354,
+                "depth": 0.5644140631856174
+              },
+              {
+                "u": 0.11649791612820704,
+                "v": 0.8674033131677334,
+                "altitude": 0.05733708384803626,
+                "span": 0.5766059916535027,
+                "speed": 1.97226789720027,
+                "depth": 0.4434845920723153
+              },
+              {
+                "u": 0.7282283036533235,
+                "v": 0.8853027174418744,
+                "altitude": 0.6343167710014277,
+                "span": 0.6676444954602201,
+                "speed": 2.0076942445057435,
+                "depth": 0.4754002202754445
+              },
+              {
+                "u": 0.03230653620067717,
+                "v": 1.0268493552662248,
+                "altitude": 0.45207357544996335,
+                "span": 0.45207357544996335,
+                "speed": 1.9788172803922754,
+                "depth": 0.4493849372903381
+              },
+              {
+                "u": 0.4511361771719288,
+                "v": 0.6616640220791856,
+                "altitude": 0.519311402785475,
+                "span": 0.5599728288517458,
+                "speed": 2.4494834979683353,
+                "depth": 0.8734085567282298
+              },
+              {
+                "u": 0.4378273172778726,
+                "v": 0.09575019580576669,
+                "altitude": 0.32256272039466694,
+                "span": 0.5979149105240836,
+                "speed": 1.6872070473616152,
+                "depth": 0.18667301564109473
+              },
+              {
+                "u": 0.22619382054542728,
+                "v": 0.16336871497259986,
+                "altitude": 0.19419264821534027,
+                "span": 0.6373418834683655,
+                "speed": 2.077586663164682,
+                "depth": 0.5383663632114252
+              },
+              {
+                "u": 0.07110587600221846,
+                "v": 0.08033887881012391,
+                "altitude": 0.2072660686900701,
+                "span": 0.38753200347812744,
+                "speed": 1.8661069853836443,
+                "depth": 0.34784413097625577
+              },
+              {
+                "u": 0.9716439828908123,
+                "v": 0.9689613932271224,
+                "altitude": 0.38234943541642996,
+                "span": 0.5409037659642681,
+                "speed": 1.6413491775138773,
+                "depth": 0.14535961938187125
+              },
+              {
+                "u": 0.322688922376074,
+                "v": 0.05155806892175636,
+                "altitude": 0.03272314114422429,
+                "span": 0.3951944555968939,
+                "speed": 2.4725191981764882,
+                "depth": 0.8941614397986382
+              },
+              {
+                "u": 0.5950972526843286,
+                "v": 0.7888964994210184,
+                "altitude": 0.005268418118895252,
+                "span": 0.36771890804292773,
+                "speed": 2.0136138329112914,
+                "depth": 0.4807331828029653
+              },
+              {
+                "u": 0.8098400242282677,
+                "v": 0.7714206580535873,
+                "altitude": 0.592462690674108,
+                "span": 0.6326518939807118,
+                "speed": 2.421036343771526,
+                "depth": 0.8477804898842574
+              },
+              {
+                "u": 0.07288332045246568,
+                "v": 0.7694076352623265,
+                "altitude": 0.6024566319200708,
+                "span": 0.6024566319200708,
+                "speed": 2.004641124609468,
+                "depth": 0.4726496618103315
+              },
+              {
+                "u": 0.09075693469876009,
+                "v": 0.1586878336326042,
+                "altitude": 0.5794230900210379,
+                "span": 0.6047403606743844,
+                "speed": 1.5251367863463128,
+                "depth": 0.04066377148316447
+              }
+            ]
+          },
+          "after": {
+            "count": 840,
+            "current": {
+              "count": 840,
+              "speed": 1.85,
+              "length": 1.4,
+              "wind": 0.07,
+              "cloud": 0.23,
+              "impacts": 640,
+              "thunder": 1,
+              "rippleScale": 2,
+              "intensity": 4
+            },
+            "particles": [
+              {
+                "u": 0.7166430532341821,
+                "v": 0.9772758584199597,
+                "altitude": 0.062148584720539655,
+                "span": 0.6620611540941753,
+                "speed": 1.5166787885161583,
+                "depth": 0.03304395361816048
+              },
+              {
+                "u": 0.8944384489793468,
+                "v": 0.9710910476238483,
+                "altitude": 0.31177877400329196,
+                "span": 0.513157301143139,
+                "speed": 1.5502580996139368,
+                "depth": 0.06329558523778067
+              },
+              {
+                "u": 0.2798804071197364,
+                "v": 0.4207883489968558,
+                "altitude": 0.26369856476718156,
+                "span": 0.6819042735668276,
+                "speed": 1.9606456108750465,
+                "depth": 0.4330140638513932
+              },
+              {
+                "u": 0.794291352013875,
+                "v": 0.45151462858370084,
+                "altitude": 0.4171615889403455,
+                "span": 0.5774806314984351,
+                "speed": 1.6596174177856315,
+                "depth": 0.16181749350056873
+              },
+              {
+                "u": 0.01867559766467078,
+                "v": 0.7690285419354138,
+                "altitude": 0.1898299374408828,
+                "span": 0.3708403558541117,
+                "speed": 1.8738138552094368,
+                "depth": 0.3547872569454382
+              },
+              {
+                "u": 0.07452911673754486,
+                "v": 0.9715089625373396,
+                "altitude": 0.14993883312596723,
+                "span": 0.5724011601426304,
+                "speed": 2.5886171998569933,
+                "depth": 0.9987542341053995
+              },
+              {
+                "u": 0.7196553051520086,
+                "v": 0.46164831284911595,
+                "altitude": 0.44931625051585067,
+                "span": 0.4842841440441058,
+                "speed": 2.1064996101360354,
+                "depth": 0.5644140631856174
+              },
+              {
+                "u": 0.11649791612820704,
+                "v": 0.8674033131677334,
+                "altitude": 0.05733708384803626,
+                "span": 0.5766059916535027,
+                "speed": 1.97226789720027,
+                "depth": 0.4434845920723153
+              },
+              {
+                "u": 0.7282283036533235,
+                "v": 0.8853027174418744,
+                "altitude": 0.6343167710014277,
+                "span": 0.6676444954602201,
+                "speed": 2.0076942445057435,
+                "depth": 0.4754002202754445
+              },
+              {
+                "u": 0.03230653620067717,
+                "v": 1.0268493552662248,
+                "altitude": 0.45207357544996335,
+                "span": 0.45207357544996335,
+                "speed": 1.9788172803922754,
+                "depth": 0.4493849372903381
+              },
+              {
+                "u": 0.4511361771719288,
+                "v": 0.6616640220791856,
+                "altitude": 0.519311402785475,
+                "span": 0.5599728288517458,
+                "speed": 2.4494834979683353,
+                "depth": 0.8734085567282298
+              },
+              {
+                "u": 0.4378273172778726,
+                "v": 0.09575019580576669,
+                "altitude": 0.32256272039466694,
+                "span": 0.5979149105240836,
+                "speed": 1.6872070473616152,
+                "depth": 0.18667301564109473
+              },
+              {
+                "u": 0.22619382054542728,
+                "v": 0.16336871497259986,
+                "altitude": 0.19419264821534027,
+                "span": 0.6373418834683655,
+                "speed": 2.077586663164682,
+                "depth": 0.5383663632114252
+              },
+              {
+                "u": 0.07110587600221846,
+                "v": 0.08033887881012391,
+                "altitude": 0.2072660686900701,
+                "span": 0.38753200347812744,
+                "speed": 1.8661069853836443,
+                "depth": 0.34784413097625577
+              },
+              {
+                "u": 0.9716439828908123,
+                "v": 0.9689613932271224,
+                "altitude": 0.38234943541642996,
+                "span": 0.5409037659642681,
+                "speed": 1.6413491775138773,
+                "depth": 0.14535961938187125
+              },
+              {
+                "u": 0.322688922376074,
+                "v": 0.05155806892175636,
+                "altitude": 0.03272314114422429,
+                "span": 0.3951944555968939,
+                "speed": 2.4725191981764882,
+                "depth": 0.8941614397986382
+              },
+              {
+                "u": 0.5950972526843286,
+                "v": 0.7888964994210184,
+                "altitude": 0.005268418118895252,
+                "span": 0.36771890804292773,
+                "speed": 2.0136138329112914,
+                "depth": 0.4807331828029653
+              },
+              {
+                "u": 0.8098400242282677,
+                "v": 0.7714206580535873,
+                "altitude": 0.592462690674108,
+                "span": 0.6326518939807118,
+                "speed": 2.421036343771526,
+                "depth": 0.8477804898842574
+              },
+              {
+                "u": 0.07288332045246568,
+                "v": 0.7694076352623265,
+                "altitude": 0.6024566319200708,
+                "span": 0.6024566319200708,
+                "speed": 2.004641124609468,
+                "depth": 0.4726496618103315
+              },
+              {
+                "u": 0.09075693469876009,
+                "v": 0.1586878336326042,
+                "altitude": 0.5794230900210379,
+                "span": 0.6047403606743844,
+                "speed": 1.5251367863463128,
+                "depth": 0.04066377148316447
+              }
+            ]
+          }
+        },
+        {
+          "target": 3,
+          "before": {
+            "count": 369,
+            "current": {
+              "count": 369.08446672473445,
+              "speed": 1.2554096802079981,
+              "length": 1.0432458081247988,
+              "wind": 0.04027048401039991,
+              "cloud": 0.11405488764055963,
+              "impacts": 271.3540017289588,
+              "thunder": 0.40540968020799806,
+              "rippleScale": 1.405409680207998,
+              "intensity": 2.216229040623994
+            },
+            "particles": [
+              {
+                "u": 0.4136172602561534,
+                "v": 0.9584711064982354,
+                "altitude": 0.5567327809647231,
+                "span": 0.5858495066088583,
+                "speed": 1.7540196171167268,
+                "depth": 0.9952818387621457
+              },
+              {
+                "u": 0.5313656627900384,
+                "v": 0.3291040072357404,
+                "altitude": 0.30086997934161075,
+                "span": 0.5762371645258667,
+                "speed": 1.2834911890413534,
+                "depth": 0.37061400390654764
+              },
+              {
+                "u": 0.25093188743960326,
+                "v": 0.4914481869129435,
+                "altitude": 0.2914932908719268,
+                "span": 0.33617447548707974,
+                "speed": 1.3287224138479088,
+                "depth": 0.4306624294253809
+              },
+              {
+                "u": 0.4742742174783074,
+                "v": 0.6316877592775824,
+                "altitude": 0.475291320023712,
+                "span": 0.5141274469112187,
+                "speed": 1.1549029576304344,
+                "depth": 0.1999018273183517
+              },
+              {
+                "u": 0.051849081817076,
+                "v": 0.4292273094748867,
+                "altitude": 0.35167308894996785,
+                "span": 0.6940327020746968,
+                "speed": 1.1471585421283441,
+                "depth": 0.18962043521692085
+              },
+              {
+                "u": 0.8665631279323266,
+                "v": 0.9595130667740762,
+                "altitude": 0.14941580486128545,
+                "span": 0.5688255808737741,
+                "speed": 1.084145310281887,
+                "depth": 0.10596483280032287
+              },
+              {
+                "u": 0.361331992048058,
+                "v": 0.666027153987776,
+                "altitude": 0.06098640787247325,
+                "span": 0.4638531544381588,
+                "speed": 1.0413827214764397,
+                "depth": 0.049193738498577555
+              },
+              {
+                "u": 0.4305370332941013,
+                "v": 0.3051482983743855,
+                "altitude": 0.0021986738439553656,
+                "span": 0.3212620758219161,
+                "speed": 1.2465439984910822,
+                "depth": 0.3215633618030741
+              },
+              {
+                "u": 0.02322799174227961,
+                "v": 0.5102994165995226,
+                "altitude": 0.25857943098753383,
+                "span": 0.5146716024989124,
+                "speed": 1.0892965328562707,
+                "depth": 0.11280353341945748
+              },
+              {
+                "u": 0.0534822549294316,
+                "v": 0.40788644002028324,
+                "altitude": 0.039193946886638215,
+                "span": 0.4650410332606825,
+                "speed": 1.168856212840044,
+                "depth": 0.21842599971878784
+              },
+              {
+                "u": 0.0876046733578135,
+                "v": 0.5428432747694779,
+                "altitude": 0.31043948071050353,
+                "span": 0.3502148902904941,
+                "speed": 1.182835206454909,
+                "depth": 0.23698434211390274
+              },
+              {
+                "u": 0.10756531986287654,
+                "v": 0.6663341164947089,
+                "altitude": 0.4081355097421551,
+                "span": 0.46149583310827913,
+                "speed": 1.5868213494656618,
+                "depth": 0.7733114462984902
+              },
+              {
+                "u": 0.4792664120307934,
+                "v": 0.9691666993671564,
+                "altitude": 0.18774068161538948,
+                "span": 0.4906683876808314,
+                "speed": 1.0931364298848514,
+                "depth": 0.11790133414687243
+              },
+              {
+                "u": 0.0467581473903217,
+                "v": 0.28586609150172204,
+                "altitude": 0.17704750070003228,
+                "span": 0.35368259861554263,
+                "speed": 1.5125302658738888,
+                "depth": 0.6746835046751304
+              },
+              {
+                "u": 0.009151364532017751,
+                "v": 0.8215510516603844,
+                "altitude": 0.4123818556939576,
+                "span": 0.46375809053918016,
+                "speed": 1.5278188205155658,
+                "depth": 0.6949804044079518
+              },
+              {
+                "u": 0.1741997315230126,
+                "v": 0.7637043539437417,
+                "altitude": 0.10324356559869236,
+                "span": 0.32401426146837253,
+                "speed": 1.0290160127745809,
+                "depth": 0.032775846001245834
+              },
+              {
+                "u": 0.28379532766530413,
+                "v": 0.2084328568823982,
+                "altitude": 0.3431342367157713,
+                "span": 0.6702853609326278,
+                "speed": 1.180548377710861,
+                "depth": 0.2339483760064497
+              },
+              {
+                "u": 0.004963803524366567,
+                "v": 0.6219251581060025,
+                "altitude": 0.026619493233311604,
+                "span": 0.5337790200635664,
+                "speed": 1.4821174391431724,
+                "depth": 0.6343078047340597
+              },
+              {
+                "u": 0.40422278889717816,
+                "v": 0.6504630727118293,
+                "altitude": 0.13424589021441125,
+                "span": 0.532188317142293,
+                "speed": 1.436003888590115,
+                "depth": 0.5730880142544326
+              },
+              {
+                "u": 0.8630555312683476,
+                "v": -0.018558750992140372,
+                "altitude": 0.234677320474923,
+                "span": 0.4546861013231071,
+                "speed": 1.41930896939747,
+                "depth": 0.5509240419992046
+              }
+            ]
+          },
+          "after": {
+            "count": 369,
+            "current": {
+              "count": 369.08446672473445,
+              "speed": 1.2554096802079981,
+              "length": 1.0432458081247988,
+              "wind": 0.04027048401039991,
+              "cloud": 0.11405488764055963,
+              "impacts": 271.3540017289588,
+              "thunder": 0.40540968020799806,
+              "rippleScale": 1.405409680207998,
+              "intensity": 2.216229040623994
+            },
+            "particles": [
+              {
+                "u": 0.4136172602561534,
+                "v": 0.9584711064982354,
+                "altitude": 0.5567327809647231,
+                "span": 0.5858495066088583,
+                "speed": 1.7540196171167268,
+                "depth": 0.9952818387621457
+              },
+              {
+                "u": 0.5313656627900384,
+                "v": 0.3291040072357404,
+                "altitude": 0.30086997934161075,
+                "span": 0.5762371645258667,
+                "speed": 1.2834911890413534,
+                "depth": 0.37061400390654764
+              },
+              {
+                "u": 0.25093188743960326,
+                "v": 0.4914481869129435,
+                "altitude": 0.2914932908719268,
+                "span": 0.33617447548707974,
+                "speed": 1.3287224138479088,
+                "depth": 0.4306624294253809
+              },
+              {
+                "u": 0.4742742174783074,
+                "v": 0.6316877592775824,
+                "altitude": 0.475291320023712,
+                "span": 0.5141274469112187,
+                "speed": 1.1549029576304344,
+                "depth": 0.1999018273183517
+              },
+              {
+                "u": 0.051849081817076,
+                "v": 0.4292273094748867,
+                "altitude": 0.35167308894996785,
+                "span": 0.6940327020746968,
+                "speed": 1.1471585421283441,
+                "depth": 0.18962043521692085
+              },
+              {
+                "u": 0.8665631279323266,
+                "v": 0.9595130667740762,
+                "altitude": 0.14941580486128545,
+                "span": 0.5688255808737741,
+                "speed": 1.084145310281887,
+                "depth": 0.10596483280032287
+              },
+              {
+                "u": 0.361331992048058,
+                "v": 0.666027153987776,
+                "altitude": 0.06098640787247325,
+                "span": 0.4638531544381588,
+                "speed": 1.0413827214764397,
+                "depth": 0.049193738498577555
+              },
+              {
+                "u": 0.4305370332941013,
+                "v": 0.3051482983743855,
+                "altitude": 0.0021986738439553656,
+                "span": 0.3212620758219161,
+                "speed": 1.2465439984910822,
+                "depth": 0.3215633618030741
+              },
+              {
+                "u": 0.02322799174227961,
+                "v": 0.5102994165995226,
+                "altitude": 0.25857943098753383,
+                "span": 0.5146716024989124,
+                "speed": 1.0892965328562707,
+                "depth": 0.11280353341945748
+              },
+              {
+                "u": 0.0534822549294316,
+                "v": 0.40788644002028324,
+                "altitude": 0.039193946886638215,
+                "span": 0.4650410332606825,
+                "speed": 1.168856212840044,
+                "depth": 0.21842599971878784
+              },
+              {
+                "u": 0.0876046733578135,
+                "v": 0.5428432747694779,
+                "altitude": 0.31043948071050353,
+                "span": 0.3502148902904941,
+                "speed": 1.182835206454909,
+                "depth": 0.23698434211390274
+              },
+              {
+                "u": 0.10756531986287654,
+                "v": 0.6663341164947089,
+                "altitude": 0.4081355097421551,
+                "span": 0.46149583310827913,
+                "speed": 1.5868213494656618,
+                "depth": 0.7733114462984902
+              },
+              {
+                "u": 0.4792664120307934,
+                "v": 0.9691666993671564,
+                "altitude": 0.18774068161538948,
+                "span": 0.4906683876808314,
+                "speed": 1.0931364298848514,
+                "depth": 0.11790133414687243
+              },
+              {
+                "u": 0.0467581473903217,
+                "v": 0.28586609150172204,
+                "altitude": 0.17704750070003228,
+                "span": 0.35368259861554263,
+                "speed": 1.5125302658738888,
+                "depth": 0.6746835046751304
+              },
+              {
+                "u": 0.009151364532017751,
+                "v": 0.8215510516603844,
+                "altitude": 0.4123818556939576,
+                "span": 0.46375809053918016,
+                "speed": 1.5278188205155658,
+                "depth": 0.6949804044079518
+              },
+              {
+                "u": 0.1741997315230126,
+                "v": 0.7637043539437417,
+                "altitude": 0.10324356559869236,
+                "span": 0.32401426146837253,
+                "speed": 1.0290160127745809,
+                "depth": 0.032775846001245834
+              },
+              {
+                "u": 0.28379532766530413,
+                "v": 0.2084328568823982,
+                "altitude": 0.3431342367157713,
+                "span": 0.6702853609326278,
+                "speed": 1.180548377710861,
+                "depth": 0.2339483760064497
+              },
+              {
+                "u": 0.004963803524366567,
+                "v": 0.6219251581060025,
+                "altitude": 0.026619493233311604,
+                "span": 0.5337790200635664,
+                "speed": 1.4821174391431724,
+                "depth": 0.6343078047340597
+              },
+              {
+                "u": 0.40422278889717816,
+                "v": 0.6504630727118293,
+                "altitude": 0.13424589021441125,
+                "span": 0.532188317142293,
+                "speed": 1.436003888590115,
+                "depth": 0.5730880142544326
+              },
+              {
+                "u": 0.8630555312683476,
+                "v": -0.018558750992140372,
+                "altitude": 0.234677320474923,
+                "span": 0.4546861013231071,
+                "speed": 1.41930896939747,
+                "depth": 0.5509240419992046
+              }
+            ]
+          }
+        },
+        {
+          "target": 1,
+          "before": {
+            "count": 380,
+            "current": {
+              "count": 380.08863788026895,
+              "speed": 1.2974657099980587,
+              "length": 1.0771244664787551,
+              "wind": 0.042373285499902935,
+              "cloud": 0.11966230130564545,
+              "impacts": 273.2226268550205,
+              "thunder": 0.46475579095789843,
+              "rippleScale": 1.4618741107979252,
+              "intensity": 2.3856223323937753
+            },
+            "particles": [
+              {
+                "u": 0.4136172602561534,
+                "v": 0.9584711064982354,
+                "altitude": 0.02360824904460661,
+                "span": 0.5858495066088583,
+                "speed": 1.8127790025450674,
+                "depth": 0.9952818387621457
+              },
+              {
+                "u": 0.25453182992967316,
+                "v": 0.6650585772058873,
+                "altitude": 0.3538805712543472,
+                "span": 0.47213511769618044,
+                "speed": 1.7810172399268098,
+                "depth": 0.9544820930559502
+              },
+              {
+                "u": 0.6146185685656822,
+                "v": 0.21838577695709313,
+                "altitude": 0.4188019205299256,
+                "span": 0.5078413227563617,
+                "speed": 1.3410115312231363,
+                "depth": 0.3892703559068018
+              },
+              {
+                "u": 0.4742742174783074,
+                "v": 0.6316877592775824,
+                "altitude": 0.12426497305959525,
+                "span": 0.5141274469112187,
+                "speed": 1.1935920277853558,
+                "depth": 0.1999018273183517
+              },
+              {
+                "u": 0.051849081817076,
+                "v": 0.4292273094748867,
+                "altitude": 0.0030006141143359144,
+                "span": 0.6940327020746968,
+                "speed": 1.1855881755637647,
+                "depth": 0.18962043521692085
+              },
+              {
+                "u": -0.010134833188014527,
+                "v": 1.0085295637148028,
+                "altitude": 0.19955695859873857,
+                "span": 0.3848802092124407,
+                "speed": 1.2487440299823451,
+                "depth": 0.270747633071312
+              },
+              {
+                "u": 0.8917581898749644,
+                "v": 0.8053645542489184,
+                "altitude": 0.35153946950826104,
+                "span": 0.696934505035016,
+                "speed": 1.505027663538972,
+                "depth": 0.5999581747986027
+              },
+              {
+                "u": 0.48165616582631393,
+                "v": 0.20216598964573024,
+                "altitude": 0.44111788094599824,
+                "span": 0.530524669785014,
+                "speed": 1.7900596534533324,
+                "depth": 0.9660975747559586
+              },
+              {
+                "u": 0.9893768649726793,
+                "v": 0.6324976786677681,
+                "altitude": 0.3218632406219037,
+                "span": 0.37982159961591183,
+                "speed": 1.1604143417156658,
+                "depth": 0.1572832494065194
+              },
+              {
+                "u": 0.7371678896786941,
+                "v": 0.18018635588455886,
+                "altitude": 0.5365904382156563,
+                "span": 0.5962233505748236,
+                "speed": 1.7881925792050455,
+                "depth": 0.9636992143292953
+              },
+              {
+                "u": 0.8681418669399394,
+                "v": 1.0289921244423141,
+                "altitude": 0.4315170897547774,
+                "span": 0.4856739619422536,
+                "speed": 1.6239843590955116,
+                "depth": 0.7527646480126008
+              },
+              {
+                "u": 0.24057888273574343,
+                "v": 0.07338977748137263,
+                "altitude": 0.5876568374254637,
+                "span": 0.6350321882160332,
+                "speed": 1.420629101773345,
+                "depth": 0.4915435411590062
+              },
+              {
+                "u": 0.28680052133409933,
+                "v": 0.5207314769997899,
+                "altitude": 0.48721351899116855,
+                "span": 0.6536283309226796,
+                "speed": 1.4385426922797384,
+                "depth": 0.5145545417174464
+              },
+              {
+                "u": 0.5073775144361676,
+                "v": 0.11746182465315086,
+                "altitude": 0.1486856704766405,
+                "span": 0.38417575700274054,
+                "speed": 1.4296512045730865,
+                "depth": 0.5031329326039574
+              },
+              {
+                "u": 0.07456719414816579,
+                "v": 0.5928008898762948,
+                "altitude": 0.42057621601437883,
+                "span": 0.4477810456998087,
+                "speed": 1.6290317176906945,
+                "depth": 0.7592482600730054
+              },
+              {
+                "u": 0.6138474059621607,
+                "v": 0.08178583642029547,
+                "altitude": 0.33172783772999825,
+                "span": 0.6012091535038447,
+                "speed": 1.4888561480745641,
+                "depth": 0.5791849662534199
+              },
+              {
+                "u": -0.02000046716935511,
+                "v": -0.025961527455431524,
+                "altitude": 0.6799928582339572,
+                "span": 0.6799928582339572,
+                "speed": 1.0389106191313204,
+                "depth": 0.0012049787079084773
+              },
+              {
+                "u": 0.5699856546293794,
+                "v": 0.08283405033782615,
+                "altitude": 0.11243301896869518,
+                "span": 0.4256889356038823,
+                "speed": 1.1962651098174877,
+                "depth": 0.20333554944749122
+              },
+              {
+                "u": 0.9522681183366909,
+                "v": 0.20804664440624787,
+                "altitude": 0.690715264177562,
+                "span": 0.690715264177562,
+                "speed": 1.3903826454692647,
+                "depth": 0.4526902904577792
+              },
+              {
+                "u": 0.5084186014172912,
+                "v": 0.4000242199359927,
+                "altitude": 0.3247418597979968,
+                "span": 0.5262437340188661,
+                "speed": 1.5257961181183524,
+                "depth": 0.6266364065999543
+              }
+            ]
+          },
+          "after": {
+            "count": 380,
+            "current": {
+              "count": 380.08863788026895,
+              "speed": 1.2974657099980587,
+              "length": 1.0771244664787551,
+              "wind": 0.042373285499902935,
+              "cloud": 0.11966230130564545,
+              "impacts": 273.2226268550205,
+              "thunder": 0.46475579095789843,
+              "rippleScale": 1.4618741107979252,
+              "intensity": 2.3856223323937753
+            },
+            "particles": [
+              {
+                "u": 0.4136172602561534,
+                "v": 0.9584711064982354,
+                "altitude": 0.02360824904460661,
+                "span": 0.5858495066088583,
+                "speed": 1.8127790025450674,
+                "depth": 0.9952818387621457
+              },
+              {
+                "u": 0.25453182992967316,
+                "v": 0.6650585772058873,
+                "altitude": 0.3538805712543472,
+                "span": 0.47213511769618044,
+                "speed": 1.7810172399268098,
+                "depth": 0.9544820930559502
+              },
+              {
+                "u": 0.6146185685656822,
+                "v": 0.21838577695709313,
+                "altitude": 0.4188019205299256,
+                "span": 0.5078413227563617,
+                "speed": 1.3410115312231363,
+                "depth": 0.3892703559068018
+              },
+              {
+                "u": 0.4742742174783074,
+                "v": 0.6316877592775824,
+                "altitude": 0.12426497305959525,
+                "span": 0.5141274469112187,
+                "speed": 1.1935920277853558,
+                "depth": 0.1999018273183517
+              },
+              {
+                "u": 0.051849081817076,
+                "v": 0.4292273094748867,
+                "altitude": 0.0030006141143359144,
+                "span": 0.6940327020746968,
+                "speed": 1.1855881755637647,
+                "depth": 0.18962043521692085
+              },
+              {
+                "u": -0.010134833188014527,
+                "v": 1.0085295637148028,
+                "altitude": 0.19955695859873857,
+                "span": 0.3848802092124407,
+                "speed": 1.2487440299823451,
+                "depth": 0.270747633071312
+              },
+              {
+                "u": 0.8917581898749644,
+                "v": 0.8053645542489184,
+                "altitude": 0.35153946950826104,
+                "span": 0.696934505035016,
+                "speed": 1.505027663538972,
+                "depth": 0.5999581747986027
+              },
+              {
+                "u": 0.48165616582631393,
+                "v": 0.20216598964573024,
+                "altitude": 0.44111788094599824,
+                "span": 0.530524669785014,
+                "speed": 1.7900596534533324,
+                "depth": 0.9660975747559586
+              },
+              {
+                "u": 0.9893768649726793,
+                "v": 0.6324976786677681,
+                "altitude": 0.3218632406219037,
+                "span": 0.37982159961591183,
+                "speed": 1.1604143417156658,
+                "depth": 0.1572832494065194
+              },
+              {
+                "u": 0.7371678896786941,
+                "v": 0.18018635588455886,
+                "altitude": 0.5365904382156563,
+                "span": 0.5962233505748236,
+                "speed": 1.7881925792050455,
+                "depth": 0.9636992143292953
+              },
+              {
+                "u": 0.8681418669399394,
+                "v": 1.0289921244423141,
+                "altitude": 0.4315170897547774,
+                "span": 0.4856739619422536,
+                "speed": 1.6239843590955116,
+                "depth": 0.7527646480126008
+              },
+              {
+                "u": 0.24057888273574343,
+                "v": 0.07338977748137263,
+                "altitude": 0.5876568374254637,
+                "span": 0.6350321882160332,
+                "speed": 1.420629101773345,
+                "depth": 0.4915435411590062
+              },
+              {
+                "u": 0.28680052133409933,
+                "v": 0.5207314769997899,
+                "altitude": 0.48721351899116855,
+                "span": 0.6536283309226796,
+                "speed": 1.4385426922797384,
+                "depth": 0.5145545417174464
+              },
+              {
+                "u": 0.5073775144361676,
+                "v": 0.11746182465315086,
+                "altitude": 0.1486856704766405,
+                "span": 0.38417575700274054,
+                "speed": 1.4296512045730865,
+                "depth": 0.5031329326039574
+              },
+              {
+                "u": 0.07456719414816579,
+                "v": 0.5928008898762948,
+                "altitude": 0.42057621601437883,
+                "span": 0.4477810456998087,
+                "speed": 1.6290317176906945,
+                "depth": 0.7592482600730054
+              },
+              {
+                "u": 0.6138474059621607,
+                "v": 0.08178583642029547,
+                "altitude": 0.33172783772999825,
+                "span": 0.6012091535038447,
+                "speed": 1.4888561480745641,
+                "depth": 0.5791849662534199
+              },
+              {
+                "u": -0.02000046716935511,
+                "v": -0.025961527455431524,
+                "altitude": 0.6799928582339572,
+                "span": 0.6799928582339572,
+                "speed": 1.0389106191313204,
+                "depth": 0.0012049787079084773
+              },
+              {
+                "u": 0.5699856546293794,
+                "v": 0.08283405033782615,
+                "altitude": 0.11243301896869518,
+                "span": 0.4256889356038823,
+                "speed": 1.1962651098174877,
+                "depth": 0.20333554944749122
+              },
+              {
+                "u": 0.9522681183366909,
+                "v": 0.20804664440624787,
+                "altitude": 0.690715264177562,
+                "span": 0.690715264177562,
+                "speed": 1.3903826454692647,
+                "depth": 0.4526902904577792
+              },
+              {
+                "u": 0.5084186014172912,
+                "v": 0.4000242199359927,
+                "altitude": 0.3247418597979968,
+                "span": 0.5262437340188661,
+                "speed": 1.5257961181183524,
+                "depth": 0.6266364065999543
+              }
+            ]
+          }
+        },
+        {
+          "target": 4,
+          "before": {
+            "count": 48,
+            "current": {
+              "count": 48,
+              "speed": 0.85,
+              "length": 0.8,
+              "wind": 0.02,
+              "cloud": 0.035,
+              "impacts": 20,
+              "thunder": 0,
+              "rippleScale": 1,
+              "intensity": 1
+            },
+            "particles": [
+              {
+                "u": 0.46281935857507356,
+                "v": 0.20091346581626454,
+                "altitude": 0.20930700255689935,
+                "span": 0.3911477445455441,
+                "speed": 0.7709430326494351,
+                "depth": 0.17831967186163733
+              },
+              {
+                "u": 0.35420851991116803,
+                "v": 0.6559780350862674,
+                "altitude": 0.24414594288984443,
+                "span": 0.4824996590397229,
+                "speed": 0.7775980801298903,
+                "depth": 0.19136878456841233
+              },
+              {
+                "u": 0.11442886107049266,
+                "v": 0.9552491680150585,
+                "altitude": 0.1887031488682023,
+                "span": 0.5921015243270387,
+                "speed": 0.9239996447738806,
+                "depth": 0.4784306760272169
+              },
+              {
+                "u": 0.3084706970867756,
+                "v": 0.6278373922301004,
+                "altitude": 0.5512923478107178,
+                "span": 0.6506369567639685,
+                "speed": 0.7440927703882316,
+                "depth": 0.12567209880045416
+              },
+              {
+                "u": 0.6830778841360772,
+                "v": 0.11821857382807896,
+                "altitude": 0.0973289868061052,
+                "span": 0.4665887990016637,
+                "speed": 0.9723802707334315,
+                "depth": 0.5732946484969242
+              },
+              {
+                "u": 0.8672125079574886,
+                "v": 0.8262731618190202,
+                "altitude": 0.4697853492856873,
+                "span": 0.5443180163481875,
+                "speed": 1.117431290292407,
+                "depth": 0.8577084123380528
+              },
+              {
+                "u": 0.09546594887313037,
+                "v": 0.9284173122146584,
+                "altitude": 0.0935897562487911,
+                "span": 0.5699406731403465,
+                "speed": 1.1412294638935951,
+                "depth": 0.9043714978305786
+              },
+              {
+                "u": 1.008766154611746,
+                "v": 0.7542801540191466,
+                "altitude": 0.3061033516692326,
+                "span": 0.5673415217319588,
+                "speed": 0.8048021333725446,
+                "depth": 0.24471006543636187
+              },
+              {
+                "u": 0.8008049832494943,
+                "v": 0.919097271475556,
+                "altitude": 0.18155757525737995,
+                "span": 0.3195572013930455,
+                "speed": 1.0336194908386875,
+                "depth": 0.6933715506640933
+              },
+              {
+                "u": 0.3735188907502233,
+                "v": 0.901631938850816,
+                "altitude": 0.3115165952240765,
+                "span": 0.37593225492547266,
+                "speed": 0.9657520195112287,
+                "depth": 0.5602980774729974
+              },
+              {
+                "u": 1.0188496520932515,
+                "v": 0.1874145179250213,
+                "altitude": 0.027663086078229343,
+                "span": 0.4545944804309741,
+                "speed": 1.1242481610900756,
+                "depth": 0.8710748256668148
+              },
+              {
+                "u": 0.7522746921587312,
+                "v": 0.7171194663516104,
+                "altitude": 0.09515545731528931,
+                "span": 0.6843642591310608,
+                "speed": 0.8912218066169275,
+                "depth": 0.41416040513123054
+              },
+              {
+                "u": 1.0272843431763035,
+                "v": 0.55896339823438,
+                "altitude": 0.3081742701037438,
+                "span": 0.46739630085045586,
+                "speed": 1.0587704804004314,
+                "depth": 0.7426872164714342
+              },
+              {
+                "u": 0.2566683749112945,
+                "v": 0.4377362494884238,
+                "altitude": 0.28554289002223626,
+                "span": 0.30139544140764596,
+                "speed": 0.9492545739767931,
+                "depth": 0.5279501450525356
+              },
+              {
+                "u": 0.6669560650908724,
+                "v": 0.559326182332844,
+                "altitude": 0.07844699358351234,
+                "span": 0.35474937743281276,
+                "speed": 1.0901633205675807,
+                "depth": 0.804241805034472
+              },
+              {
+                "u": 0.7540866659534036,
+                "v": -0.021315730383625314,
+                "altitude": 0.06512254217772406,
+                "span": 0.6355160665457693,
+                "speed": 1.1070688133091604,
+                "depth": 0.8373898300179615
+              },
+              {
+                "u": 0.6164127827893102,
+                "v": 0.3931033129763012,
+                "altitude": 0.048449381953618934,
+                "span": 0.3693483608951318,
+                "speed": 1.0468912923667444,
+                "depth": 0.7193946909151849
+              },
+              {
+                "u": 0.47109993096047836,
+                "v": 0.9609790873985182,
+                "altitude": 0.15583854559469862,
+                "span": 0.5604475483237399,
+                "speed": 0.7020778441183324,
+                "depth": 0.04328989042810283
+              },
+              {
+                "u": 0.9039259316069429,
+                "v": 0.46584621257802333,
+                "altitude": 0.29324102359251636,
+                "span": 0.36309912704210645,
+                "speed": 0.837554093747863,
+                "depth": 0.3089295955840452
+              },
+              {
+                "u": 0.027970448343822556,
+                "v": 1.032397828013861,
+                "altitude": 0.21965349209494126,
+                "span": 0.6609829925849163,
+                "speed": 1.1073791206261154,
+                "depth": 0.8379982757374811
+              }
+            ]
+          },
+          "after": {
+            "count": 48,
+            "current": {
+              "count": 48,
+              "speed": 0.85,
+              "length": 0.8,
+              "wind": 0.02,
+              "cloud": 0.035,
+              "impacts": 20,
+              "thunder": 0,
+              "rippleScale": 1,
+              "intensity": 1
+            },
+            "particles": [
+              {
+                "u": 0.46281935857507356,
+                "v": 0.20091346581626454,
+                "altitude": 0.20930700255689935,
+                "span": 0.3911477445455441,
+                "speed": 0.7709430326494351,
+                "depth": 0.17831967186163733
+              },
+              {
+                "u": 0.35420851991116803,
+                "v": 0.6559780350862674,
+                "altitude": 0.24414594288984443,
+                "span": 0.4824996590397229,
+                "speed": 0.7775980801298903,
+                "depth": 0.19136878456841233
+              },
+              {
+                "u": 0.11442886107049266,
+                "v": 0.9552491680150585,
+                "altitude": 0.1887031488682023,
+                "span": 0.5921015243270387,
+                "speed": 0.9239996447738806,
+                "depth": 0.4784306760272169
+              },
+              {
+                "u": 0.3084706970867756,
+                "v": 0.6278373922301004,
+                "altitude": 0.5512923478107178,
+                "span": 0.6506369567639685,
+                "speed": 0.7440927703882316,
+                "depth": 0.12567209880045416
+              },
+              {
+                "u": 0.6830778841360772,
+                "v": 0.11821857382807896,
+                "altitude": 0.0973289868061052,
+                "span": 0.4665887990016637,
+                "speed": 0.9723802707334315,
+                "depth": 0.5732946484969242
+              },
+              {
+                "u": 0.8672125079574886,
+                "v": 0.8262731618190202,
+                "altitude": 0.4697853492856873,
+                "span": 0.5443180163481875,
+                "speed": 1.117431290292407,
+                "depth": 0.8577084123380528
+              },
+              {
+                "u": 0.09546594887313037,
+                "v": 0.9284173122146584,
+                "altitude": 0.0935897562487911,
+                "span": 0.5699406731403465,
+                "speed": 1.1412294638935951,
+                "depth": 0.9043714978305786
+              },
+              {
+                "u": 1.008766154611746,
+                "v": 0.7542801540191466,
+                "altitude": 0.3061033516692326,
+                "span": 0.5673415217319588,
+                "speed": 0.8048021333725446,
+                "depth": 0.24471006543636187
+              },
+              {
+                "u": 0.8008049832494943,
+                "v": 0.919097271475556,
+                "altitude": 0.18155757525737995,
+                "span": 0.3195572013930455,
+                "speed": 1.0336194908386875,
+                "depth": 0.6933715506640933
+              },
+              {
+                "u": 0.3735188907502233,
+                "v": 0.901631938850816,
+                "altitude": 0.3115165952240765,
+                "span": 0.37593225492547266,
+                "speed": 0.9657520195112287,
+                "depth": 0.5602980774729974
+              },
+              {
+                "u": 1.0188496520932515,
+                "v": 0.1874145179250213,
+                "altitude": 0.027663086078229343,
+                "span": 0.4545944804309741,
+                "speed": 1.1242481610900756,
+                "depth": 0.8710748256668148
+              },
+              {
+                "u": 0.7522746921587312,
+                "v": 0.7171194663516104,
+                "altitude": 0.09515545731528931,
+                "span": 0.6843642591310608,
+                "speed": 0.8912218066169275,
+                "depth": 0.41416040513123054
+              },
+              {
+                "u": 1.0272843431763035,
+                "v": 0.55896339823438,
+                "altitude": 0.3081742701037438,
+                "span": 0.46739630085045586,
+                "speed": 1.0587704804004314,
+                "depth": 0.7426872164714342
+              },
+              {
+                "u": 0.2566683749112945,
+                "v": 0.4377362494884238,
+                "altitude": 0.28554289002223626,
+                "span": 0.30139544140764596,
+                "speed": 0.9492545739767931,
+                "depth": 0.5279501450525356
+              },
+              {
+                "u": 0.6669560650908724,
+                "v": 0.559326182332844,
+                "altitude": 0.07844699358351234,
+                "span": 0.35474937743281276,
+                "speed": 1.0901633205675807,
+                "depth": 0.804241805034472
+              },
+              {
+                "u": 0.7540866659534036,
+                "v": -0.021315730383625314,
+                "altitude": 0.06512254217772406,
+                "span": 0.6355160665457693,
+                "speed": 1.1070688133091604,
+                "depth": 0.8373898300179615
+              },
+              {
+                "u": 0.6164127827893102,
+                "v": 0.3931033129763012,
+                "altitude": 0.048449381953618934,
+                "span": 0.3693483608951318,
+                "speed": 1.0468912923667444,
+                "depth": 0.7193946909151849
+              },
+              {
+                "u": 0.47109993096047836,
+                "v": 0.9609790873985182,
+                "altitude": 0.15583854559469862,
+                "span": 0.5604475483237399,
+                "speed": 0.7020778441183324,
+                "depth": 0.04328989042810283
+              },
+              {
+                "u": 0.9039259316069429,
+                "v": 0.46584621257802333,
+                "altitude": 0.29324102359251636,
+                "span": 0.36309912704210645,
+                "speed": 0.837554093747863,
+                "depth": 0.3089295955840452
+              },
+              {
+                "u": 0.027970448343822556,
+                "v": 1.032397828013861,
+                "altitude": 0.21965349209494126,
+                "span": 0.6609829925849163,
+                "speed": 1.1073791206261154,
+                "depth": 0.8379982757374811
+              }
+            ]
+          }
+        }
+      ],
+      "frames": [
+        {
+          "level": 4,
+          "count": 840,
+          "speed": 1.85,
+          "scale": 2,
+          "transition": false
+        },
+        {
+          "level": 4,
+          "count": 840,
+          "speed": 1.85,
+          "scale": 2,
+          "transition": false
+        },
+        {
+          "level": 1,
+          "count": 839,
+          "speed": 1.8491627632639998,
+          "scale": 1.9991627632639997,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 837,
+          "speed": 1.8467278394079998,
+          "scale": 1.9967278394079997,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 834,
+          "speed": 1.8427214730019994,
+          "scale": 1.9927214730019993,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 830,
+          "speed": 1.837209435263999,
+          "scale": 1.9872094352639988,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 824,
+          "speed": 1.8302935074079993,
+          "scale": 1.9802935074079993,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 818,
+          "speed": 1.821945976001999,
+          "scale": 1.9719459760019988,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 810,
+          "speed": 1.8123219789259997,
+          "scale": 1.9623219789259996,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 801,
+          "speed": 1.801361175407999,
+          "scale": 1.951361175407999,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 792,
+          "speed": 1.7891734790019984,
+          "scale": 1.9391734790019983,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 781,
+          "speed": 1.7758981459259995,
+          "scale": 1.9258981459259994,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 770,
+          "speed": 1.76134096575,
+          "scale": 1.91134096575,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 758,
+          "speed": 1.745903982001998,
+          "scale": 1.8959039820019978,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 744,
+          "speed": 1.729373451263997,
+          "scale": 1.879373451263997,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 731,
+          "speed": 1.7120025114079986,
+          "scale": 1.8620025114079986,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 716,
+          "speed": 1.6936374850019977,
+          "scale": 1.8436374850019976,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 701,
+          "speed": 1.6745534799259993,
+          "scale": 1.8245534799259993,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 685,
+          "speed": 1.6545761794079983,
+          "scale": 1.8045761794079982,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 669,
+          "speed": 1.6338739880019975,
+          "scale": 1.7838739880019974,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 652,
+          "speed": 1.612632646925999,
+          "scale": 1.762632646925999,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 635,
+          "speed": 1.5906518474079983,
+          "scale": 1.7406518474079982,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 617,
+          "speed": 1.5681134910019972,
+          "scale": 1.718113491001997,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 598,
+          "speed": 1.545073467263996,
+          "scale": 1.695073467263996,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 580,
+          "speed": 1.5217295154079982,
+          "scale": 1.671729515407998,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 561,
+          "speed": 1.4980000000000002,
+          "scale": 1.6480000000000001,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 542,
+          "speed": 1.4737939809259992,
+          "scale": 1.6237939809259991,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 523,
+          "speed": 1.449309183407998,
+          "scale": 1.599309183407998,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 503,
+          "speed": 1.424601497001997,
+          "scale": 1.5746014970019968,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 408,
+          "speed": 1.3049045418019969,
+          "scale": 1.4549045418019968,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 389,
+          "speed": 1.2800050064639958,
+          "scale": 1.4300050064639958,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 369,
+          "speed": 1.2554096802079981,
+          "scale": 1.405409680207998,
+          "transition": true
+        },
+        {
+          "level": 3,
+          "count": 369,
+          "speed": 1.2555706754964293,
+          "scale": 1.4056258325013626,
+          "transition": true
+        },
+        {
+          "level": 3,
+          "count": 369,
+          "speed": 1.2560426470884436,
+          "scale": 1.4062595016168435,
+          "transition": true
+        },
+        {
+          "level": 3,
+          "count": 369,
+          "speed": 1.25682046002649,
+          "scale": 1.4073037933598234,
+          "transition": true
+        },
+        {
+          "level": 3,
+          "count": 370,
+          "speed": 1.2578913271536853,
+          "scale": 1.408741539691952,
+          "transition": true
+        },
+        {
+          "level": 3,
+          "count": 370,
+          "speed": 1.2592533029758601,
+          "scale": 1.4105701285925267,
+          "transition": true
+        },
+        {
+          "level": 3,
+          "count": 371,
+          "speed": 1.2608582091621743,
+          "scale": 1.4127248758288409,
+          "transition": true
+        },
+        {
+          "level": 3,
+          "count": 371,
+          "speed": 1.262729427701799,
+          "scale": 1.4152371740623324,
+          "transition": true
+        },
+        {
+          "level": 3,
+          "count": 372,
+          "speed": 1.264860831617291,
+          "scale": 1.4180987972123575,
+          "transition": true
+        },
+        {
+          "level": 3,
+          "count": 372,
+          "speed": 1.2672310421353623,
+          "scale": 1.421281042135362,
+          "transition": true
+        },
+        {
+          "level": 3,
+          "count": 373,
+          "speed": 1.2698291836894382,
+          "scale": 1.4247693072943715,
+          "transition": true
+        },
+        {
+          "level": 3,
+          "count": 374,
+          "speed": 1.2726443807129435,
+          "scale": 1.4285489911524103,
+          "transition": true
+        },
+        {
+          "level": 3,
+          "count": 374,
+          "speed": 1.2756470734663663,
+          "scale": 1.4325804067996997,
+          "transition": true
+        },
+        {
+          "level": 3,
+          "count": 375,
+          "speed": 1.278862617608559,
+          "scale": 1.4368975967468256,
+          "transition": true
+        },
+        {
+          "level": 3,
+          "count": 376,
+          "speed": 1.2822626556436088,
+          "scale": 1.4414624882164089,
+          "transition": true
+        },
+        {
+          "level": 3,
+          "count": 377,
+          "speed": 1.2858144176754984,
+          "scale": 1.446231084342165,
+          "transition": true
+        },
+        {
+          "level": 3,
+          "count": 378,
+          "speed": 1.2895498746555918,
+          "scale": 1.451246309327192,
+          "transition": true
+        },
+        {
+          "level": 3,
+          "count": 379,
+          "speed": 1.2934372639519705,
+          "scale": 1.456465518658104,
+          "transition": true
+        },
+        {
+          "level": 3,
+          "count": 380,
+          "speed": 1.2974657099980587,
+          "scale": 1.4618741107979252,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 380,
+          "speed": 1.2970998927261321,
+          "scale": 1.4614965142058056,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 379,
+          "speed": 1.2960101855153063,
+          "scale": 1.460371718410766,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 378,
+          "speed": 1.2942343242908383,
+          "scale": 1.458538674435273,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 376,
+          "speed": 1.2917757971499593,
+          "scale": 1.456000982693327,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 374,
+          "speed": 1.2886682428724314,
+          "scale": 1.4527933651337699,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 371,
+          "speed": 1.2849608225263807,
+          "scale": 1.4489665658116635,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 368,
+          "speed": 1.2806060875468592,
+          "scale": 1.4444716083177458,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 364,
+          "speed": 1.2757325313888708,
+          "scale": 1.439441123597689,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 360,
+          "speed": 1.2702821681156766,
+          "scale": 1.4338152585669512,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 356,
+          "speed": 1.2643449570784264,
+          "scale": 1.4276868692687825,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 351,
+          "speed": 1.2579144327940683,
+          "scale": 1.4210492820315053,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 346,
+          "speed": 1.2509292761582604,
+          "scale": 1.413839203274941,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 340,
+          "speed": 1.2435806097130606,
+          "scale": 1.4062539096891107,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 334,
+          "speed": 1.2357645961596808,
+          "scale": 1.39818622041306,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 328,
+          "speed": 1.227549192810862,
+          "scale": 1.3897062809857494,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 322,
+          "speed": 1.2190119088812912,
+          "scale": 1.3808940964194347,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 315,
+          "speed": 1.2100747695440457,
+          "scale": 1.3716691810969057,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 308,
+          "speed": 1.200813116638478,
+          "scale": 1.3621093028655733,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 301,
+          "speed": 1.1913100531481156,
+          "scale": 1.3523002406259519,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 294,
+          "speed": 1.1814759683477132,
+          "scale": 1.3421494981864543,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 287,
+          "speed": 1.1714533212474332,
+          "scale": 1.331804121738942,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 279,
+          "speed": 1.1611462410785307,
+          "scale": 1.321165153474859,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 271,
+          "speed": 1.1506393911356805,
+          "scale": 1.3103199828479024,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 263,
+          "speed": 1.139957780078742,
+          "scale": 1.2992944237970554,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 255,
+          "speed": 1.1291916712375336,
+          "scale": 1.2881816461323528,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 247,
+          "speed": 1.1183021601023595,
+          "scale": 1.2769414926184568,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 239,
+          "speed": 1.1072473641360259,
+          "scale": 1.265530732100014,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 231,
+          "speed": 1.0961175421901213,
+          "scale": 1.25404252976463,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 222,
+          "speed": 1.0849377029245026,
+          "scale": 1.2425026995512853,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 214,
+          "speed": 1.0737328549990295,
+          "scale": 1.2309370553989627,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 206,
+          "speed": 1.0625280070735537,
+          "scale": 1.2193714112466374,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 197,
+          "speed": 1.0514149890553517,
+          "scale": 1.2079005539256136,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 189,
+          "speed": 1.0402847931766745,
+          "scale": 1.1964119656168177,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 181,
+          "speed": 1.0292954007360398,
+          "scale": 1.185068714618323,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 173,
+          "speed": 1.0184045525733243,
+          "scale": 1.1738271810245842,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 165,
+          "speed": 1.0075079299193166,
+          "scale": 1.1625796870008698,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 157,
+          "speed": 0.9968897854593648,
+          "scale": 1.1516196381721326,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 149,
+          "speed": 0.986381814614911,
+          "scale": 1.1407733105505287,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 142,
+          "speed": 0.9760734637919531,
+          "scale": 1.1301330307173156,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 134,
+          "speed": 0.9660494052362629,
+          "scale": 1.1197861973655134,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 127,
+          "speed": 0.9562137511736157,
+          "scale": 1.1096338351335093,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 120,
+          "speed": 0.9467089794077334,
+          "scale": 1.0998230096118773,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 113,
+          "speed": 0.9373909404540111,
+          "scale": 1.0902049297010175,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 106,
+          "speed": 0.9285063016715998,
+          "scale": 1.0810342054517676,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 100,
+          "speed": 0.9199165171871968,
+          "scale": 1.072167829812176,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 94,
+          "speed": 0.9117011138383762,
+          "scale": 1.0636878903848637,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 88,
+          "speed": 0.9039306646738601,
+          "scale": 1.0556672326715009,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 83,
+          "speed": 0.8965793986014452,
+          "scale": 1.0480792557504306,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 77,
+          "speed": 0.8895914603684356,
+          "scale": 1.040866305829204,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 73,
+          "speed": 0.883158038745394,
+          "scale": 1.0342257279589053,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 68,
+          "speed": 0.8771835418823821,
+          "scale": 1.0280588522309742,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 64,
+          "speed": 0.8717642061795297,
+          "scale": 1.0224650138586857,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 60,
+          "speed": 0.8668319575856662,
+          "scale": 1.0173739468056708,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 57,
+          "speed": 0.8625290398799457,
+          "scale": 1.012932475102342,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 55,
+          "speed": 0.8587974671256265,
+          "scale": 1.0090807456641546,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 52,
+          "speed": 0.8557066143562708,
+          "scale": 1.005890367401517,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 50,
+          "speed": 0.8532441263974859,
+          "scale": 1.003348587303285,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 49,
+          "speed": 0.8514641796625267,
+          "scale": 1.0015113262638178,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 48,
+          "speed": 0.8503702130256078,
+          "scale": 1.0003821338891177,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 48,
+          "speed": 0.85,
+          "scale": 1,
+          "transition": true
+        },
+        {
+          "level": 1,
+          "count": 48,
+          "speed": 0.85,
+          "scale": 1,
+          "transition": false
+        },
+        {
+          "level": 1,
+          "count": 48,
+          "speed": 0.85,
+          "scale": 1,
+          "transition": false
+        },
+        {
+          "level": 1,
+          "count": 48,
+          "speed": 0.85,
+          "scale": 1,
+          "transition": false
+        },
+        {
+          "level": 4,
+          "count": 49,
+          "speed": 0.8508273550740001,
+          "scale": 1.0008273550740001,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 51,
+          "speed": 0.8532528179260005,
+          "scale": 1.0032528179260005,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 54,
+          "speed": 0.85725,
+          "scale": 1.00725,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 58,
+          "speed": 0.8627531880740003,
+          "scale": 1.0127531880740002,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 64,
+          "speed": 0.8697064925920006,
+          "scale": 1.0197064925920007,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 70,
+          "speed": 0.878,
+          "scale": 1.028,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 78,
+          "speed": 0.8876161954080013,
+          "scale": 1.0376161954080014,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 87,
+          "speed": 0.898638824592001,
+          "scale": 1.048638824592001,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 96,
+          "speed": 0.91075,
+          "scale": 1.06075,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 107,
+          "speed": 0.9240185274080018,
+          "scale": 1.0740185274080019,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 118,
+          "speed": 0.9384793169260026,
+          "scale": 1.0884793169260025,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 130,
+          "speed": 0.954,
+          "scale": 1.104,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 143,
+          "speed": 0.9705246870740007,
+          "scale": 1.1205246870740007,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 157,
+          "speed": 0.9878901499260031,
+          "scale": 1.137890149926003,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 172,
+          "speed": 1.0062499999999999,
+          "scale": 1.15625,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 187,
+          "speed": 1.0253291914080025,
+          "scale": 1.1753291914080026,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 203,
+          "speed": 1.0453019829260035,
+          "scale": 1.1953019829260034,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 219,
+          "speed": 1.066,
+          "scale": 1.216,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 236,
+          "speed": 1.0872375234080027,
+          "scale": 1.2372375234080029,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 253,
+          "speed": 1.1092148159260038,
+          "scale": 1.2592148159260037,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 271,
+          "speed": 1.1317499999999998,
+          "scale": 1.28175,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 289,
+          "speed": 1.1547871860740009,
+          "scale": 1.304787186074001,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 308,
+          "speed": 1.178270484592002,
+          "scale": 1.328270484592002,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 327,
+          "speed": 1.202,
+          "scale": 1.3519999999999999,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 346,
+          "speed": 1.226206019074001,
+          "scale": 1.3762060190740009,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 365,
+          "speed": 1.2505434819260042,
+          "scale": 1.4005434819260043,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 385,
+          "speed": 1.275101503002002,
+          "scale": 1.4251015030020022,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 404,
+          "speed": 1.299974519408003,
+          "scale": 1.4499745194080031,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 424,
+          "speed": 1.3249593149260042,
+          "scale": 1.474959314926004,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 444,
+          "speed": 1.3499999999999999,
+          "scale": 1.5,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 464,
+          "speed": 1.375040685074001,
+          "scale": 1.525040685074001,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 484,
+          "speed": 1.3998761479260042,
+          "scale": 1.5498761479260044,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 503,
+          "speed": 1.4246014970020022,
+          "scale": 1.5746014970020021,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 523,
+          "speed": 1.449456518074001,
+          "scale": 1.599456518074001,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 542,
+          "speed": 1.473793980926004,
+          "scale": 1.623793980926004,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 561,
+          "speed": 1.4979999999999998,
+          "scale": 1.6479999999999997,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 580,
+          "speed": 1.5217295154080028,
+          "scale": 1.671729515408003,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 599,
+          "speed": 1.5452128139260037,
+          "scale": 1.6952128139260039,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 617,
+          "speed": 1.5682499999999997,
+          "scale": 1.7182499999999998,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 635,
+          "speed": 1.5907851840740008,
+          "scale": 1.7407851840740007,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 652,
+          "speed": 1.6126326469260035,
+          "scale": 1.7626326469260034,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 669,
+          "speed": 1.6339999999999995,
+          "scale": 1.7839999999999996,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 685,
+          "speed": 1.6546980170740007,
+          "scale": 1.8046980170740006,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 701,
+          "speed": 1.674553479926003,
+          "scale": 1.824553479926003,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 716,
+          "speed": 1.6936374850020013,
+          "scale": 1.8436374850020014,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 731,
+          "speed": 1.7120025114080017,
+          "scale": 1.8620025114080019,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 745,
+          "speed": 1.7294753129260025,
+          "scale": 1.8794753129260027,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 758,
+          "speed": 1.7459999999999996,
+          "scale": 1.8959999999999995,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 770,
+          "speed": 1.7614308434080015,
+          "scale": 1.9114308434080016,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 781,
+          "speed": 1.7758981459260021,
+          "scale": 1.925898145926002,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 792,
+          "speed": 1.7892499999999996,
+          "scale": 1.9392499999999997,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 802,
+          "speed": 1.8014305160740003,
+          "scale": 1.9514305160740002,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 810,
+          "speed": 1.8123838045920007,
+          "scale": 1.9623838045920006,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 818,
+          "speed": 1.8219999999999996,
+          "scale": 1.9719999999999998,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 824,
+          "speed": 1.8303393490739999,
+          "scale": 1.980339349074,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 830,
+          "speed": 1.8372841365920003,
+          "scale": 1.9872841365920002,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 834,
+          "speed": 1.8427784729980003,
+          "scale": 1.9927784729980005,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 837,
+          "speed": 1.8467278394080004,
+          "scale": 1.9967278394080004,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 839,
+          "speed": 1.8491726449260002,
+          "scale": 1.9991726449260003,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 840,
+          "speed": 1.85,
+          "scale": 2,
+          "transition": true
+        },
+        {
+          "level": 4,
+          "count": 840,
+          "speed": 1.85,
+          "scale": 2,
+          "transition": false
+        }
+      ],
+      "result": "passed"
+    },
+    {
+      "scenario": "dense overhead storm and manual swipe share simulated water",
+      "rainWaves": {
+        "hits": 847,
+        "impulses": 847,
+        "fields": 1,
+        "scales": [
+          1.0008273550740001,
+          1.012715863408001,
+          1.0279460240020009,
+          1.0376161954080014,
+          1.06075,
+          1.0741018540740006,
+          1.0884793169259994,
+          1.104,
+          1.1206265487359992,
+          1.1378901499259992,
+          1.15625,
+          1.1754465200740007,
+          1.195180171264001,
+          1.216,
+          1.237367353074001,
+          1.259214815925999,
+          1.28175,
+          1.304647855408003,
+          1.328128648925999,
+          1.3521440059980032,
+          1.3760601874080032,
+          1.400543481925999,
+          1.4252500000000001,
+          1.4499745194080034,
+          1.474959314925999,
+          1.5,
+          1.5248908514080033,
+          1.5498761479259988,
+          1.5747499999999999,
+          1.599456518074001,
+          1.6239398125920022,
+          1.6479999999999997,
+          1.671729515408003,
+          1.6952128139259988,
+          1.7181134910020017,
+          1.7407851840740007,
+          1.7626326469259987,
+          1.7838739880020014,
+          1.8046980170740006,
+          1.8245534799259988,
+          1.8437499999999996,
+          1.8621098500740003,
+          1.879475312925999,
+          1.8959039820020012,
+          1.9114308434080016,
+          1.925898145925999,
+          1.9392499999999997,
+          1.9514305160740002,
+          1.9623838045920006,
+          1.9719999999999998,
+          1.980339349074,
+          1.9872468119259996,
+          1.9927499999999998,
+          1.9967278394080004,
+          1.999182468592,
+          2
+        ]
+      },
+      "shared": {
+        "fields": 1,
+        "strokes": 18,
+        "energy": 54.34453113267032,
+        "finite": true
+      },
+      "result": "passed"
+    },
+    {
+      "scenario": "visible rain streaks and repeated storm lightning with delayed WebAudio thunder",
+      "streakPixels": [
+        262,
+        1125,
+        3647,
+        9942
+      ],
+      "state": {
+        "developer": true,
+        "tuning": {
+          "boatInertia": 1.1,
+          "boatFriction": 1.25,
+          "boatThrowThreshold": 0.15,
+          "boatMaxSpeed": 1.5,
+          "boatSize": 0.6,
+          "boatRocking": 0.7,
+          "boatFlow": 1,
+          "inertia": 1.15,
+          "friction": 4.6,
+          "throwThreshold": 3.8,
+          "maxSpeed": 10,
+          "growth": 0.035,
+          "initialRadius": 0.01,
+          "snowBrush": 0.04,
+          "snowfall": 1,
+          "waterStroke": 1,
+          "sceneDuration": 0.66
+        },
+        "boats": [],
+        "boatTriangles": 0,
+        "boatLimit": 12,
+        "sceneTransition": {
+          "current": "water",
+          "target": "water",
+          "phase": "idle",
+          "opacity": 0
+        },
+        "fishTime": 28.107299999999743,
+        "fish": [
+          {
+            "u": 0.22977135000065696,
+            "v": 0.2835596339960669,
+            "y": -0.08557505682952814,
+            "angle": 5.079941377838132,
+            "fear": 0,
+            "speed": 0.015148614865392832,
+            "swim": 32.77046757765759,
+            "flowX": -0.0027944875325037997,
+            "flowZ": 0.0005024610134354028
+          },
+          {
+            "u": 0.26578323861501324,
+            "v": 0.2348919837504466,
+            "y": -0.07308114733213135,
+            "angle": 4.265216612255115,
+            "fear": 0,
+            "speed": 0.019557845731447466,
+            "swim": 31.01802731568771,
+            "flowX": -0.01197853727903071,
+            "flowZ": 0.0018965589402061443
+          },
+          {
+            "u": 0.15305651098484763,
+            "v": 0.6989167428629863,
+            "y": -0.09682726689161864,
+            "angle": -5.8046531146068885,
+            "fear": 0,
+            "speed": 0.029052449320212045,
+            "swim": 33.066293699378576,
+            "flowX": 0.002897204700776827,
+            "flowZ": 0.004881871537563456
+          },
+          {
+            "u": 0.8133486793182226,
+            "v": 0.6554559572588262,
+            "y": -0.11015752809927509,
+            "angle": 6.447947376798512,
+            "fear": 0,
+            "speed": 0.024782956012768975,
+            "swim": 35.85795982797134,
+            "flowX": 0.01662780704964059,
+            "flowZ": -0.0026976477089310823
+          },
+          {
+            "u": 0.18963107959400763,
+            "v": 0.22761823601071357,
+            "y": -0.09188497458434365,
+            "angle": 5.871083583344225,
+            "fear": 0,
+            "speed": 0.01979218961864874,
+            "swim": 33.58210322719897,
+            "flowX": 0.01555605342842919,
+            "flowZ": -0.0073391295601428755
+          }
+        ],
+        "fishTriangles": 1175,
+        "ready": true,
+        "stones": [],
+        "stoneImpacts": 0,
+        "stonePhysicsTime": 0,
+        "stoneDynamicBodies": 0,
+        "stoneDepth": null,
+        "mode": "touch",
+        "light": 0,
+        "rain": true,
+        "rainLevel": 4,
+        "rainStreaks": 840,
+        "rainImpacts": 3454,
+        "rainTransition": false,
+        "rainSpeed": 1.85,
+        "rainRippleScale": 2,
+        "lightningCount": 2,
+        "lightningFlash": 0,
+        "lightningNext": 3.7446759404874426,
+        "thunderPending": true,
+        "thunderPlayed": 1,
+        "rainAudio": true,
+        "rainAudioFading": false,
+        "weatherAudioNodes": 1,
+        "strokeAudio": false,
+        "strokeSpeed": 0,
+        "audioState": "running",
+        "strokeAudioFading": false,
+        "sceneSoundNodes": 0,
+        "sceneSoundFading": 0,
+        "audioScene": "water",
+        "music": {
+          "scene": "water",
+          "voices": [
+            {
+              "scene": "water",
+              "offset": 16.674835487314972,
+              "duration": 111.92047916666667,
+              "loop": true,
+              "fading": false
+            }
+          ],
+          "loading": 0
+        },
+        "strokeReady": true,
+        "strokeDuration": 6.38,
+        "tapReady": true,
+        "tapVoices": 0,
+        "tapPlayed": 5,
+        "stoneReady": true,
+        "stoneVoices": 0,
+        "stonePlayed": 0,
+        "tapFading": 0,
+        "stoneFading": 0,
+        "rippleReady": true,
+        "rippleAudio": true,
+        "rippleLevel": 0.44563161839268145,
+        "rippleFading": false,
+        "rippleDuration": 7.890875,
+        "rollReady": true,
+        "rollAudio": false,
+        "rollSpeed": 0,
+        "rollFading": false,
+        "rollPosition": 1.3200000000000003,
+        "rollDuration": 9.4,
+        "audioEnabled": true,
+        "leaves": 3,
+        "leafPositions": [
+          {
+            "u": 0.43415577491973045,
+            "v": 0.48812790951168084
+          },
+          {
+            "u": 0.957537433163385,
+            "v": 0.5718776699623644
+          },
+          {
+            "u": 0.6948006467836306,
+            "v": 0.29406837124582474
+          }
+        ],
+        "drops": 0,
+        "rings": 0,
+        "energy": 17.80741277447205,
+        "steps": 1666,
+        "quality": "normal",
+        "renderer": "webgl",
+        "surfaceVertices": 7740,
+        "surfaceTriangles": 15104,
+        "waterMaps": 2,
+        "width": 390,
+        "height": 844,
+        "bufferWidth": 487,
+        "bufferHeight": 1055,
+        "activePointers": 0
+      },
+      "result": "passed"
+    },
+    {
+      "scenario": "default rain audio retains continuous playback across level changes and reverses a stopped-rain fade",
+      "result": "passed"
+    },
+    {
+      "scenario": "continuous swipe sound follows motion, fades at rest and releases on reset",
+      "result": "passed"
+    },
+    {
+      "scenario": "water audio tails fade and release across snow and sand scene switches, then resume on return",
+      "result": "passed"
+    },
+    {
+      "scenario": "stone recording starts automatically at physical water entry and uses its own sample",
+      "played": 1,
+      "result": "passed"
+    },
+    {
+      "scenario": "recorded impact fades on scene exit and rapid three-scene return does not replay it",
+      "retained": 1,
+      "result": "passed"
+    },
+    {
+      "scenario": "settled stones retain exact poses under later impacts and all-fixed scenes stop physics stepping",
+      "fixedPose": {
+        "u": 0.4377140937166415,
+        "v": 0.5029528496858571,
+        "y": -0.2200148654041341,
+        "radius": 0.08929658397681496,
+        "top": -0.05538255757549779,
+        "entered": true,
+        "settled": true,
+        "speed": 0,
+        "rotation": [
+          0.13150671968182281,
+          0.2590959206828609,
+          0.3438456542749775,
+          0.8929420208503126
+        ]
+      },
+      "physicsTime": 7.175000000000146,
+      "result": "passed"
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "readyAndSettleMs": 13994,
+      "result": "passed",
+      "state": {
+        "developer": true,
+        "tuning": {
+          "boatInertia": 1.1,
+          "boatFriction": 1.25,
+          "boatThrowThreshold": 0.15,
+          "boatMaxSpeed": 1.5,
+          "boatSize": 0.6,
+          "boatRocking": 0.7,
+          "boatFlow": 1,
+          "inertia": 1.15,
+          "friction": 4.6,
+          "throwThreshold": 3.8,
+          "maxSpeed": 10,
+          "growth": 0.035,
+          "initialRadius": 0.01,
+          "snowBrush": 0.04,
+          "snowfall": 1,
+          "waterStroke": 1,
+          "sceneDuration": 0.66
+        },
+        "boats": [],
+        "boatTriangles": 0,
+        "boatLimit": 12,
+        "sceneTransition": {
+          "current": "water",
+          "target": "water",
+          "phase": "idle",
+          "opacity": 0
+        },
+        "fishTime": 45.041200000000124,
+        "fish": [
+          {
+            "u": 0.07348914355006009,
+            "v": 0.32186499528414386,
+            "y": -0.07016152548001817,
+            "angle": 1.6049202202095276,
+            "fear": 0,
+            "speed": 0.021279885720276507,
+            "swim": 56.0060842756729,
+            "flowX": 0,
+            "flowZ": 0
+          },
+          {
+            "u": 0.11412739902085353,
+            "v": 0.39869614239347717,
+            "y": -0.08710386433419558,
+            "angle": 2.1350905581576978,
+            "fear": 0,
+            "speed": 0.02132530712541296,
+            "swim": 56.06154885636161,
+            "flowX": 0,
+            "flowZ": 0
+          },
+          {
+            "u": 0.1323362300028241,
+            "v": 0.826659633556103,
+            "y": -0.10881644482626182,
+            "angle": -5.001698066931092,
+            "fear": 0,
+            "speed": 0.0223607800836349,
+            "swim": 51.4874632993714,
+            "flowX": 0,
+            "flowZ": 0
+          },
+          {
+            "u": 0.8383784598204624,
+            "v": 0.8505079201208272,
+            "y": -0.09446885729432601,
+            "angle": 8.323369584017442,
+            "fear": 0,
+            "speed": 0.02513718204225109,
+            "swim": 56.645015969892384,
+            "flowX": 0,
+            "flowZ": 0
+          },
+          {
+            "u": 0.10796416016115586,
+            "v": 0.07408424542710756,
+            "y": -0.08609138326269722,
+            "angle": 1.8335704696398987,
+            "fear": 0,
+            "speed": 0.02637154653295778,
+            "swim": 55.65021334876415,
+            "flowX": 0,
+            "flowZ": 0
+          }
+        ],
+        "fishTriangles": 1175,
+        "ready": true,
+        "stones": [],
+        "stoneImpacts": 0,
+        "stonePhysicsTime": 0.3166666666666668,
+        "stoneDynamicBodies": 0,
+        "stoneDepth": null,
+        "mode": "touch",
+        "light": 0,
+        "rain": false,
+        "rainLevel": 0,
+        "rainStreaks": 0,
+        "rainImpacts": 0,
+        "rainTransition": false,
+        "rainSpeed": 0,
+        "rainRippleScale": 1,
+        "lightningCount": 0,
+        "lightningFlash": 0,
+        "lightningNext": null,
+        "thunderPending": false,
+        "thunderPlayed": 1,
+        "rainAudio": false,
+        "rainAudioFading": false,
+        "weatherAudioNodes": 0,
+        "strokeAudio": false,
+        "strokeSpeed": 0,
+        "audioState": "running",
+        "strokeAudioFading": false,
+        "sceneSoundNodes": 0,
+        "sceneSoundFading": 0,
+        "audioScene": "water",
+        "music": {
+          "scene": "water",
+          "voices": [
+            {
+              "scene": "water",
+              "offset": 6.979815230094196,
+              "duration": 111.92047916666667,
+              "loop": true,
+              "fading": false
+            }
+          ],
+          "loading": 0
+        },
+        "strokeReady": true,
+        "strokeDuration": 6.38,
+        "tapReady": true,
+        "tapVoices": 0,
+        "tapPlayed": 7,
+        "stoneReady": true,
+        "stoneVoices": 0,
+        "stonePlayed": 3,
+        "tapFading": 0,
+        "stoneFading": 0,
+        "rippleReady": true,
+        "rippleAudio": false,
+        "rippleLevel": 0,
+        "rippleFading": false,
+        "rippleDuration": 7.890875,
+        "rollReady": true,
+        "rollAudio": false,
+        "rollSpeed": 0,
+        "rollFading": false,
+        "rollPosition": 1.3200000000000003,
+        "rollDuration": 9.4,
+        "audioEnabled": true,
+        "leaves": 3,
+        "leafPositions": [
+          {
+            "u": 0.22003894445001349,
+            "v": 0.48002317
+          },
+          {
+            "u": 0.7600144697558225,
+            "v": 0.56002317
+          },
+          {
+            "u": 0.6999766916348591,
+            "v": 0.29002317
+          }
+        ],
+        "drops": 0,
+        "rings": 0,
+        "energy": 0,
+        "steps": 87,
+        "quality": "low",
+        "renderer": "webgl",
+        "surfaceVertices": 2145,
+        "surfaceTriangles": 4096,
+        "waterMaps": 2,
+        "width": 390,
+        "height": 844,
+        "bufferWidth": 331,
+        "bufferHeight": 717,
+        "activePointers": 0
+      }
+    },
+    {
+      "scenario": "pointer stroke startles fish",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "before": {
+        "u": 0.3326892802055727,
+        "v": 0.38761135202251645,
+        "y": -0.0781497363136462,
+        "angle": 0.4855414456168166,
+        "fear": 0,
+        "speed": 0.03556237302819579,
+        "swim": 1.4010896381471787,
+        "flowX": -0.001210555424823297,
+        "flowZ": -0.00048365159496227507
+      },
+      "alarm": {
+        "u": 0.34308343103309596,
+        "v": 0.38269380870010067,
+        "y": -0.09563144086457254,
+        "angle": -0.6551551932885576,
+        "fear": 0.7924763330651573,
+        "speed": 0.2844548094024729,
+        "swim": 2.0795027466106824,
+        "flowX": 0.023661004533174795,
+        "flowZ": -0.025131432765684917
+      },
+      "fleeing": {
+        "u": 0.3689044639961537,
+        "v": 0.3542352275997468,
+        "y": -0.11034414402850713,
+        "angle": -0.6792063815606095,
+        "fear": 0.641007674497571,
+        "speed": 0.27976269244887486,
+        "swim": 3.9318005302778216,
+        "flowX": -0.03230151716087189,
+        "flowZ": 0.018050987742705346
+      },
+      "result": "passed"
+    },
+    {
+      "scenario": "four rain levels",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "presets": [
+        {
+          "level": 1,
+          "streaks": 48,
+          "impacts": 8,
+          "energy": 8.018913882034912
+        },
+        {
+          "level": 2,
+          "streaks": 168,
+          "impacts": 70,
+          "energy": 3.842051744553746
+        },
+        {
+          "level": 3,
+          "streaks": 420,
+          "impacts": 265,
+          "energy": 2.818594701781241
+        },
+        {
+          "level": 4,
+          "streaks": 840,
+          "impacts": 737,
+          "energy": 6.022856179706001
+        }
+      ],
+      "result": "passed"
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "readyAndSettleMs": 1928,
+      "result": "passed",
+      "state": {
+        "developer": true,
+        "tuning": {
+          "boatInertia": 1.1,
+          "boatFriction": 1.25,
+          "boatThrowThreshold": 0.15,
+          "boatMaxSpeed": 1.5,
+          "boatSize": 0.6,
+          "boatRocking": 0.7,
+          "boatFlow": 1,
+          "inertia": 1.15,
+          "friction": 4.6,
+          "throwThreshold": 3.8,
+          "maxSpeed": 10,
+          "growth": 0.035,
+          "initialRadius": 0.01,
+          "snowBrush": 0.04,
+          "snowfall": 1,
+          "waterStroke": 1,
+          "sceneDuration": 0.66
+        },
+        "boats": [],
+        "boatTriangles": 0,
+        "boatLimit": 12,
+        "sceneTransition": {
+          "current": "water",
+          "target": "water",
+          "phase": "idle",
+          "opacity": 0
+        },
+        "fishTime": 20.490639999999818,
+        "fish": [
+          {
+            "u": 0.30038215858438255,
+            "v": 0.06823537526192301,
+            "y": -0.07958981451468182,
+            "angle": -3.5727512482714956,
+            "fear": 0,
+            "speed": 0.02962280767866534,
+            "swim": 29.17620985193112,
+            "flowX": 0,
+            "flowZ": 0
+          },
+          {
+            "u": 0.7841315916959755,
+            "v": 0.15782371362261588,
+            "y": -0.10454355821711118,
+            "angle": 6.728200792444793,
+            "fear": 0,
+            "speed": 0.03337084815008247,
+            "swim": 28.05186421869124,
+            "flowX": 0,
+            "flowZ": 0
+          },
+          {
+            "u": 0.6416996479556638,
+            "v": 0.951677046494188,
+            "y": -0.09349069674228322,
+            "angle": -0.03298653664456329,
+            "fear": 0,
+            "speed": 0.033942545721710723,
+            "swim": 33.79292783672633,
+            "flowX": 0,
+            "flowZ": 0
+          },
+          {
+            "u": 0.5793187891648376,
+            "v": 0.37130629482724103,
+            "y": -0.08167489227049421,
+            "angle": -1.7041889935902739,
+            "fear": 0,
+            "speed": 0.034647368533283075,
+            "swim": 35.82408661543784,
+            "flowX": 0,
+            "flowZ": 0
+          },
+          {
+            "u": 0.3798186993177342,
+            "v": 0.10103509816309122,
+            "y": -0.10549193638729217,
+            "angle": 3.220426216149797,
+            "fear": 0,
+            "speed": 0.03848632502339514,
+            "swim": 27.3964670346248,
+            "flowX": 0,
+            "flowZ": 0
+          }
+        ],
+        "fishTriangles": 1175,
+        "ready": true,
+        "stones": [],
+        "stoneImpacts": 0,
+        "stonePhysicsTime": 11.200000000000005,
+        "stoneDynamicBodies": 0,
+        "stoneDepth": null,
+        "mode": "touch",
+        "light": 0,
+        "rain": false,
+        "rainLevel": 0,
+        "rainStreaks": 0,
+        "rainImpacts": 0,
+        "rainTransition": false,
+        "rainSpeed": 0,
+        "rainRippleScale": 1,
+        "lightningCount": 0,
+        "lightningFlash": 0,
+        "lightningNext": null,
+        "thunderPending": false,
+        "thunderPlayed": 0,
+        "rainAudio": false,
+        "rainAudioFading": false,
+        "weatherAudioNodes": 0,
+        "strokeAudio": false,
+        "strokeSpeed": 0,
+        "audioState": "running",
+        "strokeAudioFading": false,
+        "sceneSoundNodes": 0,
+        "sceneSoundFading": 0,
+        "audioScene": "water",
+        "music": {
+          "scene": "water",
+          "voices": [
+            {
+              "scene": "water",
+              "offset": 12.294565976761351,
+              "duration": 111.92047916666667,
+              "loop": true,
+              "fading": false
+            }
+          ],
+          "loading": 0
+        },
+        "strokeReady": true,
+        "strokeDuration": 6.38,
+        "tapReady": true,
+        "tapVoices": 0,
+        "tapPlayed": 3,
+        "stoneReady": true,
+        "stoneVoices": 0,
+        "stonePlayed": 3,
+        "tapFading": 0,
+        "stoneFading": 0,
+        "rippleReady": true,
+        "rippleAudio": false,
+        "rippleLevel": 0,
+        "rippleFading": false,
+        "rippleDuration": 7.890875,
+        "rollReady": true,
+        "rollAudio": false,
+        "rollSpeed": 0,
+        "rollFading": false,
+        "rollPosition": 0,
+        "rollDuration": 9.4,
+        "audioEnabled": true,
+        "leaves": 3,
+        "leafPositions": [
+          {
+            "u": 0.21999259097271892,
+            "v": 0.48002331
+          },
+          {
+            "u": 0.7600290389331282,
+            "v": 0.56002331
+          },
+          {
+            "u": 0.7000387886323393,
+            "v": 0.29002331
+          }
+        ],
+        "drops": 0,
+        "rings": 0,
+        "energy": 0,
+        "steps": 1218,
+        "quality": "normal",
+        "renderer": "webgl",
+        "surfaceVertices": 11094,
+        "surfaceTriangles": 21760,
+        "waterMaps": 2,
+        "width": 1440,
+        "height": 960,
+        "bufferWidth": 1341,
+        "bufferHeight": 894,
+        "activePointers": 0
+      }
+    },
+    {
+      "scenario": "pointer stroke startles fish",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "before": {
+        "u": 0.34578006143725815,
+        "v": 0.38579839354141493,
+        "y": -0.07825514355621828,
+        "angle": 0.48341237335363224,
+        "fear": 0,
+        "speed": 0.026651091907054454,
+        "swim": 1.4049234988459092,
+        "flowX": -0.0013352109007693427,
+        "flowZ": -0.00047577381920481247
+      },
+      "alarm": {
+        "u": 0.3616577502075047,
+        "v": 0.3843623055156606,
+        "y": -0.09165168426781034,
+        "angle": -0.503702602283001,
+        "fear": 0.6049552819956712,
+        "speed": 0.1618467767481237,
+        "swim": 1.9644918354868384,
+        "flowX": -0.0014022154452995646,
+        "flowZ": -0.01561369901145939
+      },
+      "fleeing": {
+        "u": 0.40911929626860133,
+        "v": 0.36883648360767807,
+        "y": -0.09963046260600375,
+        "angle": -0.5362086268336916,
+        "fear": 0.4893281506429345,
+        "speed": 0.1674880574903778,
+        "swim": 3.4598864472377624,
+        "flowX": -0.02190295525459956,
+        "flowZ": 0.017355047588506974
+      },
+      "result": "passed"
+    },
+    {
+      "scenario": "four rain levels",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "presets": [
+        {
+          "level": 1,
+          "streaks": 48,
+          "impacts": 9,
+          "energy": 25.709893593557034
+        },
+        {
+          "level": 2,
+          "streaks": 168,
+          "impacts": 70,
+          "energy": 11.882264423339807
+        },
+        {
+          "level": 3,
+          "streaks": 420,
+          "impacts": 265,
+          "energy": 7.874026061022558
+        },
+        {
+          "level": 4,
+          "streaks": 840,
+          "impacts": 737,
+          "energy": 15.53895556707944
+        }
+      ],
+      "result": "passed"
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "readyAndSettleMs": 1899,
+      "result": "passed",
+      "state": {
+        "developer": true,
+        "tuning": {
+          "boatInertia": 1.1,
+          "boatFriction": 1.25,
+          "boatThrowThreshold": 0.15,
+          "boatMaxSpeed": 1.5,
+          "boatSize": 0.6,
+          "boatRocking": 0.7,
+          "boatFlow": 1,
+          "inertia": 1.15,
+          "friction": 4.6,
+          "throwThreshold": 3.8,
+          "maxSpeed": 10,
+          "growth": 0.035,
+          "initialRadius": 0.01,
+          "snowBrush": 0.04,
+          "snowfall": 1,
+          "waterStroke": 1,
+          "sceneDuration": 0.66
+        },
+        "boats": [],
+        "boatTriangles": 0,
+        "boatLimit": 12,
+        "sceneTransition": {
+          "current": "water",
+          "target": "water",
+          "phase": "idle",
+          "opacity": 0
+        },
+        "fishTime": 23.310899999999883,
+        "fish": [
+          {
+            "u": 0.5617153076473147,
+            "v": 0.07772807433751025,
+            "y": -0.09758945926352691,
+            "angle": -2.4402583377017115,
+            "fear": 0,
+            "speed": 0.023549666093416695,
+            "swim": 36.3594457134974,
+            "flowX": 0,
+            "flowZ": 0
+          },
+          {
+            "u": 0.9156329685071021,
+            "v": 0.17555154238245407,
+            "y": -0.09647109090867485,
+            "angle": 7.724520172063582,
+            "fear": 0,
+            "speed": 0.024014857404098096,
+            "swim": 32.358580725146766,
+            "flowX": 0,
+            "flowZ": 0
+          },
+          {
+            "u": 0.077465517120358,
+            "v": 0.7589698961127077,
+            "y": -0.0780446640429744,
+            "angle": -1.6561766319300992,
+            "fear": 0,
+            "speed": 0.024489119087048664,
+            "swim": 36.125997197521386,
+            "flowX": 0,
+            "flowZ": 0
+          },
+          {
+            "u": 0.6051305354254168,
+            "v": 0.8667017687628638,
+            "y": -0.09427176489322064,
+            "angle": -0.45306664216383596,
+            "fear": 0,
+            "speed": 0.02735187096697437,
+            "swim": 34.43112227259123,
+            "flowX": 0,
+            "flowZ": 0
+          },
+          {
+            "u": 0.3905299536888751,
+            "v": 0.04101315739265288,
+            "y": -0.11682221939958479,
+            "angle": 3.183318472915952,
+            "fear": 0,
+            "speed": 0.029448248215739867,
+            "swim": 40.91092980462757,
+            "flowX": 0,
+            "flowZ": 0
+          }
+        ],
+        "fishTriangles": 1175,
+        "ready": true,
+        "stones": [],
+        "stoneImpacts": 0,
+        "stonePhysicsTime": 14.15833333333317,
+        "stoneDynamicBodies": 0,
+        "stoneDepth": null,
+        "mode": "touch",
+        "light": 0,
+        "rain": false,
+        "rainLevel": 0,
+        "rainStreaks": 0,
+        "rainImpacts": 0,
+        "rainTransition": false,
+        "rainSpeed": 0,
+        "rainRippleScale": 1,
+        "lightningCount": 0,
+        "lightningFlash": 0,
+        "lightningNext": null,
+        "thunderPending": false,
+        "thunderPlayed": 0,
+        "rainAudio": false,
+        "rainAudioFading": false,
+        "weatherAudioNodes": 0,
+        "strokeAudio": false,
+        "strokeSpeed": 0,
+        "audioState": "running",
+        "strokeAudioFading": false,
+        "sceneSoundNodes": 0,
+        "sceneSoundFading": 0,
+        "audioScene": "water",
+        "music": {
+          "scene": "water",
+          "voices": [
+            {
+              "scene": "water",
+              "offset": 18.779976249509602,
+              "duration": 111.92047916666667,
+              "loop": true,
+              "fading": false
+            }
+          ],
+          "loading": 0
+        },
+        "strokeReady": true,
+        "strokeDuration": 6.38,
+        "tapReady": true,
+        "tapVoices": 0,
+        "tapPlayed": 3,
+        "stoneReady": true,
+        "stoneVoices": 0,
+        "stonePlayed": 3,
+        "tapFading": 0,
+        "stoneFading": 0,
+        "rippleReady": true,
+        "rippleAudio": false,
+        "rippleLevel": 0,
+        "rippleFading": false,
+        "rippleDuration": 7.890875,
+        "rollReady": true,
+        "rollAudio": false,
+        "rollSpeed": 0,
+        "rollFading": false,
+        "rollPosition": 0,
+        "rollDuration": 9.4,
+        "audioEnabled": true,
+        "leaves": 3,
+        "leafPositions": [
+          {
+            "u": 0.22002470692884182,
+            "v": 0.48002352
+          },
+          {
+            "u": 0.7600401611207378,
+            "v": 0.5600235200000001
+          },
+          {
+            "u": 0.70001869136344,
+            "v": 0.29002352
+          }
+        ],
+        "drops": 0,
+        "rings": 0,
+        "energy": 0,
+        "steps": 1389,
+        "quality": "normal",
+        "renderer": "webgl",
+        "surfaceVertices": 9417,
+        "surfaceTriangles": 18432,
+        "waterMaps": 2,
+        "width": 320,
+        "height": 568,
+        "bufferWidth": 400,
+        "bufferHeight": 710,
+        "activePointers": 0
+      }
+    },
+    {
+      "scenario": "pointer stroke startles fish",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "before": {
+        "u": 0.32886756359917213,
+        "v": 0.3876523011030633,
+        "y": -0.07814971365870736,
+        "angle": 0.48552361383635234,
+        "fear": 0,
+        "speed": 0.03556175628933934,
+        "swim": 1.400927385293641,
+        "flowX": -0.0005872841753793018,
+        "flowZ": -0.0003121335958321732
+      },
+      "alarm": {
+        "u": 0.334699194197053,
+        "v": 0.3851338160187499,
+        "y": -0.09191730586891987,
+        "angle": -0.5881598249163612,
+        "fear": 0.6405460519237796,
+        "speed": 0.2262369150309087,
+        "swim": 1.9594267211703649,
+        "flowX": 0.01795305069918049,
+        "flowZ": -0.02089192717635577
+      },
+      "fleeing": {
+        "u": 0.34392653875162194,
+        "v": 0.35272498114757966,
+        "y": -0.1038364484118493,
+        "angle": -1.1245547277343706,
+        "fear": 0.5181163373853126,
+        "speed": 0.23388169638597878,
+        "swim": 3.520153004655023,
+        "flowX": -0.00566266810738861,
+        "flowZ": 0.005779463003470926
+      },
+      "result": "passed"
+    },
+    {
+      "scenario": "four rain levels",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "presets": [
+        {
+          "level": 1,
+          "streaks": 48,
+          "impacts": 9,
+          "energy": 3.1581114077681742
+        },
+        {
+          "level": 2,
+          "streaks": 168,
+          "impacts": 71,
+          "energy": 1.550531948484663
+        },
+        {
+          "level": 3,
+          "streaks": 420,
+          "impacts": 266,
+          "energy": 1.0956630302957653
+        },
+        {
+          "level": 4,
+          "streaks": 840,
+          "impacts": 739,
+          "energy": 2.637064535552956
+        }
+      ],
+      "result": "passed"
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "readyAndSettleMs": 1880,
+      "result": "passed",
+      "state": {
+        "developer": true,
+        "tuning": {
+          "boatInertia": 1.1,
+          "boatFriction": 1.25,
+          "boatThrowThreshold": 0.15,
+          "boatMaxSpeed": 1.5,
+          "boatSize": 0.6,
+          "boatRocking": 0.7,
+          "boatFlow": 1,
+          "inertia": 1.15,
+          "friction": 4.6,
+          "throwThreshold": 3.8,
+          "maxSpeed": 10,
+          "growth": 0.035,
+          "initialRadius": 0.01,
+          "snowBrush": 0.04,
+          "snowfall": 1,
+          "waterStroke": 1,
+          "sceneDuration": 0.66
+        },
+        "boats": [],
+        "boatTriangles": 0,
+        "boatLimit": 12,
+        "sceneTransition": {
+          "current": "water",
+          "target": "water",
+          "phase": "idle",
+          "opacity": 0
+        },
+        "fishTime": 20.593799999999955,
+        "fish": [
+          {
+            "u": 0.4949995964947579,
+            "v": 0.3167586201718184,
+            "y": -0.08057881070195255,
+            "angle": -0.08059602658232116,
+            "fear": 0,
+            "speed": 0.029707328049368164,
+            "swim": 35.036094732835245,
+            "flowX": 0,
+            "flowZ": 0
+          },
+          {
+            "u": 0.5355163781920614,
+            "v": 0.583078661287186,
+            "y": -0.10509558958180631,
+            "angle": 8.200639561546824,
+            "fear": 0,
+            "speed": 0.033370629440541276,
+            "swim": 33.184686662393084,
+            "flowX": 0,
+            "flowZ": 0
+          },
+          {
+            "u": 0.19906678942248207,
+            "v": 0.6512152657101261,
+            "y": -0.09275215868649121,
+            "angle": -2.4478200068911833,
+            "fear": 0,
+            "speed": 0.03385809469593015,
+            "swim": 33.43648847423707,
+            "flowX": 0,
+            "flowZ": 0
+          },
+          {
+            "u": 0.5386711635488178,
+            "v": 0.6328403863959366,
+            "y": -0.08172298586486637,
+            "angle": -5.379302354343468,
+            "fear": 0,
+            "speed": 0.03467436362297116,
+            "swim": 35.11809187784241,
+            "flowX": 0,
+            "flowZ": 0
+          },
+          {
+            "u": 0.6160718860103304,
+            "v": 0.5143858843113366,
+            "y": -0.10620304402435712,
+            "angle": 1.5473723315234458,
+            "fear": 0,
+            "speed": 0.038562216878024067,
+            "swim": 34.32414163730167,
+            "flowX": 0,
+            "flowZ": 0
+          }
+        ],
+        "fishTriangles": 1175,
+        "ready": true,
+        "stones": [],
+        "stoneImpacts": 0,
+        "stonePhysicsTime": 11.39166666666666,
+        "stoneDynamicBodies": 0,
+        "stoneDepth": null,
+        "mode": "touch",
+        "light": 0,
+        "rain": false,
+        "rainLevel": 0,
+        "rainStreaks": 0,
+        "rainImpacts": 0,
+        "rainTransition": false,
+        "rainSpeed": 0,
+        "rainRippleScale": 1,
+        "lightningCount": 0,
+        "lightningFlash": 0,
+        "lightningNext": null,
+        "thunderPending": false,
+        "thunderPlayed": 0,
+        "rainAudio": false,
+        "rainAudioFading": false,
+        "weatherAudioNodes": 0,
+        "strokeAudio": false,
+        "strokeSpeed": 0,
+        "audioState": "running",
+        "strokeAudioFading": false,
+        "sceneSoundNodes": 0,
+        "sceneSoundFading": 0,
+        "audioScene": "water",
+        "music": {
+          "scene": "water",
+          "voices": [
+            {
+              "scene": "water",
+              "offset": 23.49374404871157,
+              "duration": 111.92047916666667,
+              "loop": true,
+              "fading": false
+            }
+          ],
+          "loading": 0
+        },
+        "strokeReady": true,
+        "strokeDuration": 6.38,
+        "tapReady": true,
+        "tapVoices": 0,
+        "tapPlayed": 3,
+        "stoneReady": true,
+        "stoneVoices": 0,
+        "stonePlayed": 3,
+        "tapFading": 0,
+        "stoneFading": 0,
+        "rippleReady": true,
+        "rippleAudio": false,
+        "rippleLevel": 0,
+        "rippleFading": false,
+        "rippleDuration": 7.890875,
+        "rollReady": true,
+        "rollAudio": false,
+        "rollSpeed": 0,
+        "rollFading": false,
+        "rollPosition": 0,
+        "rollDuration": 9.4,
+        "audioEnabled": true,
+        "leaves": 3,
+        "leafPositions": [
+          {
+            "u": 0.21999384733010555,
+            "v": 0.48002317
+          },
+          {
+            "u": 0.7600296954021843,
+            "v": 0.56002317
+          },
+          {
+            "u": 0.7000382416584421,
+            "v": 0.29002317
+          }
+        ],
+        "drops": 0,
+        "rings": 0,
+        "energy": 0,
+        "steps": 1226,
+        "quality": "normal",
+        "renderer": "webgl",
+        "surfaceVertices": 7740,
+        "surfaceTriangles": 15104,
+        "waterMaps": 2,
+        "width": 844,
+        "height": 390,
+        "bufferWidth": 1055,
+        "bufferHeight": 487,
+        "activePointers": 0
+      }
+    },
+    {
+      "scenario": "open water without derivatives or fragment highp",
+      "result": "passed"
+    },
+    {
+      "scenario": "missing WebGL explicit unavailable state",
+      "result": "passed"
+    },
+    {
+      "scenario": "automatic sound activation: keyboard",
+      "result": "passed"
+    },
+    {
+      "scenario": "automatic sound activation: rain toolbar",
+      "result": "passed"
+    },
+    {
+      "scenario": "automatic sound activation: legacy mouse",
+      "result": "passed"
+    },
+    {
+      "scenario": "automatic sound activation: audio unavailable",
+      "result": "passed"
+    },
+    {
+      "scenario": "file URL offline",
+      "networkRequests": 0,
+      "result": "passed"
+    },
+    {
+      "scenario": "reduced motion swipes and rain",
+      "result": "passed"
+    }
+  ]
+}

@@ -3,12 +3,15 @@
   var vertex = [
     'attribute vec3 aPosition; attribute vec2 aUV; attribute float aDynamics;',
     'attribute vec3 aNormal; attribute vec3 aColor;',
-    'uniform mat4 uViewProjection; uniform mediump float uTime; uniform mediump float uPass;',
+    'uniform mat4 uViewProjection; uniform mediump float uTime; uniform mediump float uPass; uniform mediump float uAspect; uniform float uBedLevel;',
     'varying mediump vec2 vUV; varying mediump vec3 vNormal;',
     'varying mediump vec3 vColor; varying mediump float vHeight;',
     'void main(){',
     ' vUV=aUV;vNormal=vec3(0.,1.,0.);vColor=aColor;vHeight=aPosition.y;',
-    ' if(uPass<.5){gl_Position=vec4(aPosition.xy,.7,1.);return;}',
+    ' if(uPass>6.5){',
+    '  vec3 shadow=aPosition;shadow.xz+=vec2(.45,.35)*(shadow.y-uBedLevel);shadow.y=uBedLevel+.001;',
+    '  vUV=shadow.xz*vec2(.5/uAspect,.4330127)+.5;gl_Position=uViewProjection*vec4(shadow,1.);return;',
+    ' }',
     ' if(uPass>1.5){vNormal=aNormal;gl_Position=uViewProjection*vec4(aPosition,1.);return;}',
     ' vec3 p=aPosition;float wet=1.;',
     ' float a=p.x*5.5+p.z*7.-uTime*1.2;',
@@ -28,18 +31,37 @@
     'varying mediump vec3 vColor; varying mediump float vHeight;',
     'uniform sampler2D uScene; uniform sampler2D uWave; uniform sampler2D uNoise; uniform sampler2D uNormal; uniform sampler2D uFoam; uniform sampler2D uBed;',
     'uniform vec2 uBedTexel;',
-    'uniform vec2 uTexel; uniform mediump float uTime; uniform float uAspect; uniform float uLight; uniform float uDetail; uniform mediump float uPass;',
-    'float waveAt(vec2 uv){vec4 s=texture2D(uWave,uv);return (s.r*(256./257.)+s.g*(1./257.))*2.-1.;}',
-    // Four bilinear taps reconstruct a smooth cubic B-spline without enlarging the simulation.
+    'uniform vec2 uTexel; uniform mediump float uTime; uniform mediump float uAspect; uniform float uLight; uniform float uDetail; uniform mediump float uPass;',
+    'float waveAt(vec2 uv){vec2 s=texture2D(uWave,uv).rg;return (s.r*(256./257.)+s.g*(1./257.))*2.-1.;}',
+    // Pair adjacent cubic B-spline weights into bilinear taps. The derivative
+    // weights also form two pairs, so smooth X/Y slopes need eight taps in total.
+    'void cubicPairs(vec2 uv,out vec2 a,out vec2 b,out vec2 g,out vec2 f){',
+    ' vec2 p=uv/uTexel-.5,i=floor(p);f=fract(p);vec2 f2=f*f,f3=f2*f;',
+    ' vec2 w1=(4.-6.*f2+3.*f3)/6.,w3=f3/6.;',
+    ' g=(1.+3.*f+3.*f2-2.*f3)/6.;',
+    ' a=(i-.5+w1/(1.-g))*uTexel;b=(i+1.5+w3/g)*uTexel;',
+    '}',
     'float heightAt(vec2 uv){',
     ' if(uDetail<.5)return waveAt(uv);',
-    ' vec2 p=uv/uTexel-.5,i=floor(p),f=fract(p),f2=f*f,f3=f2*f;',
-    ' vec2 w0=(1.-3.*f+3.*f2-f3)/6.,w1=(4.-6.*f2+3.*f3)/6.;',
-    ' vec2 w2=(1.+3.*f+3.*f2-3.*f3)/6.,w3=f3/6.;',
-    ' vec2 g0=w0+w1,g1=w2+w3,a=(i-.5+w1/g0)*uTexel,b=(i+1.5+w3/g1)*uTexel;',
-    ' return mix(mix(waveAt(a),waveAt(vec2(b.x,a.y)),g1.x),mix(waveAt(vec2(a.x,b.y)),waveAt(b),g1.x),g1.y);',
+    ' vec2 a,b,g,f;cubicPairs(uv,a,b,g,f);',
+    ' return mix(mix(waveAt(a),waveAt(vec2(b.x,a.y)),g.x),mix(waveAt(vec2(a.x,b.y)),waveAt(b),g.x),g.y);',
+    '}',
+    'vec2 waveSlope(vec2 uv){',
+    ' if(uDetail<.5)return vec2(waveAt(uv+vec2(uTexel.x,0.))-waveAt(uv-vec2(uTexel.x,0.)),waveAt(uv+vec2(0.,uTexel.y))-waveAt(uv-vec2(0.,uTexel.y)));',
+    ' vec2 a,b,g,f;cubicPairs(uv,a,b,g,f);',
+    ' vec2 weight=.5+f*(1.-f),base=floor(uv/uTexel-.5)-.5;',
+    ' vec2 left=(base+f*(2.-1.5*f)/weight)*uTexel,right=(base+2.+.5*f*f/weight)*uTexel;',
+    ' float dx=mix(waveAt(vec2(right.x,a.y))-waveAt(vec2(left.x,a.y)),waveAt(vec2(right.x,b.y))-waveAt(vec2(left.x,b.y)),g.y);',
+    ' float dy=mix(waveAt(vec2(a.x,right.y))-waveAt(vec2(a.x,left.y)),waveAt(vec2(b.x,right.y))-waveAt(vec2(b.x,left.y)),g.x);',
+    ' return 2.*weight*vec2(dx,dy);',
     '}',
     'void main(){',
+    ' if(uPass>6.5){',
+    '  vec3 sand=texture2D(uScene,vUV).rgb*vec3(.72,.84,.88);',
+    '  if(uLight>.5&&uLight<1.5)sand=sand*vec3(1.1,.86,.75)+vec3(.035,.009,0.);',
+    '  if(uLight>1.5)sand*=vec3(.43,.63,.83);',
+    '  gl_FragColor=vec4(sand,1.);return;',
+    ' }',
     ' if(uPass>5.5){',
     '  vec3 n=normalize(vNormal);if(!gl_FrontFacing)n=-n;',
     '  float sun=max(0.,dot(n,normalize(vec3(-.45,1.,-.35))));',
@@ -54,10 +76,10 @@
     '  gl_FragColor=vec4(fish,1.);return;',
     ' }',
     ' if(uPass>3.5){float opacity=(1.-smoothstep(.08,.5,length(vUV-.5)))*.30*vColor.r;gl_FragColor=vec4(.025,.055,.035,opacity);return;}',
-    ' vec2 uv=vUV;vec3 land=texture2D(uScene,uv).rgb;vec3 col=land;float alpha=1.;',
+    ' vec2 uv=vUV;vec3 col;float alpha=1.;',
     ' if(uPass>1.5){',
     '  float sun=max(0.,dot(normalize(vNormal),normalize(vec3(-.55,1.,-.4))));',
-    '  col=uPass>2.5?vColor*(.55+sun*.65):land*(.86+sun*.16);',
+    '  col=uPass>2.5?vColor*(.55+sun*.65):texture2D(uScene,uv).rgb*(.86+sun*.16);',
     '  if(uPass>2.5){float wet=1.-smoothstep(-.015,.035,vHeight);col*=1.-wet*.25;col=mix(col,vec3(.35,.48,.26),smoothstep(.70,.98,vNormal.y)*.18);}',
     '  if(uLight>.5&&uLight<1.5)col=col*vec3(1.1,.86,.75)+vec3(.035,.009,0.);',
     '  if(uLight>1.5)col*=vec3(.43,.63,.83);',
@@ -65,31 +87,34 @@
     ' }',
     ' if(uPass>.5){',
     '  vec2 p=vec2(uv.x*uAspect,uv.y);',
-    '  float dx=heightAt(uv+vec2(uTexel.x,0.))-heightAt(uv-vec2(uTexel.x,0.));',
-    '  float dy=heightAt(uv+vec2(0.,uTexel.y))-heightAt(uv-vec2(0.,uTexel.y));',
+    '  vec2 slope=waveSlope(uv);float dx=slope.x,dy=slope.y;',
     '  vec2 normalA=texture2D(uNormal,p*1.9+vec2(uTime*.021,-uTime*.014)).rg*2.-1.;',
-    '  vec2 normalB=texture2D(uNormal,p*vec2(-2.7,2.7)+vec2(-uTime*.012,uTime*.023)).rg*2.-1.;',
-    '  vec2 detail=(normalA+normalB*.65)*(.65+uDetail*.35);',
-    '  vec2 grad=vec2(dx/uAspect,dy)+detail*.035;',
-    '  vec3 surfaceNormal=normalize(vNormal+vec3(detail.x*.6-dx*3.,0.,detail.y*.6-dy*3.));',
-    '  vec4 swell=texture2D(uNoise,p*vec2(.7,1.2)+vec2(uTime*.008,-uTime*.006));',
+    '  vec2 detail=normalA;',
+    '  if(uDetail>.5)detail+=(texture2D(uNormal,p*vec2(-2.7,2.7)+vec2(-uTime*.012,uTime*.023)).rg*2.-1.)*.55;',
     '  vec4 bedSample=texture2D(uBed,uv);',
     '  float bedHeight=(bedSample.r*(256./257.)+bedSample.g*(1./257.))*.6-.3;',
     '  float depth=max(0.,vHeight-bedHeight);',
-    '  col=mix(vec3(.63,.90,.82),vec3(.24,.72,.73),smoothstep(.012,.075,depth));',
-    '  col=mix(col,vec3(.16,.59,.68),smoothstep(.12,.20,depth));',
-    '  vec3 bed=texture2D(uScene,uv+grad*vec2(.022/uAspect,.018)).rgb;',
-    '  col=mix(col,bed*vec3(.7,1.1,1.07),.08*(1.-smoothstep(.015,.08,depth)));',
-    '  float lighting=dot(surfaceNormal,normalize(vec3(-.4,1.,-.3)));',
-    '  col*=.91+smoothstep(.74,.91,lighting)*.12;',
-    '  float wash=smoothstep(.55,.59,swell.b)*.06;',
-    '  col+=vec3(.25,.65,.57)*wash;',
-    '  float crest=smoothstep(.024,.09,length(grad))*smoothstep(-.01,.05,dx*.4+dy);',
-    '  col=mix(col,vec3(.88,1.,.95),crest*.55);',
+    '  float deep=smoothstep(.02,.23,depth);',
+    // Broad sky reflections and broken, tapered highlights move with world-space slopes.
+    '  vec2 skyUV=p*vec2(.66,1.3)+vec2(uTime*.004,-uTime*.007)+detail*.018+slope*.018;',
+    '  vec4 sky=texture2D(uNoise,skyUV);',
+    '  float shade=smoothstep(.46,.49,sky.b+vNormal.x*.19);',
+    '  col=mix(vec3(.54,.96,.86),vec3(.10,.74,.84),deep);',
+    '  col=mix(col,vec3(.12,.54,.77),shade*.52);',
+    '  float glint=texture2D(uNoise,p*vec2(.95,1.28)+vec2(-uTime*.008,uTime*.011)+detail*.011+slope*.028).r;',
+    '  float lit=smoothstep(.39,.66,sky.b+detail.x*.12);',
+    '  float facing=dot(slope,vec2(-.43,-.90));',
+    '  col=mix(col,vec3(.06,.49,.66),.30*smoothstep(.015,.10,-facing));',
+    '  float crest=smoothstep(.048,.067,facing)*(1.-smoothstep(.076,.109,facing))*smoothstep(.43,.66,sky.g+detail.y*.22);',
+    '  float ink=max(glint*(.20+.80*lit),crest*.74);',
+    '  col=mix(col,vec3(.88,1.,.945),ink);',
+    '  alpha=mix(.18,.36,deep)+shade*.05+ink*.43;',
+    // Outside this distance even the maximum shore push cannot move foam into the pixel.
+    '  float boundaryDistance=bedSample.b*.25/(.7*min(uAspect,1.));',
+    '  if(boundaryDistance<.305){',
     '  vec2 radial=normalize(p-vec2(.5*uAspect,.49));',
     '  vec2 boundaryGradient=vec2((texture2D(uBed,uv+vec2(uBedTexel.x,0.)).b-texture2D(uBed,uv-vec2(uBedTexel.x,0.)).b)/(uBedTexel.x*uAspect),(texture2D(uBed,uv+vec2(0.,uBedTexel.y)).b-texture2D(uBed,uv-vec2(0.,uBedTexel.y)).b)/uBedTexel.y);',
     '  vec2 boundaryNormal=normalize(-boundaryGradient+radial*.0001);',
-    '  float boundaryDistance=bedSample.b*.25/(.7*min(uAspect,1.));',
     '  float waterHeight=heightAt(uv);',
     '  vec2 flow=vec2(dx/uAspect,dy);flow=flow/(1.+length(flow)*3.);',
     '  vec2 foamPush=flow*.85+boundaryNormal*waterHeight*.15;',
@@ -110,7 +135,7 @@
     '  float lace=foamCells*coastal*(.20+.55*waveFront)*smoothstep(.15,.55,foamMap.g);',
     '  float wetRim=(1.-smoothstep(.005,.033,distanceToShore))*(.18+.55*breakup);',
     '  col=mix(col,vec3(.91,1.,.96),clamp(advancing*.82+lace*.6+wetRim,0.,.90));',
-    '  alpha=mix(.62,.94,smoothstep(.008,.18,depth));',
+    '  }',
     ' }',
     ' if(uLight>.5&&uLight<1.5){col=col*vec3(1.1,.86,.75)+vec3(.035,.009,0.);}',
     ' if(uLight>1.5){col=col*vec3(.43,.63,.83);col+=vec3(.015,.055,.09);}',
@@ -139,7 +164,6 @@
       gl.useProgram(program); this.program=program;
       this.attributes={ position:gl.getAttribLocation(program,'aPosition'), uv:gl.getAttribLocation(program,'aUV'), dynamics:gl.getAttribLocation(program,'aDynamics'), normal:gl.getAttribLocation(program,'aNormal'), color:gl.getAttribLocation(program,'aColor') };
       function buffer(target,data,usage) { var b=gl.createBuffer(); buffers.push(b);gl.bindBuffer(target,b);gl.bufferData(target,data,usage);return b; }
-      this.quad=buffer(gl.ARRAY_BUFFER,new Float32Array([-1,1,0,0,0, 1,1,0,1,0, -1,-1,0,0,1, 1,-1,0,1,1]),gl.STATIC_DRAW);
       this.positions=buffer(gl.ARRAY_BUFFER,4,gl.STATIC_DRAW); this.dynamics=buffer(gl.ARRAY_BUFFER,4,gl.DYNAMIC_DRAW); this.indices=buffer(gl.ELEMENT_ARRAY_BUFFER,4,gl.STATIC_DRAW);
       this.ground=buffer(gl.ARRAY_BUFFER,4,gl.STATIC_DRAW);this.stones=buffer(gl.ARRAY_BUFFER,4,gl.STATIC_DRAW);
       this.shadows=buffer(gl.ARRAY_BUFFER,4,gl.STATIC_DRAW);
@@ -147,7 +171,7 @@
       this.boatBuffer=buffer(gl.ARRAY_BUFFER,4,gl.DYNAMIC_DRAW);this.boatShadows=buffer(gl.ARRAY_BUFFER,4,gl.DYNAMIC_DRAW);
       this.dropped=buffer(gl.ARRAY_BUFFER,4,gl.DYNAMIC_DRAW);this.dropShadows=buffer(gl.ARRAY_BUFFER,4,gl.DYNAMIC_DRAW);this.dropRevision=-1;this.dropCount=0;this.dropShadowCount=0;
       this.buffers=buffers; this.uniforms={};
-      var names=['uScene','uWave','uNoise','uNormal','uFoam','uBed','uBedTexel','uTexel','uTime','uAspect','uLight','uDetail','uPass','uViewProjection'];
+      var names=['uScene','uWave','uNoise','uNormal','uFoam','uBed','uBedLevel','uBedTexel','uTexel','uTime','uAspect','uLight','uDetail','uPass','uViewProjection'];
       for(var i=0;i<names.length;i++)this.uniforms[names[i]]=gl.getUniformLocation(program,names[i]);
       function texture(unit,source,repeat) {
         var value=gl.createTexture();textures.push(value);gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,value);
@@ -171,6 +195,7 @@
       this.textures=textures;
       ['uScene','uWave','uNoise','uNormal','uFoam','uBed'].forEach(function(name,index){gl.uniform1i(self.uniforms[name],index);});
       gl.uniform2f(this.uniforms.uTexel,1/field.width,1/field.height);
+      gl.uniform1f(this.uniforms.uBedLevel,root.WaterTerrain.elevation(.5,.5));
       gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
       for(i=0;i<shaders.length;i++)gl.deleteShader(shaders[i]);
     } catch(error) {
@@ -178,7 +203,9 @@
     }
   }
   Renderer.prototype.resize=function(width,height){
-    var gl=this.gl,size=root.WaterCore.bufferSize(width,height,root.devicePixelRatio,this.low),aspect=width/height;
+    var pixelBudget=this.low?620000:1200000;
+    var dpr=Math.min(root.devicePixelRatio||1,this.low ? .85 : 1.25,Math.sqrt(pixelBudget/(width*height)));
+    var gl=this.gl,size=root.WaterCore.bufferSize(width,height,dpr,this.low),aspect=width/height;
     this.canvas.width=size.width;this.canvas.height=size.height;gl.viewport(0,0,size.width,size.height);gl.uniform1f(this.uniforms.uAspect,aspect);
     // Orthographic camera tilted 30 degrees from overhead; ground UVs still match touch coordinates.
     gl.uniformMatrix4fv(this.uniforms.uViewProjection,false,new Float32Array([1/aspect,0,0,0, 0,.5,-.17320508,0, 0,-.8660254,-.1,0, 0,0,0,1]));
@@ -203,6 +230,7 @@
     }
     this.field.setBathymetry(this.bed);
     gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,this.bedTexture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,this.bed.width,this.bed.height,0,gl.RGBA,gl.UNSIGNED_BYTE,this.bed.pixels);
+    this.fishDepthActive=false;
     gl.uniform2f(this.uniforms.uBedTexel,1/this.bed.width,1/this.bed.height);
   };
   Renderer.prototype.bindVertices=function(buffer){
@@ -227,21 +255,27 @@
     }
     gl.uniform1f(this.uniforms.uTime,time);gl.uniform1f(this.uniforms.uLight,light);gl.uniform1f(this.uniforms.uDetail,this.low?0:1);
     gl.disable(gl.BLEND);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    gl.uniform1f(this.uniforms.uPass,0);this.bindVertices(this.quad);gl.disableVertexAttribArray(this.attributes.dynamics);gl.vertexAttrib1f(this.attributes.dynamics,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     this.drawSolid(this.ground,this.terrain.ground.length/11,2);
-    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
-    this.drawSolid(this.shadows,this.terrain.shadows.length/11,4);gl.disable(gl.BLEND);gl.depthMask(true);
-    this.drawSolid(this.stones,this.terrain.stones.length/11,3);
+    if(this.terrain.shadows.length){
+      gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+      this.drawSolid(this.shadows,this.terrain.shadows.length/11,4);gl.disable(gl.BLEND);gl.depthMask(true);
+    }
+    if(this.terrain.stones.length)this.drawSolid(this.stones,this.terrain.stones.length/11,3);
     if(this.dropCount)this.drawSolid(this.dropped,this.dropCount,3);
     if(this.fishSystem){
       var fish=this.fishSystem.geometry(this.field);
       this.fishDepth=root.WaterTerrain.dynamicDepth(this.bed,fish,this.fishDepth);
       gl.bindBuffer(gl.ARRAY_BUFFER,this.fishBuffer);gl.bufferData(gl.ARRAY_BUFFER,fish,gl.DYNAMIC_DRAW);
+      this.drawSolid(this.fishBuffer,fish.length/11,7);
       this.drawSolid(this.fishBuffer,fish.length/11,5);
     }
     if(this.fishSystem||this.fishDepthActive){
       gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,this.bedTexture);
-      gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,this.bed.width,this.bed.height,gl.RGBA,gl.UNSIGNED_BYTE,this.fishSystem?this.fishDepth.pixels:this.bed.pixels);
+      var depth=this.fishDepth,first=this.fishSystem?depth.uploadFirst:depth.firstRow,last=this.fishSystem?depth.uploadLast:depth.lastRow;
+      if(first<=last){
+        var pixels=this.fishSystem?depth.pixels:this.bed.pixels, stride=this.bed.width*4;
+        gl.texSubImage2D(gl.TEXTURE_2D,0,0,first,this.bed.width,last-first+1,gl.RGBA,gl.UNSIGNED_BYTE,pixels.subarray(first*stride,(last+1)*stride));
+      }
     }
     this.fishDepthActive=!!this.fishSystem;
     root.WaterCore.updateMesh(this.mesh,this.field);

@@ -11,38 +11,66 @@
     var data=ctx.createImageData(w,h),random=core.seededRandom(73283);
     for(var y=0;y<h;y++)for(var x=0;x<w;x++){
       var u=x/w,v=y/h,p=(y*w+x)*4;
-      var sand=6*Math.sin(u*13+v*4)*Math.cos(v*11-u*3)+random()*3;
-      data.data[p]=108+sand;data.data[p+1]=132+sand;data.data[p+2]=108+sand;data.data[p+3]=255;
+      var along=u*aspect;
+      var bend=Math.sin(along*11+v*5)*.6+Math.cos(v*8-along*4)*.4;
+      var sunlight=.56-.72*u+.28*v+.16*bend+.060*Math.sin(v*21+along*13);
+      // Warm sand in sun and blue-green sand under reflected sky. Feather just the
+      // painted edge and retain fine sand marks beneath the transparent water.
+      var pool=core.clamp(sunlight*3.2+.34,0,1);
+      var shoal=core.clamp((sunlight+.06*Math.sin(v*33+along*17+bend)-.27)*24,0,1);
+      var mark=Math.cos(v*76+along*26+bend*4.3);
+      var grain=(random()-.5)*4+8*core.clamp((mark-.57)*3.1,0,1)*pool;
+      data.data[p]=58+pool*115+shoal*47+grain;data.data[p+1]=167+pool*54+shoal*18+grain;
+      data.data[p+2]=190+pool*9-shoal*12+grain;data.data[p+3]=255;
     }
-    ctx.putImageData(data,0,0);return canvas;
+    ctx.putImageData(data,0,0);
+    // Small patches of gravel embedded in the sand give the eye a stationary
+    // depth cue while the light on the surface moves across them.
+    var unit=h/844;
+    for(var patch=0;patch<Math.ceil(17*aspect);patch++){
+      var cx=random()*w,cy=random()*h,stones=5+Math.floor(random()*8);
+      for(var j=0;j<stones;j++){
+        var px=cx+(random()+random()-1)*44*unit,py=cy+(random()+random()-1)*17*unit;
+        var radius=(.8+random()*3.7)*unit;
+        ctx.fillStyle='rgba(51,111,123,.34)';
+        ctx.beginPath();ctx.moveTo(px-radius,py);ctx.quadraticCurveTo(px-radius*.1,py-radius*.94,px+radius,py-radius*.1);
+        ctx.quadraticCurveTo(px+radius*.32,py+radius*.72,px-radius,py);ctx.fill();
+        ctx.fillStyle='rgba(239,230,183,.65)';
+        ctx.fillRect(px-radius*.66,py-radius*.33,radius*.84,Math.max(.55,radius*.20));
+      }
+    }
+    return canvas;
   }
   var noiseCanvas = null;
   function makeNoise() {
     if (noiseCanvas) return noiseCanvas;
-    var size = 256, random = core.seededRandom(57812), grids = [], frequencies = [4,8,16,32,64];
-    for (var k = 0; k < frequencies.length; k++) {
-      var n = frequencies[k], grid = new Float32Array(n * n);
-      for (var i = 0; i < grid.length; i++) grid[i] = random();
-      grids.push(grid);
+    var size=256,random=core.seededRandom(57812);
+    noiseCanvas=document.createElement('canvas');noiseCanvas.width=noiseCanvas.height=size;
+    var ctx=noiseCanvas.getContext('2d');
+    ctx.fillStyle='#000';ctx.fillRect(0,0,size,size);ctx.fillStyle='#fff';
+    // Tapered calligraphic strokes form a seamless mask. Wrap their tips across
+    // tile edges and leave quiet water between groups of reflected light.
+    function stroke(x,y,length,thickness,bend) {
+      ctx.beginPath();ctx.moveTo(x,y);
+      ctx.bezierCurveTo(x+length*.34,y+bend-thickness,x+length*.68,y+bend+thickness*.1,x+length,y-thickness*.3);
+      ctx.bezierCurveTo(x+length*.61,y+bend+thickness,x+length*.28,y+bend+thickness*.2,x,y);
+      ctx.fill();
     }
-    function noise(u, v, level) {
-      var n = frequencies[level], x = u * n, y = v * n, ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, g = grids[level];
-      fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
-      var a = g[(iy % n) * n + ix % n], b = g[(iy % n) * n + (ix + 1) % n], c = g[((iy + 1) % n) * n + ix % n], d = g[((iy + 1) % n) * n + (ix + 1) % n];
-      return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy;
+    for(var i=0;i<21;i++){
+      var x=random()*size,y=random()*size,length=5+random()*19,thickness=.55+random()*1.15,bend=(random()-.47)*3.4;
+      for(var ty=-1;ty<=1;ty++)for(var tx=-1;tx<=1;tx++){
+        var px=x+tx*size,py=y+ty*size;
+        stroke(px,py,length,thickness,bend);
+        if(i%3===0)stroke(px+length*.68,py+3.2,length*.51,thickness*.66,-bend*.6);
+      }
     }
-    var heights = new Float32Array(size * size);
-    for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) heights[y * size + x] = noise(x / size, y / size, 1) * .58 + noise(x / size, y / size, 2) * .27 + noise(x / size, y / size, 3) * .11 + noise(x / size, y / size, 4) * .04;
-    noiseCanvas = document.createElement('canvas'); noiseCanvas.width = size; noiseCanvas.height = size;
-    var context = noiseCanvas.getContext('2d'), image = context.createImageData(size, size);
-    for (y = 0; y < size; y++) for (x = 0; x < size; x++) {
-      var p = (y * size + x) * 4;
-      var dx = heights[y * size + (x + 1) % size] - heights[y * size + (x + size - 1) % size];
-      var dy = heights[((y + 1) % size) * size + x] - heights[((y + size - 1) % size) * size + x];
-      image.data[p] = core.clamp(.5 + dx * 12, 0, 1) * 255; image.data[p + 1] = core.clamp(.5 + dy * 12, 0, 1) * 255;
-      image.data[p + 2] = noise(x / size, y / size, 0) * 255; image.data[p + 3] = noise(x / size, y / size, 2) * 255;
+    var image=ctx.getImageData(0,0,size,size),tau=2*Math.PI;
+    for(var row=0;row<size;row++)for(var col=0;col<size;col++){
+      var u=col*tau/size,v=row*tau/size,at=(row*size+col)*4;
+      image.data[at+1]=127+58*Math.sin(3*u+v)+47*Math.cos(2*v-u);
+      image.data[at+2]=127+58*Math.sin(u+v+.75*Math.sin(2*v))+38*Math.cos(2*u-v)+20*Math.sin(u+3*v);
     }
-    context.putImageData(image, 0, 0);
+    ctx.putImageData(image,0,0);
     return noiseCanvas;
   }
   root.WaterScene = { create: makeScene, createNoise: makeNoise };

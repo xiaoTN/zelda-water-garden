@@ -34,10 +34,12 @@
   }
   WaveField.prototype.setBathymetry = function (bed) {
     this.bathymetry=bed;
+    this.uniformDeepWater=true;
     for(var y=0;y<this.height;y++)for(var x=0;x<this.width;x++) {
       var u=x/(this.width-1),v=y/(this.height-1),i=y*this.width+x,depth=-bed.heightAt(u,v);
       this.mask[i]=shore(u,v)<-.007&&depth>.002?1:0;
       this.depthScale[i]=clamp(depth/.16,.15,1);
+      if(!this.mask[i] || this.depthScale[i]!==1)this.uniformDeepWater=false;
       if(!this.mask[i]){this.current[i]=0;this.previous[i]=0;this.next[i]=0;}
     }
   };
@@ -54,7 +56,7 @@
       if (!this.mask[i]) continue;
       // A finger's brush must not inject a second wave through the other side of a stone.
       var steps=Math.max(Math.abs(x-centerX),Math.abs(y-centerY)),blocked=false;
-      for(var n=1;n<steps;n++)if(!this.mask[Math.round(centerY+(y-centerY)*n/steps)*this.width+Math.round(centerX+(x-centerX)*n/steps)]){blocked=true;break;}
+      if(!this.uniformDeepWater)for(var n=1;n<steps;n++)if(!this.mask[Math.round(centerY+(y-centerY)*n/steps)*this.width+Math.round(centerX+(x-centerX)*n/steps)]){blocked=true;break;}
       if(blocked)continue;
       var dx = (x / (this.width - 1) - u) / rx, dy = (y / (this.height - 1) - v) / ry;
       var d = dx * dx + dy * dy;
@@ -117,7 +119,14 @@
   };
   WaveField.prototype.step = function () {
     var w = this.width, h = this.height, a = this.current, b = this.previous, c = this.next, mask = this.mask, speed = this.depthScale;
-    for (var y = 1; y < h - 1; y++) for (var x = 1; x < w - 1; x++) {
+    if(this.uniformDeepWater){
+      for(var row=1;row<h-1;row++)for(var cell=row*w+1,end=cell+w-2;cell<end;cell++){
+        var centerHeight=a[cell];
+        var horizontal=a[cell-1]+a[cell+1]-2*centerHeight;
+        var vertical=a[cell-w]+a[cell+w]-2*centerHeight;
+        c[cell]=clamp((2*centerHeight-b[cell]+this.cx*horizontal+this.cy*vertical)*.987,-.97,.97);
+      }
+    } else for (var y = 1; y < h - 1; y++) for (var x = 1; x < w - 1; x++) {
       var i = y * w + x;
       if (!mask[i]) { c[i] = 0; continue; }
       var center = a[i];

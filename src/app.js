@@ -159,12 +159,15 @@
     syncSurfaces();
     if (message) notice(message);
   }
-  function resize() {
-    width = Math.max(1, garden.clientWidth); height = Math.max(1, window.innerHeight);
-    garden.style.setProperty('--app-height', height + 'px');
+  function resizeWaterOverlay() {
     var size = core.bufferSize(width, height, window.devicePixelRatio, quality !== 'normal');
     overlay.width = size.width; overlay.height = size.height; fallback.width = size.width; fallback.height = size.height;
     ctx.setTransform(size.scale, 0, 0, size.scale, 0, 0); fctx.setTransform(size.scale, 0, 0, size.scale, 0, 0);
+  }
+  function resize() {
+    width = Math.max(1, garden.clientWidth); height = Math.max(1, window.innerHeight);
+    garden.style.setProperty('--app-height', height + 'px');
+    resizeWaterOverlay();
     natureRenderer.resize(width, height, quality !== 'normal');
     if (sandRenderer) sandRenderer.resize(width, height, quality !== 'normal');
     if (renderer) renderer.destroy(); renderer = null;
@@ -604,45 +607,16 @@
     fishSchool.calm();
     addLeaf(.22, .48); addLeaf(.76, .56); addLeaf(.70, .29); notice('一切，归于平静');
   });
-  function waterPath(context) {
-    context.beginPath();
-    for (var i = 0; i <= 120; i++) {
-      var angle = i / 120 * Math.PI * 2, radius = 1 + .048 * Math.sin(angle * 5 + .7) + .024 * Math.sin(angle * 9 - .5) + .04 * Math.cos(angle * 3);
-      var x = (.5 + Math.cos(angle) * .465 * radius) * width, y = (.49 + Math.sin(angle) * .35 * radius) * height;
-      if (i === 0) context.moveTo(x, y); else context.lineTo(x, y);
-    }
-    context.closePath();
-  }
   function drawLife(dt) {
     ctx.clearRect(0, 0, width, height);
-    ctx.save(); waterPath(ctx); ctx.clip();
-    // The light Canvas fallback uses the same rain lifetime and radius as the height field.
-    if (fallbackMode) for (var rainIndex = 0; rainIndex < field.rainRipples.length; rainIndex++) {
-      var rainRipple = field.rainRipples[rainIndex];
-      if (rainRipple.age >= rainRipple.life) continue;
-      var rainRadius = core.rainRadius(rainRipple.age, rainRipple.scale) * height;
-      var rainX = rainRipple.u * width, rainY = rainRipple.v * height;
-      var terrain = fallbackTerrain;
-      if (stoneDrops.blocks(rainRipple.u, rainRipple.v) || (terrain && terrain.blocks(rainRipple.u, rainRipple.v))) continue;
-      var rainPen = false; ctx.beginPath();
-      for (var rainSegment = 0; rainSegment <= 24; rainSegment++) {
-        var rainAngle = rainSegment / 24 * Math.PI * 2;
-        var rainPX = rainX + Math.cos(rainAngle) * rainRadius, rainPY = rainY + Math.sin(rainAngle) * rainRadius;
-        var rainU = rainPX / width, rainV = rainPY / height;
-        var rainCell = Math.round(rainV * (field.height - 1)) * field.width + Math.round(rainU * (field.width - 1));
-        var rainWet = field.mask[rainCell];
-        if (rainWet && rainPen) ctx.lineTo(rainPX, rainPY); else ctx.moveTo(rainPX, rainPY);
-        rainPen = rainWet;
-      }
-      ctx.strokeStyle = 'rgba(232,255,245,' + (.3 * Math.pow(1 - rainRipple.age / rainRipple.life, 2)) + ')';
-      ctx.lineWidth = .7 * rainRipple.scale; ctx.stroke();
-    }
+    // Open water covers the viewport, including leaves near the screen edges.
+    ctx.save();
     for (var i = rings.length - 1; i >= 0; i--) {
       var ring = rings[i], age = now - ring.born;
       if (age > 2.5) { rings.splice(i, 1); continue; }
       var radius = age * Math.min(width, height) * .19;
       // Broken, irregular crests catch the light above the refracting wave field.
-      ctx.strokeStyle = 'rgba(239,247,218,' + Math.max(0, (1 - age / 2.5) * Math.sqrt(ring.strength) * (fallbackMode ? .7 : .48)) + ')';
+      ctx.strokeStyle = 'rgba(239,247,218,' + Math.max(0, (1 - age / 2.5) * Math.sqrt(ring.strength) * .48) + ')';
       ctx.lineWidth = Math.max(.65, 1.4 - age * .25);
       var segments = quality === 'normal' ? 72 : 36;
       for (var k = 0; k < 2; k++) {
@@ -712,7 +686,9 @@
       syncSceneTransition();
       if (sceneTransition.phase === 'idle') restoreAudio();
     }
-    if (time - lastRender >= (quality === 'normal' ? 32 : 40)) {
+    // Water follows the display clock, including 90/120 Hz panels. Physics keeps
+    // its fixed 60 Hz accumulator below; quality tiers reduce rendering cost.
+    if (sceneKind === 'water' || time - lastRender >= (quality === 'normal' ? 32 : 40)) {
       var dt = Math.min(.08, (time - lastRender) / 1000 || .033); lastRender = time;
       // Long audio tails finish even while their water scene is inactive.
       if (strokeAudio) strokeAudio.update();
@@ -730,7 +706,8 @@
         var finger = fingers[key];
         if (!finger.boat && mode === 'touch' && finger.travel < 15 && now - finger.born > .55) {
           finger.charged = true;
-          field.disturb(finger.u, finger.v, -.018, .035);
+          // Preserve the old 30 Hz charge rate on faster displays.
+          field.disturb(finger.u, finger.v, -.018 * dt * 30, .035);
           if (now - finger.last > .28) { rings.push({u: finger.u, v: finger.v, born: now, strength: .16}); if (rings.length > 48) rings.shift(); finger.last = now; }
         }
       }
@@ -753,9 +730,9 @@
     // but never treat it as proof that WebGL is unavailable or stop simulation.
     if (frameDt > 0) { frameTotal += frameDt; frameSamples++; }
     if (frameSamples >= 90) {
-      if (frameTotal / frameSamples > .045) slowFrames++; else slowFrames = 0;
+      if (frameTotal / frameSamples > (sceneKind === 'water' ? .020 : .045)) slowFrames++; else slowFrames = 0;
       frameSamples = 0; frameTotal = 0;
-      if (slowFrames >= 2 && quality === 'normal') { quality = 'low'; if (renderer) { renderer.low = true; renderer.resize(width, height); } natureRenderer.resize(width, height, true); drops.length = 0; slowFrames = 0; }
+      if (slowFrames >= 2 && quality === 'normal') { quality = 'low'; resizeWaterOverlay(); if (renderer) { renderer.low = true; renderer.resize(width, height); } natureRenderer.resize(width, height, true); drops.length = 0; slowFrames = 0; }
       if (quality !== 'normal' && sandRenderer && !sandRenderer.low) sandRenderer.resize(width, height, true);
       if (quality !== 'normal') slowFrames = 0;
     }
