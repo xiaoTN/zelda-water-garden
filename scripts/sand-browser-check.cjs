@@ -111,7 +111,9 @@ async function run() {
       };
     });
     await page.mouse.click(Math.round(viewport.width * .5), y);
+    await page.waitForFunction(() => SandGarden.inspect().tapPlayed === 1, null, { polling: 50 });
     await advance(page, 6);
+    assert((await inspect(page)).flowSound, 'sand displaced by a tap produces a continuing flow voice');
     const tapStart = await tapProfile(page);
     assert(tapStart.first >= 0 && tapStart.movingDepth > 0);
     await screenshot(page, 'sand-tap-start');
@@ -133,12 +135,14 @@ async function run() {
     await advance(page, 2);
     const held = await inspect(page);
     assert(held.active && held.steps > 0);
+    assert(held.brushSound, 'a successful drag plays the sand brush loop');
     await screenshot(page, 'sand-pushed-lip');
     await page.mouse.up();
     assert((await inspect(page)).active);
     await advance(page, 13);
     const sliding = await inspect(page);
     assert(sliding.steps >= 24 && sliding.active);
+    assert(sliding.flow > 0 && sliding.flowSound, 'flow audio continues after pointer release');
     assert(Math.abs(sliding.hit[1] - initial.hit[1]) > .025);
     await screenshot(page, 'sand-flow');
     await advance(page, 13);
@@ -149,6 +153,7 @@ async function run() {
     await page.locator('[data-scene=snow]').evaluate(button => button.click());
     await advance(page, 25);
     const paused = await inspect(page);
+    assert(paused.flowFading || !paused.flowSound, 'leaving sand releases the flow voice');
     await advance(page, 22);
     assert.equal((await inspect(page)).revision, paused.revision);
     await page.locator('[data-scene=sand]').evaluate(button => button.click());
@@ -161,6 +166,10 @@ async function run() {
     assert.equal(low.triangles, 16640);
     assert.equal(low.bufferWidth, viewport.width);
     assert.equal(low.active, false);
+    assert.equal(low.flow, 0);
+    await page.waitForTimeout(720);
+    await advance(page, 1, 50);
+    assert(!(await inspect(page)).flowSound, 'settled sand fades to silence and releases the loop');
     assert(low.hit);
     await screenshot(page, 'sand-settled-low');
 
@@ -207,6 +216,9 @@ async function run() {
     await advance(phone, 12);
     const offline = await inspect(phone, .5, 224 / 568);
     assert(offline.textureReady && offline.active && offline.steps > 0 && offline.hit);
+    await phone.waitForFunction(() => SandGarden.inspect().tapPlayed === 1, null, { polling: 50 });
+    await advance(phone, 2);
+    assert((await inspect(phone)).flowSound, 'offline touch starts the packaged sand audio');
     report.offlineTouch = offline;
     await screenshot(phone, 'sand-offline-touch');
     await phone.close();

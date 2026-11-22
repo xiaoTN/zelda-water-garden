@@ -9,18 +9,19 @@
   }
   function SceneMixer(context,output){
     this.context=context;this.kind='water';this.buses={};
-    for(var i=0,names=['water','snow','cloud'];i<names.length;i++){
+    for(var i=0,names=['water','snow','sand','cloud'];i<names.length;i++){
       var bus=context.createGain();bus.gain.value=i===0?1:0;bus.connect(output);this.buses[names[i]]=bus;
     }
   }
   SceneMixer.prototype.output=function(kind){return this.buses[kind];};
   SceneMixer.prototype.select=function(kind){
-    if(kind===this.kind||(!this.buses[kind]&&kind!=='sand'))return;
+    if(kind===this.kind||!this.buses[kind])return;
     this.kind=kind;
     for(var name in this.buses){var param=this.buses[name].gain;holdParameter(param,this.context.currentTime);param.setTargetAtTime(name===kind?1:0,this.context.currentTime,.16);}
   };
   function TapAudio(context, output, asset) {
     this.context=context;this.output=output;this.buffer=null;this.voices=[];this.pending=[];this.failed=false;this.played=0;
+    this.variation=asset.variation||0;
     var self=this;
     function fail(){self.failed=true;self.pending.length=0;}
     try {
@@ -42,6 +43,7 @@
     if(this.voices.length>=4){var oldest=this.voices.shift();oldest.source.stop();oldest.source.disconnect();oldest.gain.disconnect();}
     var source=c.createBufferSource(),gain=c.createGain(),self=this;
     source.buffer=this.buffer;gain.gain.value=.5*Math.sqrt(Math.max(.1,Math.min(1,strength)));
+    if(this.variation)source.playbackRate.value=1+(Math.random()*2-1)*this.variation;
     source.connect(gain);gain.connect(this.output);
     var voice={source:source,gain:gain};this.voices.push(voice);
     source.onended=function(){source.disconnect();gain.disconnect();var index=self.voices.indexOf(voice);if(index!==-1)self.voices.splice(index,1);};

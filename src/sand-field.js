@@ -63,6 +63,7 @@
     this.erodedDepth.fill(0);
     this.surface.set(this.base);
     this.active = false;
+    this.flow = 0;
     this.accumulator = 0;
     this.steps = 0;
     this.revision++;
@@ -132,12 +133,14 @@
   Field.prototype.stroke = function (from, to) {
     var dx = to[0] - from[0], dz = to[2] - from[2];
     var distance = Math.hypot(dx, dz);
-    if (distance < .0001) return;
+    if (distance < .0001) return false;
     var count = Math.ceil(distance / .09), strength = .78 * distance / (count * .09);
+    var changed = false;
     for (var i = 0; i < count; i++) {
       var t = (i + .5) / count;
-      this.brush(from[0] + dx * t, from[2] + dz * t, strength, dx / distance, dz / distance);
+      if (this.brush(from[0] + dx * t, from[2] + dz * t, strength, dx / distance, dz / distance)) changed = true;
     }
+    return changed;
   };
 
   Field.prototype.update = function (dt) {
@@ -154,6 +157,7 @@
     var h = this.surface, bed = this.bed, mobile = this.mobile, incoming = this.incoming;
     var settled = this.settled, transport = this.transport;
     var looseDepth = this.looseDepth, erodedDepth = this.erodedDepth;
+    var flow = 0;
     incoming.fill(0);
     settled.fill(0);
     transport.fill(0);
@@ -191,6 +195,7 @@
           incoming[i + forward - side] += outflow * left / weights;
           incoming[i + forward + side] += outflow * right / weights;
           transport[i] = outflow;
+          flow += outflow;
         }
       }
     }
@@ -220,6 +225,7 @@
       active = active || depthNext > 0;
     }
     this.active = active;
+    this.flow = active ? flow : 0;
     this.steps++;
     this.revision++;
   };

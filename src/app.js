@@ -6,6 +6,7 @@
   var renderer = null, scene, field, width = 1, height = 1, mode = 'touch', light = 0, rain = false;
   var leaves = [], drops = [], rings = [], dust = [], fingers = {}, reduced = false;
   var weather = new window.WaterWeather.System(), weatherAudio = null, strokeAudio = null, tapAudio = null, stoneAudio = null, rippleAudio = null, rollAudio = null;
+  var terrainLoops = {}, terrainHits = {};
   var rainOptions = document.getElementById('rain-options'), rainButtons = document.querySelectorAll('[data-rain]');
   var fishSchool = new window.WaterFish.System();
   var stoneDrops = new window.WaterStones.System(), fallbackTerrain = null, fallbackBed = null, stoneBedDirty = false;
@@ -43,7 +44,7 @@
   }
   function initAudio() {
     if (audio && audio.state === 'closed') releaseAudio();
-    if (audio) { resumeAudio(audio); return true; }
+    if (audio) { prepareTerrainAudio(); resumeAudio(audio); return true; }
     var Constructor = window.AudioContext || window.webkitAudioContext;
     if (!Constructor) { notice('这里暂时无法播放声音，仍可继续体验'); return false; }
     try {
@@ -56,7 +57,7 @@
       tapAudio = new window.WaterSound.Tap(audio, waterOutput, window.WaterTapAsset);
       stoneAudio = new window.WaterSound.OneShot(audio, waterOutput, window.StoneImpactAsset);
       rippleAudio = new window.WaterSound.Ripple(audio, waterOutput, window.WaterRipplesAsset);
-      rollAudio = new window.WaterSound.Rolling(audio, sceneAudio.output('snow'), window.SnowballRollAsset);
+      prepareTerrainAudio();
       weatherAudio.setLevel(sceneKind === 'water' ? weather.level : 0);
       var context=audio;
       context.onstatechange=function(){
@@ -74,6 +75,28 @@
     if(sceneAudio)sceneAudio.select(sceneKind);
     if(weatherAudio)weatherAudio.setLevel(sceneKind==='water'?weather.level:0);
     if(music)music.select('water');
+  }
+  function prepareTerrainAudio() {
+    var samples = window.TerrainAudioAssets, sound = window.WaterSound;
+    if (sceneKind === 'snow' && !rollAudio) {
+      var snowOutput = sceneAudio.output('snow');
+      rollAudio = new sound.Rolling(audio, snowOutput, window.SnowballRollAsset);
+      terrainLoops.snowBrush = new sound.Rolling(audio, snowOutput, samples['snow-brush']);
+      terrainHits.snowStep = new sound.OneShot(audio, snowOutput, samples['snow-step']);
+    } else if (sceneKind === 'sand' && !terrainLoops.sandFlow) {
+      var sandOutput = sceneAudio.output('sand');
+      terrainLoops.sandBrush = new sound.Rolling(audio, sandOutput, samples['sand-brush']);
+      terrainLoops.sandFlow = new sound.Rolling(audio, sandOutput, samples['sand-flow']);
+      terrainHits.sandTap = new sound.OneShot(audio, sandOutput, samples['sand-tap']);
+    }
+  }
+  function stopTerrainAudio(immediate) {
+    if (rollAudio) rollAudio.stop(immediate);
+    for (var name in terrainLoops) terrainLoops[name].stop(immediate);
+    for (var hit in terrainHits) {
+      if (immediate) terrainHits[hit].stop();
+      else terrainHits[hit].fadeOut();
+    }
   }
   function resumeAudio(context) {
     if(!audioActive()||context!==audio||context.state==='closed')return;
@@ -98,6 +121,7 @@
     if(master)master.disconnect();
     audio=null;master=null;sceneAudio=null;music=null;
     weatherAudio=null;strokeAudio=null;tapAudio=null;stoneAudio=null;rippleAudio=null;rollAudio=null;
+    terrainLoops={};terrainHits={};
     if(old&&old.state!=='closed')try{old.close().catch(function(){});}catch(error){}
   }
   function unlockAudio() { if (audioActive() && (!audio || audio.state !== 'running')) initAudio(); }
@@ -113,13 +137,11 @@
     var noise = audio.createBufferSource(), filter = audio.createBiquadFilter(), gain = audio.createGain(), t = audio.currentTime;
     noise.buffer = buffer; filter.type = 'lowpass'; filter.frequency.setValueAtTime(deep ? 1200 : 2600, t); filter.frequency.exponentialRampToValueAtTime(180, t + .22);
     gain.gain.setValueAtTime(Math.min(.25, .05 + strength * .15), t); gain.gain.exponentialRampToValueAtTime(.001, t + .22);
-    if (sceneKind !== 'water') { filter.type = 'lowpass'; filter.frequency.setValueAtTime(sceneKind === 'snow' ? 2400 : 650, t); filter.frequency.exponentialRampToValueAtTime(sceneKind === 'snow' ? 700 : 180, t + .22); }
     var output=sceneAudio.output(sceneKind);
     noise.connect(filter); filter.connect(gain); gain.connect(output); noise.start(t); noise.stop(t + .23);
     var osc = audio.createOscillator(), tone = audio.createGain(); osc.type = 'sine';
     osc.frequency.setValueAtTime(deep ? 310 : 650 + Math.random() * 180, t); osc.frequency.exponentialRampToValueAtTime(100, t + .16);
     tone.gain.setValueAtTime(.03 + Math.min(strength, 1) * .08, t); tone.gain.exponentialRampToValueAtTime(.001, t + .18);
-    if (sceneKind !== 'water') tone.gain.setValueAtTime(.001, t);
     osc.connect(tone); tone.connect(output); osc.start(t); osc.stop(t + .2);
     var node = { noise: noise, filter: filter, gain: gain, osc: osc, tone: tone, end: t+.23, scene: sceneKind, fading: false }; audioNodes.push(node);
     noise.onended = function () { releaseSound(node); };
@@ -135,7 +157,7 @@
     if (tapAudio) { if(immediate)tapAudio.stop();else tapAudio.fadeOut(); }
     if (stoneAudio) { if(immediate)stoneAudio.stop();else stoneAudio.fadeOut(); }
     if (rippleAudio) rippleAudio.stop(immediate);
-    if (rollAudio) rollAudio.stop(immediate);
+    stopTerrainAudio(immediate);
     for (var i = audioNodes.length-1; i >= 0; i--) {
       var node=audioNodes[i];
       try {
@@ -183,7 +205,7 @@
     fingers = {}; leaves.length = 0; drops.length = 0; rings.length = 0;
     if (strokeAudio) strokeAudio.stop();
     if (rippleAudio) rippleAudio.stop();
-    if (rollAudio) rollAudio.stop();
+    stopTerrainAudio();
     // Three small existing leaves make the pool feel alive before the first touch.
     addLeaf(.22, .48); addLeaf(.76, .56); addLeaf(.70, .29);
     dust.length = 0;
@@ -253,8 +275,9 @@
     if (sceneKind === 'sand') {
       var hit = sandRenderer.pick(p.u, p.v);
       if (!hit) return;
-      sandRenderer.field.brush(hit[0], hit[2], 1);
-      fingers[id] = { sand: hit, screenX: x, screenY: y };
+      initAudio();
+      if (sandRenderer.field.brush(hit[0], hit[2], 1) && terrainHits.sandTap) terrainHits.sandTap.play(.65);
+      fingers[id] = { sand: hit, screenX: x, screenY: y, movedAt: time === undefined ? inputTime() : time };
       return;
     }
     if (sceneKind !== 'water') { if(!natureRenderer.available())return; p=natureRenderer.surface.point(p.u,p.v,true); if(p)beginNature(id, p, x, y, time); return; }
@@ -284,10 +307,15 @@
   function move(id, x, y, time) {
     var f = fingers[id]; if (!f) return;
     if (f.sand) {
-      if (Math.hypot(x - f.screenX, y - f.screenY) < 1) return;
+      var distanceOnScreen = Math.hypot(x - f.screenX, y - f.screenY);
+      if (distanceOnScreen < 1) return;
       var hit = sandRenderer.pick(x / width, y / height);
-      if (hit) sandRenderer.field.stroke(f.sand, hit);
+      var movedAt = time === undefined ? inputTime() : time;
+      if (hit && sandRenderer.field.stroke(f.sand, hit) && terrainLoops.sandBrush) {
+        terrainLoops.sandBrush.stroke(distanceOnScreen / Math.min(width, height) / Math.max(.016, movedAt - f.movedAt));
+      }
       f.screenX = x; f.screenY = y;
+      f.movedAt = movedAt;
       if (hit) f.sand = hit;
       return;
     }
@@ -323,14 +351,19 @@
   }
   function end(id, cancelled, time) {
     var f = fingers[id]; if (!f) return;
-    if (f.sand) { delete fingers[id]; return; }
+    if (f.sand) {
+      delete fingers[id];
+      if (terrainLoops.sandBrush && !Object.keys(fingers).length) terrainLoops.sandBrush.release();
+      return;
+    }
     if (sceneKind !== 'water') {
       if (sceneKind === 'snow' && f.ball) {
         if (!cancelled && f.fling) { var velocity = f.fling.velocity(time===undefined?inputTime():time); snow.launch(f.ball,velocity[0],velocity[1]); }
         else snow.stopBall(f.ball);
       }
       delete fingers[id];
-      if(rollAudio&&!Object.keys(fingers).some(function(key){return fingers[key].ball||sceneKind==='snow'&&natureModes.snow===0;}))rollAudio.release();
+      if(rollAudio&&!Object.keys(fingers).some(function(key){return fingers[key].ball;}))rollAudio.release();
+      if(terrainLoops.snowBrush&&!Object.keys(fingers).length)terrainLoops.snowBrush.release();
       return;
     }
     if(f.boat){
@@ -471,7 +504,7 @@
   var natureButtons = document.querySelectorAll('[data-nature]');
   for (var ni = 0; ni < natureButtons.length; ni++) natureButtons[ni].addEventListener('click', function () {
     if(sceneKind!=='snow')return;
-    if(rollAudio)rollAudio.stop();
+    stopTerrainAudio();
     fingers = {}; var selected=Number(this.getAttribute('data-nature'));
     natureModes[sceneKind]=selected;
     syncNatureControls();
@@ -489,7 +522,7 @@
     if(p.ball){f.ball=p.ball;snow.stopBall(f.ball);}
     else if (selected === 0) snow.stamp(p.u, p.v, r * tuning.values.snowBrush, .65);
     else if (selected === 1) snow.footprint(p.u, p.v, 0, r * .07);
-    if(!f.ball&&selected===1)sound(.22, false);
+    if(!f.ball&&selected===1&&terrainHits.snowStep)terrainHits.snowStep.play(.9);
   }
   function moveNature(f, p, distance, time) {
     p.u += f.offsetU; p.v += f.offsetV;
@@ -518,12 +551,15 @@
       f.angle = Math.atan2(dy, dx) + Math.PI / 2;
       var actual = Math.hypot(dx, dy), next = step - f.spacing;
       for (; next <= actual; next += step) snow.footprint(f.u + (p.u - f.u) * next / actual, f.v + (p.v - f.v) * next / actual, f.angle, r * .07);
+      if(actual>=step-f.spacing&&terrainHits.snowStep&&now-f.last>=.11){
+        terrainHits.snowStep.play(.76);f.last=now;
+      }
       f.spacing = (f.spacing + actual) % step;
     }
     if(f.ball && snowMove>.00001){snow.stopBall(f.ball);f.fling.sample(f.ball.u,f.ball.v,time===undefined?inputTime():time);}
-    if(rollAudio&&snowMove>.00001)rollAudio.stroke(snowMove*12/Math.max(.016,now-f.movedAt));
+    var movementAudio=f.ball ? rollAudio : terrainLoops.snowBrush;
+    if(movementAudio&&snowMove>.00001)movementAudio.stroke(snowMove*12/Math.max(.016,now-f.movedAt));
     f.movedAt=now;
-    if (!f.ball && selected===1 && distance > 2 && now - f.last > .16) { sound(.15, false); f.last = now; }
     f.travel += distance; f.u = p.u; f.v = p.v;
   }
   function snowBallPosition(ball){return natureRenderer.surface.ballPosition(ball);}
@@ -532,11 +568,16 @@
     if (sceneKind === 'sand') {
       if (sandRenderer.available()) {
         sandRenderer.field.update(dt);
+        var flow = sandRenderer.field.flow;
+        if (terrainLoops.sandFlow && sceneTransition.phase === 'idle') {
+          if (flow > .004) terrainLoops.sandFlow.stroke(.95*Math.sqrt(flow));
+          else terrainLoops.sandFlow.release();
+        }
         sandRenderer.draw(light, reduced);
       }
       return;
     }
-    if(!natureRenderer.available()){fingers={};snow.stopMotion();if(rollAudio)rollAudio.stop();natureRenderer.draw(light,now,false,reduced);return;}
+    if(!natureRenderer.available()){fingers={};snow.stopMotion();natureRenderer.draw(light,now,false,reduced);return;}
     for (var id in fingers) {
       var f = fingers[id], selected = natureModes[sceneKind];
       if (sceneKind === 'snow' && !f.ball && selected === 0 && f.travel < 15 && now - f.born > .3) snow.stamp(f.u, f.v, natureRadius() * tuning.values.snowBrush, Math.min(1, .65 + (now - f.born) * .2));
@@ -591,11 +632,12 @@
     if (sceneKind === 'sand') {
       fingers = {};
       sandRenderer.field.clear();
+      stopTerrainAudio();
       notice('沙丘已复原');
       return;
     }
     if (strokeAudio) strokeAudio.stop();
-    if (rollAudio) rollAudio.stop();
+    stopTerrainAudio();
     if (rippleAudio) rippleAudio.stop();
     if (tapAudio) tapAudio.stop();
     if (stoneAudio) stoneAudio.stop();
@@ -693,6 +735,7 @@
       // Long audio tails finish even while their water scene is inactive.
       if (strokeAudio) strokeAudio.update();
       if (rollAudio) rollAudio.update();
+      for (var loop in terrainLoops) terrainLoops[loop].update();
       if (weatherAudio) weatherAudio.update();
       if (music) music.update();
       if (sceneKind !== 'water') { accumulator = 0; updateNature(dt); }
@@ -743,10 +786,11 @@
     event.preventDefault(); lostCount++; fallbackOn('3D 水面暂时中断，等待恢复'); fingers = {};
     if (sceneKind === 'water') finishSceneTransition();
   });
-  natureCanvas.addEventListener('webglcontextlost', function () { snow.stopMotion(); if (sceneKind === 'snow') { finishSceneTransition(); syncSurfaces(); } });
+  natureCanvas.addEventListener('webglcontextlost', function () { snow.stopMotion(); if (sceneKind === 'snow') { stopTerrainAudio(); finishSceneTransition(); syncSurfaces(); } });
   function syncSandContext() {
     if (sceneKind !== 'sand') return;
     fingers = {};
+    if(sandRenderer.lost)stopTerrainAudio();
     syncSurfaces();
     sandRenderer.draw(light, reduced);
   }
@@ -804,6 +848,10 @@
     rippleFading: !!(rippleAudio && rippleAudio.fadeEnd), rippleDuration: rippleAudio && rippleAudio.buffer ? rippleAudio.buffer.duration : 0,
     rollReady: !!(rollAudio && rollAudio.buffer), rollAudio: !!(rollAudio && rollAudio.node), rollSpeed: rollAudio ? rollAudio.speed : 0,
     rollFading: !!(rollAudio && rollAudio.fadeEnd), rollPosition: rollAudio ? rollAudio.position() : 0, rollDuration: rollAudio && rollAudio.buffer ? rollAudio.buffer.duration : 0,
+    snowBrush: !!(terrainLoops.snowBrush && terrainLoops.snowBrush.node),
+    snowBrushSpeed: terrainLoops.snowBrush ? terrainLoops.snowBrush.speed : 0,
+    snowBrushFading: !!(terrainLoops.snowBrush && terrainLoops.snowBrush.fadeEnd),
+    snowStepPlayed: terrainHits.snowStep ? terrainHits.snowStep.played : 0,
     audioEnabled: true, leaves: leaves.length, leafPositions: leaves.map(function (leaf) { return { u: leaf.u, v: leaf.v }; }), drops: drops.length, rings: rings.length,
     energy: field ? field.energy() : 0, steps: field ? field.steps : 0, quality: quality, renderer: renderer ? 'webgl' : 'unavailable',
     surfaceVertices: renderer && renderer.mesh ? renderer.mesh.count : 0, surfaceTriangles: renderer && renderer.mesh ? renderer.mesh.indices.length / 3 : 0,
@@ -818,6 +866,12 @@
       error: sandRenderer.error, textureReady: sandRenderer.textureReady,
       quality: sandRenderer.low ? 'low' : 'normal', triangles: sandRenderer.count / 3,
       active: sandRenderer.field.active, steps: sandRenderer.field.steps, revision: sandRenderer.field.revision,
+      flow: sandRenderer.field.flow,
+      brushSound: !!(terrainLoops.sandBrush && terrainLoops.sandBrush.node),
+      brushFading: !!(terrainLoops.sandBrush && terrainLoops.sandBrush.fadeEnd),
+      flowSound: !!(terrainLoops.sandFlow && terrainLoops.sandFlow.node),
+      flowFading: !!(terrainLoops.sandFlow && terrainLoops.sandFlow.fadeEnd),
+      tapPlayed: terrainHits.sandTap ? terrainHits.sandTap.played : 0,
       drawCalls: sandRenderer.drawCalls, hit: typeof u === 'number' ? sandRenderer.pick(u, v) : null,
       bufferWidth: sandCanvas.width, bufferHeight: sandCanvas.height
     };

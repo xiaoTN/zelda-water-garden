@@ -250,18 +250,18 @@ test('tap decoding failure falls back without an unhandled rejection',async()=>{
   await Promise.resolve();assert.equal(tap.play(.6),false);assert.equal(tap.pending.length,0);
 });
 
-test('scene gains crossfade continuously, keep three buses and support rapid reversals on older AudioParams',()=>{
+test('scene gains crossfade continuously and support rapid reversals on older AudioParams',()=>{
   const {SceneMixer}=require('../src/water-audio.js');
   for(const hold of [true,false]){
     const events=[],buses=[];
     const context={currentTime:1,createGain(){const param={value:0,cancelScheduledValues(t){events.push(['cancel',t]);},setValueAtTime(v,t){this.value=v;events.push(['value',v,t]);},setTargetAtTime(v,t,tau){events.push(['target',v,t,tau]);}};if(hold)param.cancelAndHoldAtTime=t=>events.push(['hold',t]);const bus={gain:param,connect(){}};buses.push(bus);return bus;}};
-    const mixer=new SceneMixer(context,{});assert.equal(buses.length,3);assert.equal(mixer.output('water').gain.value,1);assert.equal(mixer.output('snow').gain.value,0);
+    const mixer=new SceneMixer(context,{});assert.equal(buses.length,4);assert.equal(mixer.output('water').gain.value,1);assert.equal(mixer.output('snow').gain.value,0);
     for(const kind of ['snow','cloud','water','cloud']){context.currentTime+=.08;mixer.select(kind);assert.equal(mixer.kind,kind);}
-    assert.equal(buses.length,3);assert.equal(events.filter(e=>e[0]==='target').length,12);assert(events.filter(e=>e[0]==='target').every(e=>e[3]>0));
+    assert.equal(buses.length,4);assert.equal(events.filter(e=>e[0]==='target').length,16);assert(events.filter(e=>e[0]==='target').every(e=>e[3]>0));
     assert(events.some(e=>e[0]===(hold?'hold':'cancel')));const count=events.length;mixer.select('cloud');assert.equal(events.length,count);
     mixer.select('sand');assert.equal(mixer.kind,'sand');
-    assert.deepEqual(events.filter(e=>e[0]==='target').slice(-3).map(e=>e[1]),[0,0,0]);
-    mixer.select('water');assert.deepEqual(events.filter(e=>e[0]==='target').slice(-3).map(e=>e[1]),[1,0,0]);
+    assert.deepEqual(events.filter(e=>e[0]==='target').slice(-4).map(e=>e[1]),[0,0,1,0]);
+    mixer.select('water');assert.deepEqual(events.filter(e=>e[0]==='target').slice(-4).map(e=>e[1]),[1,0,0,0]);
   }
 });
 
@@ -282,7 +282,8 @@ test('scene changes fade recorded short effects without changing their normal at
 
 function strokeFixture(kind='Stroke'){
   const Controller=require('../src/water-audio.js')[kind],sample=kind==='Ripple'?'water-ripples':kind==='Rolling'?'snowball-roll':'water-swipe',asset=require('../src/'+sample+'-asset.js');
-  const fs=require('fs');assert(Buffer.from(asset.base64,'base64').equals(fs.readFileSync(require('path').join(__dirname,'../assets-source/audio/'+sample+'.mp3'))));
+  const fs=require('fs'),folder=kind==='Rolling'?'runtime/':'';
+  assert(Buffer.from(asset.base64,'base64').equals(fs.readFileSync(require('path').join(__dirname,'../assets-source/audio/'+folder+sample+'.mp3'))));
   const nodes=[],targets=[],buffers=[];let success,failure,decodes=0;
   function node(){const n={gain:{value:0,setTargetAtTime(value,time,fade){targets.push({value,time,fade});}},connect(){},disconnect(){this.disconnected=true;},start(time,offset){this.offset=offset;},stop(){this.stopped=true;}};nodes.push(n);return n;}
   const context={state:'running',currentTime:0,decodeAudioData(bytes,done,fail){decodes++;assert.equal(bytes.byteLength,asset.bytes);success=done;failure=fail;},createBuffer(channels,length,rate){const data=Array.from({length:channels},()=>new Float32Array(length)),b={length,sampleRate:rate,numberOfChannels:channels,duration:length/rate,getChannelData:i=>data[i]};buffers.push(b);return b;},createBufferSource:node,createGain:node};
@@ -299,13 +300,14 @@ test('rolling resumes its saved loop phase after silence, wraps and reverses qui
   context.currentTime=.8;audio.release();context.currentTime=1.5;audio.update();assert.equal(audio.node,null);assert.equal(audio.position(),1.5);
   context.currentTime=30;assert.equal(audio.position(),1.5,'silence does not advance the paused sound');audio.stroke(.8);
   assert.equal(audio.node.source.offset,1.5);assert.notEqual(audio.node,first);
-  context.currentTime=40;assert(Math.abs(audio.position()-2.1)<1e-8,'the phase wraps within the processed loop');
+  context.currentTime=40;assert(Math.abs(audio.position()-(11.5%audio.buffer.duration))<1e-8,'the phase wraps within the processed loop');
   audio.stop(true);assert.equal(audio.node,null);assert(nodes.every(n=>n.disconnected));assert(targets.every(t=>t.fade>0));
   context.state='suspended';audio.stroke(.8);assert.equal(audio.node,null);
 });
 
-test('rolling uses only the first ten decoded seconds and crossfades adjacent samples at its loop seam',()=>{
-  const f=strokeFixture('Rolling');f.decode();assert.equal(f.audio.buffer.duration,9.4);assert.equal(f.decodes(),1);
+test('rolling uses the configured sample length and crossfades adjacent samples at its loop seam',()=>{
+  const asset=require('../src/snowball-roll-asset.js'),f=strokeFixture('Rolling');f.decode();
+  assert.equal(f.audio.buffer.duration,(Math.floor(8000*asset.seconds)-Math.floor(8000*asset.overlap))/8000);assert.equal(f.decodes(),1);
   for(let channel=0;channel<2;channel++){
     const loop=f.audio.buffer.getChannelData(channel),input=f.original.getChannelData(channel);
     assert.equal(loop[0],input[4800]);assert.equal(loop.at(-1),input[4799]);

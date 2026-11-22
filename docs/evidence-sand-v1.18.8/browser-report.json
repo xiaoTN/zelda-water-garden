@@ -1,0 +1,211 @@
+{
+  "portrait": {
+    "initial": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": false,
+      "steps": 0,
+      "revision": 1,
+      "flow": 0,
+      "brushSound": false,
+      "brushFading": false,
+      "flowSound": false,
+      "flowFading": false,
+      "tapPlayed": 0,
+      "drawCalls": 2,
+      "hit": [
+        0,
+        2.350800078187829,
+        -0.5174699515022301
+      ],
+      "bufferWidth": 585,
+      "bufferHeight": 1266
+    },
+    "tapStart": {
+      "first": 76,
+      "last": 83,
+      "upperWidth": 0.7000000000000001,
+      "lowerWidth": 0.56,
+      "movingDepth": 1.04714715728187
+    },
+    "tapFan": {
+      "first": 75,
+      "last": 104,
+      "upperWidth": 0.7000000000000001,
+      "lowerWidth": 1.9600000000000002,
+      "movingDepth": 6.063137258432107
+    },
+    "held": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": true,
+      "steps": 4,
+      "revision": 67,
+      "flow": 0.6336921314109092,
+      "brushSound": true,
+      "brushFading": false,
+      "flowSound": true,
+      "flowFading": false,
+      "tapPlayed": 2,
+      "drawCalls": 35,
+      "hit": [
+        0,
+        2.2772982409243037,
+        -0.602961010474238
+      ],
+      "bufferWidth": 585,
+      "bufferHeight": 1266
+    },
+    "sliding": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": true,
+      "steps": 30,
+      "revision": 93,
+      "flow": 1.8497691366884377,
+      "brushSound": true,
+      "brushFading": true,
+      "flowSound": true,
+      "flowFading": false,
+      "tapPlayed": 2,
+      "drawCalls": 48,
+      "hit": [
+        0,
+        2.3049131581291995,
+        -0.5708416974996977
+      ],
+      "bufferWidth": 585,
+      "bufferHeight": 1266
+    },
+    "low": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "low",
+      "triangles": 16640,
+      "active": false,
+      "steps": 281,
+      "revision": 344,
+      "flow": 0,
+      "brushSound": true,
+      "brushFading": true,
+      "flowSound": true,
+      "flowFading": true,
+      "tapPlayed": 2,
+      "drawCalls": 137,
+      "hit": [
+        0,
+        2.2882487095335087,
+        -0.590224360718338
+      ],
+      "bufferWidth": 390,
+      "bufferHeight": 844
+    },
+    "restored": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "low",
+      "triangles": 16640,
+      "active": false,
+      "steps": 281,
+      "revision": 344,
+      "flow": 0,
+      "brushSound": false,
+      "brushFading": false,
+      "flowSound": false,
+      "flowFading": false,
+      "tapPlayed": 2,
+      "drawCalls": 138,
+      "hit": [
+        0,
+        2.2882487095335087,
+        -0.590224360718338
+      ],
+      "bufferWidth": 390,
+      "bufferHeight": 844
+    },
+    "lowTap": {
+      "first": 80,
+      "last": 106,
+      "upperWidth": 0.42000000000000004,
+      "lowerWidth": 1.8200000000000003,
+      "movingDepth": 3.031314095307607
+    }
+  },
+  "offlineTouch": {
+    "renderer": "webgl",
+    "textureReady": true,
+    "quality": "normal",
+    "triangles": 66560,
+    "active": true,
+    "steps": 24,
+    "revision": 25,
+    "flow": 0.4580227705045757,
+    "brushSound": false,
+    "brushFading": false,
+    "flowSound": true,
+    "flowFading": false,
+    "tapPlayed": 1,
+    "drawCalls": 14,
+    "hit": [
+      0,
+      2.0987061735014523,
+      -0.16427433870588004
+    ],
+    "bufferWidth": 480,
+    "bufferHeight": 852
+  },
+  "desktop": {
+    "desktopState": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": true,
+      "steps": 28,
+      "revision": 29,
+      "flow": 0.512214218833884,
+      "brushSound": false,
+      "brushFading": false,
+      "flowSound": true,
+      "flowFading": false,
+      "tapPlayed": 1,
+      "drawCalls": 16,
+      "hit": [
+        0,
+        2.3447518542466987,
+        -0.5245047289836862
+      ],
+      "bufferWidth": 1788,
+      "bufferHeight": 1118
+    },
+    "landscape": {
+      "renderer": "webgl",
+      "textureReady": true,
+      "quality": "normal",
+      "triangles": 66560,
+      "active": true,
+      "steps": 38,
+      "revision": 39,
+      "flow": 0.8048238985926601,
+      "brushSound": false,
+      "brushFading": false,
+      "flowSound": true,
+      "flowFading": false,
+      "tapPlayed": 1,
+      "drawCalls": 21,
+      "hit": [
+        0,
+        2.3447518542466987,
+        -0.5245047289836862
+      ],
+      "bufferWidth": 1788,
+      "bufferHeight": 1118
+    }
+  }
+}

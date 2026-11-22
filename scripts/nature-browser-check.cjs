@@ -43,14 +43,16 @@ async function run() {
       const steps = await page.evaluate(() => WaterGarden.inspect().steps);
       await page.waitForFunction(()=>WaterGarden.inspect().rollReady);
       await page.mouse.move(x - viewport.width * .2,y); await page.mouse.down();await page.waitForTimeout(150);
-      assert.equal(await page.evaluate(()=>WaterGarden.inspect().rollAudio),false,'stationary pressure on snow stays silent');
-      await page.mouse.move(x + viewport.width * .2,y + 20,{steps:20});assert(await page.evaluate(()=>WaterGarden.inspect().rollAudio&&WaterGarden.inspect().rollSpeed>0),'snow swipes use the recorded motion sound');
-      await page.waitForTimeout(160);assert.equal(await page.evaluate(()=>WaterGarden.inspect().rollSpeed),0,'stopping movement fades the sound even while holding');
-      await page.waitForFunction(()=>!WaterGarden.inspect().rollAudio);await page.mouse.up();
+      assert.equal(await page.evaluate(()=>WaterGarden.inspect().snowBrush),false,'stationary pressure on snow stays silent');
+      await page.mouse.move(x + viewport.width * .2,y + 20,{steps:20});
+      assert(await page.evaluate(()=>WaterGarden.inspect().snowBrush&&WaterGarden.inspect().snowBrushSpeed>0&&!WaterGarden.inspect().rollAudio),'snow swipes have a separate brush voice');
+      await page.waitForTimeout(160);assert.equal(await page.evaluate(()=>WaterGarden.inspect().snowBrushSpeed),0,'stopping movement fades the sound even while holding');
+      await page.waitForFunction(()=>!WaterGarden.inspect().snowBrush);await page.mouse.up();
       let s = await state(); assert(s.snow.markedCells > 100); assert.equal(s.activePointers,0); assert(s.bufferWidth*s.bufferHeight <= 2000000);
       assert.equal(await page.evaluate(() => WaterGarden.inspect().steps), steps, 'inactive water simulation pauses');
       const depth = s.snow.depth; await page.waitForTimeout(150); assert((await state()).snow.depth<depth);
       await page.locator('[data-nature="1"]').click(); await page.mouse.move(x-viewport.width*.2,y+viewport.height*.1); await page.mouse.down(); await page.mouse.move(x+viewport.width*.2,y+viewport.height*.14,{steps:15}); await page.mouse.up(); assert((await state()).snow.footprints >= 3);
+      assert(await page.evaluate(()=>WaterGarden.inspect().snowStepPlayed>=2),'the first footprint and spaced drag steps trigger the decoded snow crunch');
       const ballButton=page.locator('[data-nature="2"]');
       assert.equal(await ballButton.innerText(),'滚雪球');
       await ballButton.click();assert.equal((await state()).snow.balls.length,0,'selecting rolling mode never places a ball');
@@ -87,10 +89,10 @@ async function run() {
         // Moving that captured mouse to the scene button would also drag the sphere under the toolbar.
         const waterControl=await page.locator('button[data-scene="water"]').boundingBox();
         await page.touchscreen.tap(waterControl.x+waterControl.width/2,waterControl.y+waterControl.height/2);
-        assert(await page.evaluate(()=>WaterGarden.inspect().rollFading),'scene exit fades the shared snow recording');
+        assert(await page.evaluate(()=>WaterGarden.inspect().rollFading),'scene exit fades the rolling recording');
         await page.mouse.up();await page.waitForFunction(()=>!WaterGarden.inspect().rollAudio);await select('snow');
         assert.equal(await page.evaluate(()=>WaterGarden.inspect().rollAudio),false,'returning to snow does not play a stationary ball');
-        reports.push({scenario:'snow swipes and rolling share recorded motion audio; stationary holds and release become silent; later rolls resume phase and scene exits fade',paused,resumed:resumed.rollPosition,result:'passed'});
+        reports.push({scenario:'distinct snow brush, footsteps and rolling sounds; later rolls resume phase and scene exits fade',paused,resumed:resumed.rollPosition,result:'passed'});
         const pcm=await page.evaluate(async()=>{
           const c=new OfflineAudioContext(1,22050*30,22050);let original;
           const controller=await new Promise((resolve,reject)=>{
@@ -101,19 +103,19 @@ async function run() {
           const samples=(await c.startRendering()).getChannelData(0),data=b.getChannelData(0),input=original.getChannelData(0);
           function rms(t){let sum=0;for(let i=Math.floor(t*22050);i<Math.floor((t+.05)*22050);i++)sum+=samples[i]*samples[i];return Math.sqrt(sum/1102);}
           const seams=[b.duration,b.duration*2].map(t=>({before:rms(t-.05),after:rms(t)}));
-          const overlap=Math.floor(original.sampleRate*.6);
+          const overlap=Math.floor(original.sampleRate*SnowballRollAsset.overlap);
           const f=new OfflineAudioContext(1,8000*4,8000),constant=f.createBuffer(1,8000*10,8000);constant.getChannelData(0).fill(1);let time=0;
           // Keep offline graph connections until rendering; scheduled stops still end each voice.
           const clock={state:'running',get currentTime(){return time;},decodeAudioData(bytes,done){done(constant);},createBuffer:f.createBuffer.bind(f),createGain(){const g=f.createGain();g.disconnect=()=>{};return g;},createBufferSource(){const s=f.createBufferSource(),start=s.start.bind(s),stop=s.stop.bind(s);s.start=(when,offset)=>start(time,offset);s.stop=()=>stop(time);s.disconnect=()=>{};return s;}};
           const a=new WaterSound.Rolling(clock,f.destination,SnowballRollAsset);a.stroke(1.4);time=1;a.release();time=1.7;a.update();const paused=a.position();time=2.5;a.stroke(1.4);const phase=a.position();time=3.4;a.release();
           const fades=(await f.startRendering()).getChannelData(0);
           function level(t){let sum=0;for(let i=Math.round(t*8000);i<Math.round(t*8000)+80;i++)sum+=Math.abs(fades[i]);return sum/80;}
-          return {duration:original.duration,loopDuration:b.duration,bytes:SnowballRollAsset.bytes,seam:Math.abs(data[0]-data[data.length-1]),adjacent:Math.abs(input[overlap]-input[overlap-1]),seams,fade:{early:level(.01),settled:level(.8),tail:level(1.2),silent:level(2),resumeStart:level(2.51),resumed:level(3.2),paused,phase}};
+          return {duration:original.duration,expectedDuration:SnowballRollAsset.seconds,expectedLoop:SnowballRollAsset.seconds-SnowballRollAsset.overlap,loopDuration:b.duration,bytes:SnowballRollAsset.bytes,seam:Math.abs(data[0]-data[data.length-1]),adjacent:Math.abs(input[overlap]-input[overlap-1]),seams,fade:{early:level(.01),settled:level(.8),tail:level(1.2),silent:level(2),resumeStart:level(2.51),resumed:level(3.2),paused,phase}};
         });
-        assert(Math.abs(pcm.duration-10)<.02&&Math.abs(pcm.loopDuration-9.4)<.002);assert(Math.abs(pcm.seam-pcm.adjacent)<1e-6);
+        assert(Math.abs(pcm.duration-pcm.expectedDuration)<.02&&Math.abs(pcm.loopDuration-pcm.expectedLoop)<.002);assert(Math.abs(pcm.seam-pcm.adjacent)<1e-6);
         assert(pcm.seams.every(s=>s.before>.005&&s.after>.005),'two real loop seams remain audible');
         const f=pcm.fade;assert(f.early<f.settled*.3&&f.tail>0&&f.tail<f.settled*.3&&f.silent===0);assert(f.resumeStart<f.resumed*.3&&f.resumed>.85&&f.phase===f.paused);
-        reports.push({scenario:'first ten seconds render across two seamless loop boundaries; real PCM fades to silence and resumes its saved phase',...pcm,result:'passed'});
+        reports.push({scenario:'rolling sample plays across two seamless loop boundaries; real PCM fades to silence and resumes its saved phase',...pcm,result:'passed'});
       }
       const merging=await page.evaluate(()=>{
         // Roll the smaller sphere toward the larger one. A large sphere can bridge
@@ -234,9 +236,9 @@ async function run() {
     const snowTouch=await context.newCDPSession(page);
     await snowTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:145,y:410,id:1}]});
     await snowTouch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:205,y:430,id:1}]});
-    assert(await page.evaluate(()=>WaterGarden.inspect().rollAudio&&WaterGarden.inspect().rollSpeed>0),'offline touch fallback plays the snow recording');
+    assert(await page.evaluate(()=>WaterGarden.inspect().snowBrush&&WaterGarden.inspect().snowBrushSpeed>0),'offline touch fallback plays the snow brush recording');
     await snowTouch.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});await snowTouch.detach();
-    await page.waitForFunction(()=>!WaterGarden.inspect().rollAudio);
+    await page.waitForFunction(()=>!WaterGarden.inspect().snowBrush);
     assert.equal(requests,0);
     reports.push({scenario:'offline WebGL, touch fallback, reduced motion',result:'passed',networkRequests:requests});await context.close();
     const unavailable=await browser.newContext({viewport:{width:390,height:844}}),unsupported=await unavailable.newPage();

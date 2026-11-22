@@ -206,10 +206,10 @@ async function run() {
             surface.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,button:0,pointerId:913,pointerType:'touch',clientX:195,clientY:410}));
             const before=WaterGarden.inspect();document.querySelector('button[data-scene="'+next+'"]').click();return {before,after:WaterGarden.inspect()};
           },next);
-          const beforeVoices=transition.before.sceneSoundNodes+(transition.before.rollAudio?1:0),retained=transition.after.sceneSoundFading+(transition.after.rollFading?1:0);
+          const beforeVoices=Number(transition.before.snowBrush),retained=Number(transition.after.snowBrushFading);
           assert(beforeVoices>0&&retained>0&&transition.after.sceneTransition.target===next,'nature sound retains a fading tail on '+next);
           natureTails.push({from:transition.before.audioScene,to:next,retained});
-          await page.waitForFunction(()=>WaterGarden.inspect().sceneSoundNodes===0&&!WaterGarden.inspect().rollAudio);
+          await page.waitForFunction(()=>!WaterGarden.inspect().snowBrush);
           await page.waitForFunction(next=>WaterGarden.inspect().sceneTransition.phase==='idle'&&NatureGarden.inspect().scene===next,next);
         }
         reports.push({scenario:'water taps and snow sounds retain fading tails across scene boundaries and release their nodes',tapRetained:tapSwitch.after.tapFading,natureTails,result:'passed'});

@@ -1,0 +1,41 @@
+{
+  "model": "stable_audio_3_small_sfx.safetensors",
+  "textEncoder": "t5gemma_b_b_ul2.safetensors",
+  "sampler": "lcm",
+  "scheduler": "simple",
+  "steps": 8,
+  "cfg": 1,
+  "clips": {
+    "snow-brush": [
+      7.0,
+      518032,
+      "Isolated close-miked steady sound of a wool mitten dragging gently over powder snow. Fine dry airy scratch with a little soft crystalline crunch, constant speed and steady volume from start to end, intimate winter foley. No footsteps, voice, music, wind or ambient sound."
+    ],
+    "snow-roll": [
+      10.3,
+      419326,
+      "Isolated close-up foley of a heavy soft snowball continuously rolling on fresh powder snow at steady speed. Muffled gently rumbling rolling texture, compressed dry snow with soft intermittent crunchy granules, substantially deeper than brushing loose snow. Continuous from start to end, dry source, no wind, footsteps, music or voices."
+    ],
+    "snow-steps": [
+      5.0,
+      713526,
+      "Four distinct boots stepping down into crisp fresh snow, evenly separated by silence, dry close mic foley. Each step makes one short sharp soft crunch and muted weighty compression of powder, then stops. No walking on dirt, no ice cracks, wind, voice or music."
+    ],
+    "sand-brush": [
+      6.0,
+      631218,
+      "Isolated close up foley of a hand making a continuous stroke through dry fine beach sand. Intimate dry scratch, small crisp grains scraping together with a soft constant swish. Steady texture and speed, no separate steps, no wind, water, voice or music."
+    ],
+    "sand-tap": [
+      3.0,
+      263015,
+      "Three short isolated soft taps of a finger in a small pile of fine dry sand. Each tap has a tiny low dry thud and a short granular scatter immediately after it. Roughly one second between separate taps. Clean close mic foley, no voice, music or water."
+    ]
+  },
+  "sand-flow": {
+    "seconds": 7,
+    "seed": 717913,
+    "prompt": "Isolated close-up sound effect of dry fine sand flowing continuously down a dune face. A soft granular hiss with tiny grains skittering over one another, gently swelling as the sand bank slips and fading as the flow stops. Dry and earthy, with delicate sandy texture. Quiet background. No music, voices, water, or footsteps.",
+    "origin": "Stable Audio setup chat 01a203e6-6759-7320-b705-0442530b4aca"
+  }
+}
