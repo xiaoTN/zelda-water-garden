@@ -1,0 +1,26 @@
+{
+  "browser": "155.0.4283.62",
+  "errors": [],
+  "reports": [
+    {
+      "quality": "normal",
+      "waveTravel": 0.00038401624683259694,
+      "wavePeakSpeed": 0.007018240351606123,
+      "swipeFlowX": 0.09233980442304252,
+      "swipeTravel": 0.021645943276688007,
+      "heldStationary": true,
+      "tuningDisabled": true,
+      "pageExitStopped": true
+    },
+    {
+      "quality": "low",
+      "waveTravel": 0.00018263731001055827,
+      "wavePeakSpeed": 0.0016749548778333258,
+      "swipeFlowX": 0.19986671428555802,
+      "swipeTravel": 0.010462425164014633,
+      "heldStationary": true,
+      "tuningDisabled": true,
+      "pageExitStopped": true
+    }
+  ]
+}

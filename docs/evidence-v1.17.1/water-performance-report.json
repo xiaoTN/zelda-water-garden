@@ -1,0 +1,145 @@
+{
+  "browser": "155.0.4283.62",
+  "date": "2026-10-21T14:27:17.257Z",
+  "cadence": [
+    {
+      "hz": 60,
+      "draws": 60,
+      "steps": 60,
+      "quality": "normal"
+    },
+    {
+      "hz": 90,
+      "draws": 90,
+      "steps": 61,
+      "quality": "normal"
+    },
+    {
+      "hz": 120,
+      "draws": 120,
+      "steps": 60,
+      "quality": "normal"
+    },
+    {
+      "hz": 60,
+      "draws": 60,
+      "steps": 59,
+      "quality": "low"
+    },
+    {
+      "hz": 90,
+      "draws": 90,
+      "steps": 60,
+      "quality": "low"
+    },
+    {
+      "hz": 120,
+      "draws": 120,
+      "steps": 60,
+      "quality": "low"
+    }
+  ],
+  "measurements": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "requestedQuality": "normal",
+      "quality": "normal",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 (0x00002786) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "fps": 59.99664823194235,
+      "callbackFps": 59.99664823194236,
+      "frames": 180,
+      "callbacks": 180,
+      "frameIntervalP95Ms": 17.799999997019768,
+      "renderSubmissionP95Ms": 1.4000000059604645,
+      "pointerP95Ms": 0.19999998807907104,
+      "buffer": [
+        585,
+        1266
+      ],
+      "triangles": 15104,
+      "rainImpacts": 2191,
+      "energy": 209.74510803454373,
+      "audioState": "running",
+      "glError": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "requestedQuality": "low",
+      "quality": "low",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 (0x00002786) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "fps": 60.00067039855196,
+      "callbackFps": 60.000670398551954,
+      "frames": 180,
+      "callbacks": 180,
+      "frameIntervalP95Ms": 17.299999997019768,
+      "renderSubmissionP95Ms": 0.800000011920929,
+      "pointerP95Ms": 0.20000000298023224,
+      "buffer": [
+        390,
+        844
+      ],
+      "triangles": 4096,
+      "rainImpacts": 876,
+      "energy": 196.47830212727737,
+      "audioState": "running",
+      "glError": 0
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "requestedQuality": "normal",
+      "quality": "normal",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 (0x00002786) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "fps": 59.998659247838035,
+      "callbackFps": 59.99865924783804,
+      "frames": 180,
+      "callbacks": 180,
+      "frameIntervalP95Ms": 17.399999991059303,
+      "renderSubmissionP95Ms": 1.7000000029802322,
+      "pointerP95Ms": 0.20000000298023224,
+      "buffer": [
+        1732,
+        1154
+      ],
+      "triangles": 21760,
+      "rainImpacts": 2191,
+      "energy": 171.4882741387741,
+      "audioState": "running",
+      "glError": 0
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "requestedQuality": "low",
+      "quality": "low",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 (0x00002786) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "fps": 59.99865924783803,
+      "callbackFps": 59.99865924783803,
+      "frames": 180,
+      "callbacks": 180,
+      "frameIntervalP95Ms": 17.200000002980232,
+      "renderSubmissionP95Ms": 1,
+      "pointerP95Ms": 0.20000000298023224,
+      "buffer": [
+        1224,
+        816
+      ],
+      "triangles": 5504,
+      "rainImpacts": 880,
+      "energy": 164.08210317206286,
+      "audioState": "running",
+      "glError": 0
+    }
+  ],
+  "errors": []
+}

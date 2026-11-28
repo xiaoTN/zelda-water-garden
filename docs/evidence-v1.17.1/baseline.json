@@ -1,0 +1,17 @@
+{
+  "issue": "HAUM-4",
+  "sourceCommit": "a174533",
+  "browser": "Edge 155.0.4283.62",
+  "viewport": { "width": 390, "height": 844 },
+  "deviceScaleFactor": 2,
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 (0x00002786) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "scenario": "120 native animation callbacks with a continuous pointer stroke, normal quality, no rain",
+  "draws": 60,
+  "callbacks": 120,
+  "drawsPerCallback": 0.5,
+  "drawStartFps": 30.146645547074595,
+  "callbackFps": 59.99798326106686,
+  "renderSubmissionP95Ms": 1,
+  "regressionBeforeFix": { "expectedDraws": 60, "actualDraws": 30, "controlledDisplayHz": 60 },
+  "cause": "The 32 ms render gate skips alternate 60 Hz animation callbacks. Changing only this condition raised coverage to 120 draws / 120 callbacks."
+}
