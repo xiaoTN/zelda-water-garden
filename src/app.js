@@ -598,8 +598,9 @@
   });
   document.getElementById('light').addEventListener('click', function () {
     light = (light + 1) % 3; var name = ['晨光','暮色','月夜'][light];
+    garden.setAttribute('data-light', String(light));
     document.getElementById('light-label').textContent = name; this.setAttribute('aria-label', '切换光照，当前' + name);
-    this.querySelector('.sun-icon').textContent = ['☼','☷','☾'][light];
+    this.querySelector('.sun-icon').textContent = ['☼','◐','☾'][light];
     notice(sceneKind === 'water' ? ['晨光落在水底','把一池水染成暮色','月光与萤火，陪你片刻'][light] : sceneKind === 'snow' ? ['晨光照亮新雪','雪原染上晚霞','月光静静落在雪上'][light] : name);
   });
   function showRainOptions(show) {
@@ -653,22 +654,24 @@
     ctx.clearRect(0, 0, width, height);
     // Open water covers the viewport, including leaves near the screen edges.
     ctx.save();
+    var ringTint = light === 1 ? '255,232,196,' : light === 2 ? '206,236,255,' : '236,252,240,';
     for (var i = rings.length - 1; i >= 0; i--) {
       var ring = rings[i], age = now - ring.born;
-      if (age > 2.5) { rings.splice(i, 1); continue; }
-      var radius = age * Math.min(width, height) * .19;
-      // Broken, irregular crests catch the light above the refracting wave field.
-      ctx.strokeStyle = 'rgba(239,247,218,' + Math.max(0, (1 - age / 2.5) * Math.sqrt(ring.strength) * .48) + ')';
-      ctx.lineWidth = Math.max(.65, 1.4 - age * .25);
+      if (age > 1.8) { rings.splice(i, 1); continue; }
+      var fade = Math.pow(Math.max(0, 1 - age / 1.8), 2);
+      var radius = (0.018 + age * .29) * Math.min(width, height);
+      // Delicate broken shimmer arcs ride with the expanding 3D ripple crest.
+      ctx.strokeStyle = 'rgba(' + ringTint + (fade * Math.sqrt(ring.strength) * .28) + ')';
+      ctx.lineWidth = Math.max(.55, 1.15 - age * .35);
       var segments = quality === 'normal' ? 72 : 36;
       for (var k = 0; k < 2; k++) {
-        var rr = radius - k * 7; if (rr < 1) continue;
+        var rr = radius - k * 9; if (rr < 3) continue;
         var pen = false; ctx.beginPath();
         for (var segment = 0; segment <= segments; segment++) {
           var angle = segment / segments * Math.PI * 2;
-          var ripple = rr + Math.sin(angle * 5 + age * 2) * 1.1 + Math.sin(angle * 11 - age) * .5;
-          var rx = ring.u * width + Math.cos(angle) * ripple, ry = ring.v * height + Math.sin(angle) * ripple * .84;
-          var lit = Math.sin(angle * 7 + ring.u * 29 + age) + Math.cos(angle * 3 - age * .5) * .5 > -.3;
+          var ripple = rr + Math.sin(angle * 5 + age * 2.2) * 1.4 + Math.sin(angle * 9 - age * 1.3) * .6;
+          var rx = ring.u * width + Math.cos(angle) * ripple, ry = ring.v * height + Math.sin(angle) * ripple * .86;
+          var lit = Math.sin(angle * 6 + ring.u * 29 + age * 1.2) + Math.cos(angle * 2 - age * .6) * .55 > .12;
           if (lit && pen) ctx.lineTo(rx, ry); else ctx.moveTo(rx, ry);
           pen = lit;
         }

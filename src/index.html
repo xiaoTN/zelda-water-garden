@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <main id="garden" aria-label="片刻 · 水光">
+  <main id="garden" data-scene="water" data-light="0" aria-label="片刻 · 水光">
     <canvas id="water" aria-label="交互水池，轻点起涟漪，滑动拨水" tabindex="0"></canvas>
     <canvas id="fallback" aria-hidden="true"></canvas>
     <canvas id="life" aria-hidden="true"></canvas>
@@ -18,15 +18,15 @@
     <div id="scene-veil" aria-hidden="true" hidden></div>
     <header class="topbar">
       <div class="brand">
-        <svg class="emblem" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3C24 3 9 20 9 30a15 15 0 0 0 30 0C39 20 24 3 24 3Z"/><path d="M24 13v26M16 29l8 8 8-8M18 23l6 6 6-6"/></svg>
-        <div><h1>片刻 <span>·</span> <span id="scene-title">水光</span></h1><p id="scene-subtitle">风过水面，留下一点温柔</p></div>
+        <svg class="emblem" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4C24 4 10 20 10 30a14 14 0 0 0 28 0C38 20 24 4 24 4Z"/><path d="M24 14v24M17 29l7 7 7-7M19 23l5 5 5-5"/></svg>
+        <div class="brand-copy"><h1>片刻 <span class="brand-dot">·</span> <span id="scene-title">水光</span></h1><p id="scene-subtitle">风过水面，留下一点温柔</p></div>
       </div>
-      <button id="light" class="light-button" aria-label="切换光照，当前晨光"><span class="sun-icon" aria-hidden="true">☼</span><span id="light-label">晨光</span><span class="cycle" aria-hidden="true">↻</span></button>
+      <button id="light" class="light-button" aria-label="切换光照，当前晨光"><span class="sun-icon" aria-hidden="true">☼</span><span id="light-label">晨光</span><svg class="cycle" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.5 6.5A4.8 4.8 0 1 0 12 10.5M12.5 3.5v3h-3"/></svg></button>
     </header>
     <nav class="scene-switch" aria-label="选择自然场景">
-      <button data-scene="water" class="selected" aria-pressed="true"><span aria-hidden="true">≈</span> 水面</button>
-      <button data-scene="snow" aria-pressed="false"><span aria-hidden="true">❄</span> 雪地</button>
-      <button data-scene="sand" aria-pressed="false"><span aria-hidden="true">∿</span> 沙丘</button>
+      <button data-scene="water" class="selected" aria-pressed="true"><svg class="scene-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 8.5c2-2 3.8-2 5.5 0s3.5 2 5.5 0 2.5-1.5 4 0M2.5 13c2-2 3.8-2 5.5 0s3.5 2 5.5 0 2.5-1.5 4 0"/></svg><span>水面</span></button>
+      <button data-scene="snow" aria-pressed="false"><svg class="scene-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M4 6.5l12 7M16 6.5l-12 7M8 4.5l2 1.8 2-1.8M8 15.5l2-1.8 2 1.8"/></svg><span>雪地</span></button>
+      <button data-scene="sand" aria-pressed="false"><svg class="scene-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 13.5c3-5 6.2-5 9.2-1.8 2 2.1 4 2.1 5.8-.7M3 16.5c4-2.2 8-2.2 14 0"/></svg><span>沙丘</span></button>
     </nav>
     <div id="cursor" aria-hidden="true"><span></span></div>
     <div class="pool-caption" aria-hidden="true"><span>✧</span> 一池水，一点宁静 <span>✧</span></div>

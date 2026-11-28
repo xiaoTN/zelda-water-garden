@@ -14,29 +14,37 @@
       var along=u*aspect;
       var bend=Math.sin(along*11+v*5)*.6+Math.cos(v*8-along*4)*.4;
       var sunlight=.56-.72*u+.28*v+.16*bend+.060*Math.sin(v*21+along*13);
-      // Warm sand in sun and blue-green sand under reflected sky. Feather just the
-      // painted edge and retain fine sand marks beneath the transparent water.
+      // Warm sand in sun and blue-green sand under reflected sky. Feather the
+      // shoal transition and retain layered current ripples beneath the clear water.
       var pool=core.clamp(sunlight*3.2+.34,0,1);
-      var shoal=core.clamp((sunlight+.06*Math.sin(v*33+along*17+bend)-.27)*24,0,1);
+      var shoal=core.clamp((sunlight+.06*Math.sin(v*33+along*17+bend)-.27)*14,0,1);
       var mark=Math.cos(v*76+along*26+bend*4.3);
-      var grain=(random()-.5)*4+8*core.clamp((mark-.57)*3.1,0,1)*pool;
+      var subMark=Math.sin(v*42-along*18+bend*2.4);
+      var rippleTone=9*core.clamp((mark-.48)*2.5,0,1)*pool+4*subMark*(.35+.65*pool);
+      var grain=(random()-.5)*4+rippleTone;
       data.data[p]=58+pool*115+shoal*47+grain;data.data[p+1]=167+pool*54+shoal*18+grain;
       data.data[p+2]=190+pool*9-shoal*12+grain;data.data[p+3]=255;
     }
     ctx.putImageData(data,0,0);
-    // Small patches of gravel embedded in the sand give the eye a stationary
-    // depth cue while the light on the surface moves across them.
+    // Small patches of river gravel embedded in the sand give the eye a stationary
+    // depth cue while refracted light and ripples move across them.
     var unit=h/844;
-    for(var patch=0;patch<Math.ceil(17*aspect);patch++){
+    var tones=['rgba(49,106,118,.34)','rgba(72,118,116,.32)','rgba(114,124,104,.30)'];
+    for(var patch=0;patch<Math.ceil(18*aspect);patch++){
       var cx=random()*w,cy=random()*h,stones=5+Math.floor(random()*8);
       for(var j=0;j<stones;j++){
         var px=cx+(random()+random()-1)*44*unit,py=cy+(random()+random()-1)*17*unit;
-        var radius=(.8+random()*3.7)*unit;
-        ctx.fillStyle='rgba(51,111,123,.34)';
-        ctx.beginPath();ctx.moveTo(px-radius,py);ctx.quadraticCurveTo(px-radius*.1,py-radius*.94,px+radius,py-radius*.1);
-        ctx.quadraticCurveTo(px+radius*.32,py+radius*.72,px-radius,py);ctx.fill();
-        ctx.fillStyle='rgba(239,230,183,.65)';
-        ctx.fillRect(px-radius*.66,py-radius*.33,radius*.84,Math.max(.55,radius*.20));
+        var radius=(.9+random()*3.6)*unit,tilt=(random()-.5)*.7;
+        ctx.save();
+        ctx.translate(px,py);ctx.rotate(tilt);
+        ctx.fillStyle='rgba(34,82,95,.22)';
+        ctx.beginPath();ctx.ellipse(radius*.18,radius*.22,radius*1.04,radius*.68,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle=tones[(patch+j)%tones.length];
+        ctx.beginPath();ctx.moveTo(-radius,0);ctx.quadraticCurveTo(-radius*.1,-radius*.88,radius,-radius*.08);
+        ctx.quadraticCurveTo(radius*.34,radius*.68,-radius,0);ctx.fill();
+        ctx.fillStyle='rgba(241,234,192,.58)';
+        ctx.beginPath();ctx.ellipse(-radius*.22,-radius*.24,radius*.48,Math.max(.5,radius*.16),-.15,0,Math.PI*2);ctx.fill();
+        ctx.restore();
       }
     }
     return canvas;

@@ -126,20 +126,19 @@
       }
     }
   };
-  System.prototype.geometry=function(field){
+  System.prototype.geometry=function(){
     var out=this.vertices,at=0,normals=this.bodyNormals;normals.fill(0);
     for(var i=0;i<this.items.length;i++){
       var fish=this.items[i],s=fish.size*this.scale,c=Math.cos(fish.angle),sn=Math.sin(fish.angle);
       var frame=fish.swim*asset.fps,base=Math.floor(frame),blend=frame-base;
       var pose=asset.poses[base%asset.poses.length],next=asset.poses[(base+1)%asset.poses.length];
       var cx=(fish.u-.5)*2*this.aspect,cz=(fish.v-.5)/.4330127;
-      var refract=field?(field.sample(fish.u+.008,fish.v)-field.sample(fish.u-.008,fish.v))*.008:0;
       for(var j=0;j<asset.indices.length;j++){
         var index=asset.indices[j]*3;
         var x=(pose[index]*(1-blend)+next[index]*blend)/asset.scale;
         var y=(pose[index+1]*(1-blend)+next[index+1]*blend)/asset.scale;
         var z=(pose[index+2]*(1-blend)+next[index+2]*blend)/asset.scale;
-        var wx=cx+(x*c-z*sn)*s+refract,wy=fish.y+(y+z*fish.bank)*s,wz=cz+(x*sn+z*c)*s;
+        var wx=cx+(x*c-z*sn)*s,wy=fish.y+(y+z*fish.bank)*s,wz=cz+(x*sn+z*c)*s;
         out[at]=wx;out[at+1]=wy;out[at+2]=wz;
         out[at+3]=.5+wx/(2*this.aspect);out[at+4]=.5+wz*.4330127-wy*.25;
         var material=asset.materials[Math.floor(j/3)],color=this.palettes[fish.kind][material];
@@ -165,8 +164,8 @@
       var corner=Math.floor(at/11)%asset.indices.length;
       if(asset.materials[Math.floor(corner/3)]>1)continue;
       var fishIndex=Math.floor(at/(asset.indices.length*11)),normalIndex=(fishIndex*asset.vertexCount+asset.indices[corner])*3;
-      var nx=normals[normalIndex],ny=normals[normalIndex+1],nz=normals[normalIndex+2],len=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
-      out[at+5]=nx/len;out[at+6]=ny/len;out[at+7]=nz/len;
+      var nx2=normals[normalIndex],ny2=normals[normalIndex+1],nz2=normals[normalIndex+2],len2=Math.sqrt(nx2*nx2+ny2*ny2+nz2*nz2)||1;
+      out[at+5]=nx2/len2;out[at+6]=ny2/len2;out[at+7]=nz2/len2;
     }
     return out;
   };

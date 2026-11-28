@@ -1,26 +1,62 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 let playwright;try{playwright=require('playwright');}catch{playwright=require(path.join(process.env.USERPROFILE,'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'));}
 const out=path.join(__dirname,'../docs/evidence-v'+require('../package.json').version),reports=[],errors=[],server=require('./serve.cjs')();
-function measureBedRefraction(low) {
+function measureUnifiedRefraction(low) {
   const width = 390, height = 844, aspect = width / height;
   const canvas = document.createElement('canvas');
   const texture = document.createElement('canvas');
   texture.width = 512; texture.height = 32;
   const painter = texture.getContext('2d');
-  painter.fillStyle = '#122e32';
+  painter.fillStyle = '#08181c';
   painter.fillRect(0, 0, texture.width, texture.height);
-  painter.fillStyle = '#ffffff';
+  painter.fillStyle = '#ff2222';
   painter.fillRect(254, 0, 4, texture.height);
   const field = new WaterCore.WaveField(96, 160, aspect);
-  const renderer = new WaterRenderer(canvas, texture, field);
-  renderer.low = low;
-  renderer.resize(width, height);
-  const gl = renderer.gl, draw = gl.drawElements;
-  // Isolate the bed so white surface highlights cannot masquerade as a moving marker.
-  gl.drawElements = () => {};
+  const proto = WebGLRenderingContext.prototype, shaderSource = proto.shaderSource;
+  let renderer;
   try {
+    // Isolate the refracted underwater buffer output of the unified water pass so
+    // surface specular highlights cannot bias the centroid measurement.
+    proto.shaderSource = function (shader, text) {
+      return shaderSource.call(this, shader, text.replace('col=mix(under,waterCol,waterAlpha);', 'col=under;'));
+    };
+    renderer = new WaterRenderer(canvas, texture, field);
+    proto.shaderSource = shaderSource;
+    renderer.low = low;
+    renderer.resize(width, height);
+    const gl = renderer.gl;
     const row = new Uint8Array(canvas.width * 4);
-    const centers = [];
+    const bedCenters = [], fishCenters = [];
+    function centroid(rowY, channelFilter) {
+      gl.readPixels(0, rowY, canvas.width, 1, gl.RGBA, gl.UNSIGNED_BYTE, row);
+      let weight = 0, weightedX = 0;
+      for (let x = 0; x < canvas.width; x++) {
+        const signal = channelFilter(row[x * 4], row[x * 4 + 1], row[x * 4 + 2]);
+        weight += signal;
+        weightedX += x * signal;
+      }
+      return weight ? weightedX / weight / canvas.width * width : null;
+    }
+    for (const direction of [0, 1, -1, 0]) {
+      for (let y = 0; y < field.height; y++) {
+        for (let x = 0; x < field.width; x++) {
+          field.current[y * field.width + x] = direction * .26 * Math.tanh((x / (field.width - 1) - .5) / .047);
+        }
+      }
+      renderer.fishSystem = null;
+      renderer.draw(0, 0);
+      bedCenters.push(centroid(Math.floor(canvas.height / 2), (r, g) => Math.max(0, r - g - 40)));
+    }
+    // Verify an underwater 3D fish passes through the exact same water refraction pass.
+    const darkBed = document.createElement('canvas'); darkBed.width = darkBed.height = 16;
+    darkBed.getContext('2d').fillStyle = '#08181c'; darkBed.getContext('2d').fillRect(0, 0, 16, 16);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, renderer.sceneTexture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, darkBed);
+    const school = new WaterFish.System(); school.attach(aspect);
+    school.items = school.items.slice(0, 1);
+    school.items[0].u = .5; school.items[0].v = .5; school.items[0].angle = Math.PI / 2; school.items[0].y = -.11;
+    renderer.fishSystem = school;
+    const fishRow = Math.floor((1 - (.5 - school.items[0].y * .25)) * canvas.height);
     for (const direction of [0, 1, -1, 0]) {
       for (let y = 0; y < field.height; y++) {
         for (let x = 0; x < field.width; x++) {
@@ -28,19 +64,12 @@ function measureBedRefraction(low) {
         }
       }
       renderer.draw(0, 0);
-      gl.readPixels(0, Math.floor(canvas.height / 2), canvas.width, 1, gl.RGBA, gl.UNSIGNED_BYTE, row);
-      let weight = 0, weightedX = 0;
-      for (let x = 0; x < canvas.width; x++) {
-        const signal = Math.max(0, row[x * 4] - 80);
-        weight += signal;
-        weightedX += x * signal;
-      }
-      centers.push(weight ? weightedX / weight / canvas.width * width : null);
+      fishCenters.push(centroid(fishRow, (r, g, b) => Math.max(0, r - 45)));
     }
-    return { centers, error: gl.getError() };
+    return { bedCenters, fishCenters, error: gl.getError() };
   } finally {
-    gl.drawElements = draw;
-    renderer.destroy();
+    proto.shaderSource = shaderSource;
+    if (renderer) renderer.destroy();
   }
 }
 (async()=>{
@@ -99,11 +128,14 @@ function measureBedRefraction(low) {
       assert.equal(coverage.rocks,0);assert.equal(coverage.error,0);assert(coverage.triangles<(low?50000:100000));assert(coverage.buffer[0]*coverage.buffer[1]<=(low?1000000:2000000));
       let refraction;
       if(viewport.width===390){
-        refraction=await page.evaluate(measureBedRefraction,low);
-        const [calm,right,left,reset]=refraction.centers;
-        assert(refraction.centers.every(Number.isFinite));
-        assert(right-calm>3&&calm-left>3,'the submerged marker must shift in opposite directions with wave slope');
-        assert(Math.abs(calm-reset)<.01,'clearing the waves must return the bed texture to its original location');
+        refraction=await page.evaluate(measureUnifiedRefraction,low);
+        const [bedCalm,bedPos,bedNeg,bedReset]=refraction.bedCenters;
+        const [fishCalm,fishPos,fishNeg,fishReset]=refraction.fishCenters;
+        assert(refraction.bedCenters.every(Number.isFinite)&&refraction.fishCenters.every(Number.isFinite));
+        // True Snell's-law refraction shifts both bed and fish in the same physical direction (proportional to depth).
+        assert(bedCalm-bedPos>3&&bedNeg-bedCalm>3,'the submerged bed marker must refract symmetrically under opposite wave slopes');
+        assert(fishCalm-fishPos>1.2&&fishNeg-fishCalm>1.2,'the submerged 3D fish must refract through the exact same water pass');
+        assert(Math.abs(bedCalm-bedReset)<.01&&Math.abs(fishCalm-fishReset)<.01,'clearing the waves must return both bed and fish to their calm positions');
         assert.equal(refraction.error,0);
       }
       reports.push({viewport,quality:low?'low':'normal',edges,coverage,refraction});await context.close();

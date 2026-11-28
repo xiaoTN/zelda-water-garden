@@ -23,7 +23,7 @@
       var apron = .73 * Math.log(1 + Math.exp((distance - 4.75) / .73));
       height -= .025 * distance + .61 * (distance + .38 * Math.expm1(-distance / .38) - apron + .0011);
     }
-    var ripples = .009 + .028 / (1 + Math.exp((distance + .45) * 2.7));
+    var ripples = .0014 + .034 / (1 + Math.exp((distance + .35) * 2.8));
     var phase = distance * 13.3 + .65 * Math.sin(x * 2.7 + z) + .8 * Math.sin(x * 1.27 - z * .8);
     var undulation = .073 * Math.sin(x * .88 + z * .56) * Math.cos(z * .9 - x * .32);
     return height + undulation + ripples * (Math.sin(phase) + .24 * Math.sin(phase * 2 + .6));
@@ -49,7 +49,11 @@
     for (var z = 1; z < rows - 1; z++) {
       for (var x = 1; x < columns - 1; x++) {
         var i = z * columns + x, h = this.base;
-        var slope = Math.hypot(h[i - 1] - h[i + 1], h[i - columns] - h[i + columns]) / (2 * spacing);
+        var gx = ((h[i - columns - 1] + 2 * h[i - 1] + h[i + columns - 1]) -
+          (h[i - columns + 1] + 2 * h[i + 1] + h[i + columns + 1])) / (8 * spacing);
+        var gz = ((h[i - columns - 1] + 2 * h[i - columns] + h[i - columns + 1]) -
+          (h[i + columns - 1] + 2 * h[i + columns] + h[i + columns + 1])) / (8 * spacing);
+        var slope = Math.hypot(gx, gz);
         this.looseDepth[i] = .04 * Math.max(0, Math.min(1, (slope - .29) / .27));
       }
     }
@@ -154,9 +158,10 @@
   };
 
   Field.prototype.step = function () {
-    var h = this.surface, bed = this.bed, mobile = this.mobile, incoming = this.incoming;
+    var h = this.surface, base = this.base, bed = this.bed, mobile = this.mobile, incoming = this.incoming;
     var settled = this.settled, transport = this.transport;
     var looseDepth = this.looseDepth, erodedDepth = this.erodedDepth;
+    var invS = 1 / spacing, invD = 1 / (spacing * Math.SQRT2), diagRepose = repose * spacing * Math.SQRT2, cardRepose = repose * spacing;
     var flow = 0;
     incoming.fill(0);
     settled.fill(0);
@@ -165,35 +170,54 @@
       for (var col = 1; col < columns - 1; col++) {
         var i = row * columns + col;
         var depth = mobile[i];
-        var adjacent = mobile[i - 1] + mobile[i + 1] + mobile[i - columns] + mobile[i + columns];
-        if (depth < restDepth && adjacent < .0018) {
+        var iW = i - 1, iE = i + 1, iN = i - columns, iS = i + columns;
+        var iNW = iN - 1, iNE = iN + 1, iSW = iS - 1, iSE = iS + 1;
+        var adjacent = mobile[iW] + mobile[iE] + mobile[iN] + mobile[iS] +
+          mobile[iNW] + mobile[iNE] + mobile[iSW] + mobile[iSE];
+        if (depth < restDepth && adjacent < .0016) {
           settled[i] = depth;
           continue;
         }
-        var west = h[i - 1], east = h[i + 1], north = h[i - columns], south = h[i + columns];
-        var alongX = Math.abs(west - east) > Math.abs(north - south);
-        var forward = alongX ? (east < west ? 1 : -1) : (south < north ? columns : -columns);
-        var side = alongX ? columns : 1;
-        var slope = (h[i] - h[i + forward]) / spacing;
-        // The steep edge above a disturbed patch can release fresh sand even after touch-up.
-        var excess = this.base[i] + bed[i] - this.base[i + forward] - bed[i + forward] - repose * spacing;
-        var loosened = Math.min(.012, Math.max(0, excess) * .19);
-        if (mobile[i + forward] > .0018 && loosened > restDepth) {
+        var hi = h[i], bi = base[i] + bed[i];
+        // Steep headwalls and side scarps adjacent to moving sand slump smoothly to repose.
+        var maxExcess = 0;
+        if (mobile[iS] > .0016) maxExcess = Math.max(maxExcess, bi - base[iS] - bed[iS] - cardRepose);
+        if (mobile[iN] > .0016) maxExcess = Math.max(maxExcess, bi - base[iN] - bed[iN] - cardRepose);
+        if (mobile[iE] > .0016) maxExcess = Math.max(maxExcess, bi - base[iE] - bed[iE] - cardRepose);
+        if (mobile[iW] > .0016) maxExcess = Math.max(maxExcess, bi - base[iW] - bed[iW] - cardRepose);
+        if (mobile[iSW] > .0016) maxExcess = Math.max(maxExcess, (bi - base[iSW] - bed[iSW] - diagRepose) * .7071);
+        if (mobile[iSE] > .0016) maxExcess = Math.max(maxExcess, (bi - base[iSE] - bed[iSE] - diagRepose) * .7071);
+        if (mobile[iNW] > .0016) maxExcess = Math.max(maxExcess, (bi - base[iNW] - bed[iNW] - diagRepose) * .7071);
+        if (mobile[iNE] > .0016) maxExcess = Math.max(maxExcess, (bi - base[iNE] - bed[iNE] - diagRepose) * .7071);
+        var loosened = Math.min(.012, maxExcess * .20);
+        if (loosened > restDepth) {
           depth += loosened;
           settled[i] = -loosened;
         }
-        var center = Math.max(0, slope - .13);
-        var left = Math.max(0, (h[i] - h[i + forward - side]) / (spacing * Math.SQRT2) - .17) * .55;
-        var right = Math.max(0, (h[i] - h[i + forward + side]) / (spacing * Math.SQRT2) - .17) * .55;
-        var weights = center + left + right;
-        var deposit = depth * (weights < .04 ? .23 : .016 + .055 * Math.max(0, .5 - slope));
+        var sW = (hi - h[iW]) * invS, sE = (hi - h[iE]) * invS;
+        var sN = (hi - h[iN]) * invS, sS = (hi - h[iS]) * invS;
+        var sNW = (hi - h[iNW]) * invD, sNE = (hi - h[iNE]) * invD;
+        var sSW = (hi - h[iSW]) * invD, sSE = (hi - h[iSE]) * invD;
+        var maxSlope = Math.max(sW, sE, sN, sS, sNW, sNE, sSW, sSE);
+        var wW = Math.max(0, sW - .14), wE = Math.max(0, sE - .14);
+        var wN = Math.max(0, sN - .14), wS = Math.max(0, sS - .14);
+        var wNW = Math.max(0, sNW - .17) * .54, wNE = Math.max(0, sNE - .17) * .54;
+        var wSW = Math.max(0, sSW - .17) * .54, wSE = Math.max(0, sSE - .17) * .54;
+        var weights = wW + wE + wN + wS + wNW + wNE + wSW + wSE;
+        var deposit = depth * (weights < .04 ? .23 : .016 + .055 * Math.max(0, .5 - maxSlope));
         if (depth < restDepth) deposit = depth;
         settled[i] += deposit;
         var outflow = (depth - deposit) * Math.min(.22, weights * .32);
         if (outflow > 0) {
-          incoming[i + forward] += outflow * center / weights;
-          incoming[i + forward - side] += outflow * left / weights;
-          incoming[i + forward + side] += outflow * right / weights;
+          var scale = outflow / weights;
+          if (wW > 0) incoming[iW] += scale * wW;
+          if (wE > 0) incoming[iE] += scale * wE;
+          if (wN > 0) incoming[iN] += scale * wN;
+          if (wS > 0) incoming[iS] += scale * wS;
+          if (wNW > 0) incoming[iNW] += scale * wNW;
+          if (wNE > 0) incoming[iNE] += scale * wNE;
+          if (wSW > 0) incoming[iSW] += scale * wSW;
+          if (wSE > 0) incoming[iSE] += scale * wSE;
           transport[i] = outflow;
           flow += outflow;
         }
@@ -203,11 +227,13 @@
     for (var index = 0; index < h.length; index++) {
       var arrival = incoming[index];
       var depthNext = arrival + mobile[index] - settled[index] - transport[index];
-      // Grains arriving from uphill entrain a finite surface layer. The smaller
-      // diagonal flows seed the next cells, so the slide fans out as it travels.
-      if (arrival > .00055 && erodedDepth[index] < looseDepth[index]) {
+      // Grains arriving from uphill entrain a finite surface layer with a smooth onset
+      // so the avalanche widens cleanly without hard grid-stepped cliffs.
+      if (arrival > .00045 && erodedDepth[index] < looseDepth[index]) {
         var remaining = Math.max(0, .105 + bed[index] + settled[index]);
-        var eroded = Math.min(looseDepth[index] - erodedDepth[index], remaining, (arrival - .00055) * .78);
+        var drive = arrival - .00045;
+        var smoothDrive = drive * drive / (drive + .00065);
+        var eroded = Math.min(looseDepth[index] - erodedDepth[index], remaining, smoothDrive * .88);
         erodedDepth[index] += eroded;
         settled[index] -= eroded;
         depthNext += eroded;
@@ -221,7 +247,7 @@
       }
       bed[index] += settled[index];
       mobile[index] = depthNext;
-      h[index] = this.base[index] + bed[index] + depthNext;
+      h[index] = base[index] + bed[index] + depthNext;
       active = active || depthNext > 0;
     }
     this.active = active;
