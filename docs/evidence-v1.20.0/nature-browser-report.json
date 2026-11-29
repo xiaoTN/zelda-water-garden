@@ -1,0 +1,146 @@
+{
+  "date": "2026-11-29",
+  "browser": "158.0.4370.45",
+  "errors": [],
+  "reports": [
+    {
+      "scenario": "distinct snow brush, footsteps and rolling sounds; later rolls resume phase and scene exits fade",
+      "paused": 2.701333333333334,
+      "resumed": 2.8106666666666675,
+      "result": "passed"
+    },
+    {
+      "scenario": "rolling sample plays across two seamless loop boundaries; real PCM fades to silence and resumes its saved phase",
+      "duration": 8.68,
+      "expectedDuration": 8.68,
+      "expectedLoop": 8.08,
+      "loopDuration": 8.08,
+      "bytes": 52732,
+      "seam": 0.004307027906179428,
+      "adjacent": 0.004307027906179428,
+      "seams": [
+        {
+          "before": 0.04836601797017892,
+          "after": 0.03901016951470177
+        },
+        {
+          "before": 0.04836601797017892,
+          "after": 0.03901016951470177
+        }
+      ],
+      "fade": {
+        "early": 0.15280450815334917,
+        "settled": 0.8999999761581421,
+        "tail": 0.16318309716880322,
+        "silent": 0,
+        "resumeStart": 0.152804505918175,
+        "resumed": 0.899865997582674,
+        "paused": 1.7,
+        "phase": 1.7
+      },
+      "result": "passed"
+    },
+    {
+      "scenario": "nature copy across all three scenes",
+      "copy": [
+        {
+          "scene": "water",
+          "title": "片刻 · 水光",
+          "subtitle": "风过水面，留下一点温柔"
+        },
+        {
+          "scene": "snow",
+          "title": "片刻 · 雪落",
+          "subtitle": "雪落无声，时光也轻了"
+        },
+        {
+          "scene": "sand",
+          "title": "片刻 · 沙丘",
+          "subtitle": ""
+        }
+      ],
+      "result": "passed"
+    },
+    {
+      "scenario": "twelve sphere meshes, ray picking, depth and both GPU budgets",
+      "result": "passed",
+      "geometry": {
+        "budgets": [
+          {
+            "low": false,
+            "cameraEye": [
+              0,
+              12,
+              6
+            ],
+            "snow": 98624,
+            "calls": 14,
+            "balls": 12,
+            "flakes": 720,
+            "picked": true,
+            "depth": true,
+            "pixels": 740610,
+            "reducedHidesFlakes": true
+          },
+          {
+            "low": true,
+            "cameraEye": [
+              0,
+              12,
+              6
+            ],
+            "snow": 38472,
+            "calls": 14,
+            "balls": 12,
+            "flakes": 300,
+            "picked": true,
+            "depth": true,
+            "pixels": 329160,
+            "reducedHidesFlakes": true
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "two-finger rolling starts only on travel and cancellation leaves both spheres",
+      "result": "passed"
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "result": "passed"
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "result": "passed"
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "result": "passed"
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "result": "passed"
+    },
+    {
+      "scenario": "offline WebGL, touch fallback, reduced motion",
+      "result": "passed",
+      "networkRequests": 0
+    },
+    {
+      "scenario": "unsupported hardware shows explicit 3D unavailable state",
+      "result": "passed"
+    }
+  ]
+}

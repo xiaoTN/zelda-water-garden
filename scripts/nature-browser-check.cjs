@@ -37,7 +37,7 @@ async function run() {
       assert.equal((await state()).camera,'perspective');
       assert.equal(await page.evaluate(()=>document.getElementById('nature').getContext('2d')),null,'main scene is a WebGL context, never a composited 2D canvas');
       assert(await page.locator('#nature').isVisible()); assert.equal(await page.locator('#water').isVisible(), false);
-      for (const selector of ['button[data-scene="snow"]','[data-nature="0"]','[data-nature="1"]','[data-nature="2"]','#reset']) {
+      for (const selector of ['button[data-scene="snow"]','[data-nature="0"]','[data-nature="1"]','[data-nature="2"]','[data-nature="3"]','#reset']) {
         const b = await page.locator(selector).boundingBox(); assert(b.x >= 0 && b.x + b.width <= viewport.width && b.y >= 0 && b.y + b.height <= viewport.height, selector + ' must fit viewport'); assert(b.width >= 44 && b.height >= 44);
       }
       const steps = await page.evaluate(() => WaterGarden.inspect().steps);

@@ -1,0 +1,129 @@
+{
+  "browser": "158.0.4370.45",
+  "errors": [],
+  "reports": [
+    {
+      "quality": "normal",
+      "released": {
+        "u": 0.5966128318999082,
+        "v": 0.4706291859772187,
+        "radius": 0.01700984232652409,
+        "rotation": [
+          0.037220251925287995,
+          0.0869041880199785,
+          -0.23548918799462354,
+          -0.9672678828994784
+        ],
+        "vx": 9.361246828583507,
+        "vz": 0.3301036884531055,
+        "speed": 9.367065209060687
+      },
+      "coast": {
+        "u": 0.6517455757309656,
+        "v": 0.4715275419256201,
+        "radius": 0.017902057610809374,
+        "rotation": [
+          0.06285838603811776,
+          0.045829866133380644,
+          0.46740361647693274,
+          -0.8806147318658505
+        ],
+        "vx": 9.001553366410917,
+        "vz": 0.3174198931478592,
+        "speed": 9.007148183354692
+      },
+      "distance": 0.3059023831835253,
+      "grabSpeed": 0,
+      "persistentPanel": true,
+      "defaults": {
+        "boatInertia": 1.1,
+        "boatFriction": 1.25,
+        "boatThrowThreshold": 0.15,
+        "boatMaxSpeed": 1.5,
+        "boatSize": 0.6,
+        "boatRocking": 0.7,
+        "boatFlow": 1,
+        "inertia": 1.15,
+        "friction": 4.6,
+        "throwThreshold": 3.8,
+        "maxSpeed": 10,
+        "growth": 0.035,
+        "initialRadius": 0.01,
+        "snowBrush": 0.02,
+        "snowfall": 1,
+        "waterStroke": 1,
+        "sceneDuration": 0.66
+      }
+    },
+    {
+      "quality": "low",
+      "released": {
+        "u": 0.49215756369265323,
+        "v": 0.46926744392831893,
+        "radius": 0.03680897122822923,
+        "rotation": [
+          0.05699739197251759,
+          0.06702188881691984,
+          -0.23962761489988213,
+          -0.9668701928930986
+        ],
+        "vx": 9.998744727714971,
+        "vz": 0.15844200829349703,
+        "speed": 10
+      },
+      "coast": {
+        "u": 0.5108629893643315,
+        "v": 0.4699089049816441,
+        "radius": 0.03822596518760857,
+        "rotation": [
+          0.0754078597581023,
+          0.030437864777869732,
+          0.2884641803424264,
+          -0.9540312404391371
+        ],
+        "vx": 9.435862868280415,
+        "vz": 0.14952247542517766,
+        "speed": 9.437047474695163
+      },
+      "distance": 0.4858265003586296,
+      "grabSpeed": 0,
+      "persistentPanel": true,
+      "defaults": {
+        "boatInertia": 1.1,
+        "boatFriction": 1.25,
+        "boatThrowThreshold": 0.15,
+        "boatMaxSpeed": 1.5,
+        "boatSize": 0.6,
+        "boatRocking": 0.7,
+        "boatFlow": 1,
+        "inertia": 1.15,
+        "friction": 4.6,
+        "throwThreshold": 3.8,
+        "maxSpeed": 10,
+        "growth": 0.035,
+        "initialRadius": 0.01,
+        "snowBrush": 0.02,
+        "snowfall": 1,
+        "waterStroke": 1,
+        "sceneDuration": 0.66
+      }
+    },
+    {
+      "scenario": "native touch fallback and page exit",
+      "launchSpeed": 6.5877193387934225,
+      "result": "passed"
+    },
+    {
+      "scenario": "compact panel layout and safe area",
+      "result": "passed"
+    },
+    {
+      "scenario": "offline file URL",
+      "developerPanel": false
+    },
+    {
+      "scenario": "bridged container",
+      "developerPanel": false
+    }
+  ]
+}

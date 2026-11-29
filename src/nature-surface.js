@@ -3,39 +3,145 @@
   var vertex = [
     'precision highp float; attribute vec3 aPosition; uniform mat4 uCamera;',
     'uniform sampler2D uNoise,uTracks; uniform float uAspect,uTime; uniform mediump float uObject; uniform vec2 uFieldDomain;',
-    'uniform vec4 uBall;uniform mediump vec4 uRotation; varying mediump vec3 vNormal,vWorld,vLocal; varying mediump float vCut;',
-    'vec2 trackAt(vec2 uv){vec2 p=(uv-vec2(uFieldDomain.x))/uFieldDomain.y;if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)return vec2(0.);return texture2D(uTracks,p).rg;}',
+    'uniform vec4 uBall;uniform mediump vec4 uRotation;',
+    'varying mediump vec3 vNormal,vWorld,vLocal; varying mediump vec2 vFieldUv,vBaseSlope; varying mediump float vFlakeSeed;',
+    'vec2 fieldCoord(vec2 uv){return (uv-vec2(uFieldDomain.x))/uFieldDomain.y;}',
+    'vec2 trackAt(vec2 uv){vec2 p=fieldCoord(uv);if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)return vec2(0.);return texture2D(uTracks,p).rg;}',
     'float noiseAt(vec2 uv){vec2 n=texture2D(uNoise,vec2(uv.x*uAspect,uv.y)*.85).rg;return n.r+n.g/255.;}',
     'float heightAt(vec2 uv){vec2 t=trackAt(uv);return .16+noiseAt(uv)*.045+(t.g-t.r)*.38;}',
     'vec3 rotate(vec3 p){return p+2.*cross(uRotation.xyz,cross(uRotation.xyz,p)+uRotation.w*p);}',
-    'void main(){vec3 p;vCut=0.;vLocal=aPosition;',
-    'if(uObject<.5){vec2 uv=aPosition.xy;float h=heightAt(uv);float e=.0025;',
-    'float dx=(heightAt(uv+vec2(e,0.))-heightAt(uv-vec2(e,0.)))/(24.*e*uAspect);float dz=(heightAt(uv+vec2(0.,e))-heightAt(uv-vec2(0.,e)))/(24.*e);',
-    'vNormal=normalize(vec3(-dx,1.,-dz));vCut=trackAt(uv).r;',
+    'float ballRelief(vec3 n){',
+    '  return .011*sin(n.x*8.5+n.y*5.7)*cos(n.z*7.9-n.x*4.6)',
+    '       +.006*sin(n.x*18.+n.z*15.)*cos(n.y*16.-n.z*12.)',
+    '       +.003*sin(n.x*34.-n.y*31.+n.z*28.);',
+    '}',
+    'void main(){vec3 p;vFieldUv=vec2(-1.);vBaseSlope=vec2(0.);vFlakeSeed=.5;vLocal=aPosition;',
+    'if(uObject<.5){vec2 uv=aPosition.xy;float h=heightAt(uv);float e=.004;',
+    'float bx=(noiseAt(uv+vec2(e,0.))-noiseAt(uv-vec2(e,0.)))*.045/(24.*e*uAspect);',
+    'float bz=(noiseAt(uv+vec2(0.,e))-noiseAt(uv-vec2(0.,e)))*.045/(24.*e);',
+    'vBaseSlope=vec2(bx,bz);vFieldUv=fieldCoord(uv);vNormal=normalize(vec3(-bx,1.,-bz));',
     'p=vec3((uv.x-.5)*12.*uAspect,h,(uv.y-.5)*12.);',
-    '}else if(uObject<1.5){vec3 n=normalize(aPosition);float rough=1.+.018*sin(n.x*23.)*sin(n.y*19.)*sin(n.z*27.)+.008*sin(n.x*51.+n.z*39.);',
-    'p=uBall.xyz+rotate(n*rough)*uBall.w;vNormal=rotate(n);',
-    '}else {p=aPosition;p.x*=uAspect;p.y=mod(p.y-uTime*(.5+fract(p.x)*.6),6.);p.z+=sin(uTime*.3+p.x)*.15;vNormal=vec3(0.,1.,0.);}',
-    'vWorld=p;gl_Position=uCamera*vec4(p,1.);gl_PointSize=clamp(96./gl_Position.w,3.,9.);}'
+    '}else if(uObject<1.5){vec3 n=normalize(aPosition);float b0=ballRelief(n);',
+    'vec3 up=abs(n.y)<.9 ? vec3(0.,1.,0.) : vec3(1.,0.,0.);',
+    'vec3 t1=normalize(cross(up,n)),t2=cross(n,t1);float eps=.04;',
+    'float db1=(ballRelief(normalize(n+t1*eps))-b0)/eps;float db2=(ballRelief(normalize(n+t2*eps))-b0)/eps;',
+    'p=uBall.xyz+rotate(n*(1.+b0))*uBall.w;vNormal=rotate(normalize(n-t1*db1*.55-t2*db2*.55));vFlakeSeed=uBall.w;',
+    '}else{p=aPosition;float seed=fract(sin(dot(aPosition.xz,vec2(12.9898,78.233)))*43758.5453);vFlakeSeed=seed;',
+    'p.x=p.x*uAspect+sin(uTime*(.45+seed*.38)+seed*19.3)*.38;p.y=mod(p.y-uTime*(.40+seed*.52),6.2);',
+    'p.z+=cos(uTime*(.36+seed*.32)+seed*13.7)*.28;vNormal=vec3(0.,1.,0.);}',
+    'vWorld=p;gl_Position=uCamera*vec4(p,1.);',
+    'gl_PointSize=clamp((52.+vFlakeSeed*64.)/gl_Position.w,2.2,9.2);}'
   ].join('\n');
   var fragment = [
-    'precision mediump float;uniform float uLight,uObject,uShadowCount;uniform vec4 uShadows[12];',
-    'varying vec3 vNormal,vWorld,vLocal;varying float vCut;',
-    'uniform sampler2D uSnowColor,uSnowNormal;uniform mediump vec4 uRotation;',
+    'precision mediump float;uniform float uLight,uObject,uShadowCount;uniform vec4 uShadows[12];uniform vec2 uTrackScale;',
+    'varying vec3 vNormal,vWorld,vLocal;varying vec2 vFieldUv,vBaseSlope;varying float vFlakeSeed;',
+    'uniform sampler2D uTracks,uSnowColor,uSnowNormal;uniform mediump vec4 uRotation;',
     'vec3 snowRotate(vec3 p){return p+2.*cross(uRotation.xyz,cross(uRotation.xyz,p)+uRotation.w*p);}',
     'vec3 snowColor(vec3 p,vec3 w){return texture2D(uSnowColor,p.yz).rgb*w.x+texture2D(uSnowColor,p.xz).rgb*w.y+texture2D(uSnowColor,p.xy).rgb*w.z;}',
     'vec3 snowBump(vec3 p,vec3 w){vec2 x=texture2D(uSnowNormal,p.yz).xy*2.-1.,y=texture2D(uSnowNormal,p.xz).xy*2.-1.,z=texture2D(uSnowNormal,p.xy).xy*2.-1.;return vec3(0.,x)*w.x+vec3(y.x,0.,y.y)*w.y+vec3(z,0.)*w.z;}',
-    'void main(){vec3 sun=normalize(vec3(-.6,1.,-.45));vec3 n=normalize(vNormal),albedo=vec3(1.);if(uObject<1.5){vec3 bump;if(uObject>.5){vec3 w=pow(abs(normalize(vLocal)),vec3(4.));w/=w.x+w.y+w.z;vec3 p=vLocal*1.35;albedo=snowColor(p,w);bump=snowRotate(snowBump(p,w));}else{vec2 uv=vWorld.xz*.8;albedo=texture2D(uSnowColor,uv).rgb;vec2 detail=texture2D(uSnowNormal,uv).xy*2.-1.;bump=vec3(detail.x,0.,detail.y);}n=normalize(n+bump*.55);}float lit=max(0.,dot(n,sun));',
-    'float grain=sin(vLocal.x*197.+sin(vLocal.y*171.))*sin(vLocal.z*187.+vLocal.y*93.);',
-    'if(uObject>.5&&uObject<1.5)lit=clamp(lit+grain*.025,0.,1.);float shadow=1.,contact=1.;',
-    'if(uObject<.5){for(int i=0;i<12;i++){if(float(i)>=uShadowCount)break;vec3 d=uShadows[i].xyz-vWorld;float along=dot(d,sun);float perp=length(d-sun*along);float r=uShadows[i].w;float softness=r*.04+max(0.,along-r)*.12;if(along>0.)shadow*=smoothstep(r-softness,r+softness,perp);float gap=max(0.,length(d)-r);contact*=1.-.22*exp(-gap/max(.001,r*.12));}}',
-    'vec3 shade=vec3(.40,.53,.69),white=vec3(1.,.99,.96);',
-    'if(uLight>.5&&uLight<1.5){shade=vec3(.41,.32,.53);white=vec3(1.,.85,.72);}if(uLight>1.5){shade=vec3(.10,.17,.29);white=vec3(.62,.75,.88);}',
-    'float ambient=.20;vec3 col=mix(shade,white,ambient+lit*shadow*(1.-ambient))*contact;',
-    'if(uObject<1.5)col*=.48+albedo*.62;col*=1.-vCut*.1;col+=grain*.003;',
-    'if(uObject>1.5&&uObject<2.5){if(length(gl_PointCoord-.5)>.5)discard;col=white;}',
-    'float fog=(1.-smoothstep(-13.,3.,vWorld.z))*.38;col=mix(col,mix(vec3(.76,.85,.89),vec3(.19,.29,.40),step(1.5,uLight)),fog);',
-    'gl_FragColor=vec4(col,1.);}'
+    'float hash21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+    'vec2 clodGrad(vec2 p){',
+    '  vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f),du=6.*f*(1.-f);',
+    '  float a=hash21(i),b=hash21(i+vec2(1.,0.)),c=hash21(i+vec2(0.,1.)),d=hash21(i+vec2(1.,1.));',
+    '  return vec2((b-a)+(a-b-c+d)*u.y,(c-a)+(a-b-c+d)*u.x)*du;',
+    '}',
+    'float snowSparkle(vec2 p,vec3 n,vec3 H){',
+    '  vec2 id=floor(p),f=fract(p)-.5;',
+    '  float r1=fract(sin(dot(id,vec2(127.1,311.7)))*43758.5453);',
+    '  float r2=fract(sin(dot(id,vec2(269.5,183.3)))*43758.5453);',
+    '  float r3=fract(sin(dot(id,vec2(419.2,371.9)))*43758.5453);',
+    '  if(r3<.76)return 0.;',
+    '  vec2 jit=(vec2(r1,r2)-.5)*.45;',
+    '  float mask=smoothstep(.24,.02,length(f-jit));',
+    '  vec3 facet=normalize(n+vec3(r1-.5,.22,r2-.5)*.92);',
+    '  return pow(max(0.,dot(facet,H)),160.)*mask;',
+    '}',
+    'void main(){',
+    '  vec3 sun=normalize(vec3(-.66,.72,-.46));',
+    '  vec3 shadeCol=vec3(.53,.67,.85),litCol=vec3(.96,.97,.95),iceCol=vec3(.72,.85,.98),fogCol=vec3(.80,.87,.92);',
+    '  if(uLight>.5&&uLight<1.5){',
+    '    sun=normalize(vec3(-.76,.52,-.42));',
+    '    shadeCol=vec3(.50,.44,.64);litCol=vec3(.99,.87,.77);iceCol=vec3(.74,.65,.80);fogCol=vec3(.76,.69,.75);',
+    '  }else if(uLight>1.5){',
+    '    sun=normalize(vec3(.48,.82,-.44));',
+    '    shadeCol=vec3(.24,.35,.50);litCol=vec3(.70,.82,.95);iceCol=vec3(.40,.55,.74);fogCol=vec3(.21,.31,.43);',
+    '  }',
+    '  if(uObject>1.5){',
+    '    float d=length(gl_PointCoord-.5);if(d>.5)discard;',
+    '    float soft=smoothstep(.5,.08,d);',
+    '    float depthFade=smoothstep(22.,6.,length(vec3(0.,12.,6.)-vWorld));',
+    '    vec3 flakeCol=mix(shadeCol,litCol,.85)+vec3(.08);',
+    '    gl_FragColor=vec4(flakeCol,soft*mix(.22,.68,vFlakeSeed)*mix(.55,1.,depthFade));return;',
+    '  }',
+    '  vec3 V=normalize(vec3(0.,12.,6.)-vWorld);',
+    '  vec3 H=normalize(sun+V);',
+    '  float cut=0.,rim=0.,shadow=1.,contact=1.;',
+    '  vec3 n=normalize(vNormal),albedo=vec3(1.);',
+    '  vec2 sparkUv=vWorld.xz*26.;',
+    '  if(uObject<.5){',
+    '    vec4 tr=vec4(0.,0.,.50196,.50196);',
+    '    if(vFieldUv.x>=0.&&vFieldUv.x<=1.&&vFieldUv.y>=0.&&vFieldUv.y<=1.)tr=texture2D(uTracks,vFieldUv);',
+    '    cut=tr.r;rim=tr.g;',
+    '    vec2 grad=(tr.ba*255.-128.)/254.;',
+    '    vec2 rawSlope=-grad*uTrackScale*.72;',
+    '    vec2 trackSlope=rawSlope/(1.+length(rawSlope)*.32);',
+    '    vec2 slope=vBaseSlope+trackSlope;',
+    '    n=normalize(vec3(-slope.x,1.,-slope.y));',
+    '    vec2 uv1=vWorld.xz*.42;',
+    '    vec2 uv2=vec2(vWorld.x*.8-vWorld.z*.6,vWorld.x*.6+vWorld.z*.8)*1.15;',
+    '    vec2 uv3=vec2(vWorld.x*.6+vWorld.z*.8,-vWorld.x*.8+vWorld.z*.6)*2.85;',
+    '    albedo=texture2D(uSnowColor,uv1).rgb*.45+texture2D(uSnowColor,uv2).rgb*.35+texture2D(uSnowColor,uv3).rgb*.20;',
+    '    vec2 b1=texture2D(uSnowNormal,uv1).xy*2.-1.;',
+    '    vec2 b2=texture2D(uSnowNormal,uv2).xy*2.-1.;',
+    '    vec2 b3=texture2D(uSnowNormal,uv3).xy*2.-1.;',
+    '    vec2 rb2=vec2(b2.x*.8+b2.y*.6,-b2.x*.6+b2.y*.8);',
+    '    vec2 rb3=vec2(b3.x*.6-b3.y*.8,b3.x*.8+b3.y*.6);',
+    '    vec2 detail=b1*.42+rb2*.34+rb3*(.24+rim*.32);',
+    '    float clodMask=smoothstep(.08,.70,rim);',
+    '    vec2 clodB=(clodGrad(vWorld.xz*4.2)*.65+clodGrad(vWorld.xz*8.7+vec2(7.1,3.4))*.35)*clodMask;',
+    '    float bumpStr=mix(.34,.20,cut)+rim*.38;',
+    '    n=normalize(n+vec3(detail.x*bumpStr+clodB.x*.46,0.,detail.y*bumpStr+clodB.y*.46));',
+    '    for(int i=0;i<12;i++){',
+    '      if(float(i)>=uShadowCount)break;',
+    '      vec3 d=uShadows[i].xyz-vWorld;',
+    '      float along=dot(d,sun);',
+    '      float perp=length(d-sun*along);',
+    '      float r=uShadows[i].w;',
+    '      float softness=r*.24+max(0.,along-r)*.26;',
+    '      if(along>0.){float occ=smoothstep(r-softness,r+softness,perp);shadow*=mix(.20,1.,occ);}',
+    '      float gap=max(0.,length(d)-r);',
+    '      contact*=1.-.22*exp(-gap/max(.001,r*.24));',
+    '    }',
+    '  }else{',
+    '    vec3 ln=normalize(vLocal);vec3 w=pow(abs(ln),vec3(4.));w/=w.x+w.y+w.z;',
+    '    vec3 p1=vLocal*1.35,p2=vLocal*3.2;',
+    '    albedo=mix(snowColor(p1,w),snowColor(p2,w),.40);',
+    '    vec3 bump=snowRotate(snowBump(p1,w)*.58+snowBump(p2,w)*.42);',
+    '    n=normalize(n+bump*.30);',
+    '    float ballScale=max(1.2,vFlakeSeed*14.);',
+    '    sparkUv=vec2(vLocal.x*1.1+vLocal.y*.7,vLocal.z*1.1-vLocal.y*.6)*ballScale*7.2;',
+    '  }',
+    '  float ndotl=dot(n,sun);',
+    '  float direct=max(0.,ndotl)*shadow;',
+    '  float wrap=clamp((ndotl+.68)/1.68,0.,1.);',
+    '  float hemi=.60+.40*n.y;',
+    '  float groundBounce=max(0.,-n.y)*.38;',
+    '  float ao=(1.-cut*.12)*contact;',
+    '  float lightMix=clamp(direct*.72+wrap*.24*mix(.42,1.,shadow)+groundBounce*.42+rim*.12*wrap,0.,1.);',
+    '  vec3 col=mix(shadeCol*mix(.86,1.02,hemi),litCol,lightMix);',
+    '  col*=.82+albedo*.20;',
+    '  col=mix(col,col*iceCol/max(litCol,vec3(.01)),cut*.30);',
+    '  col*=ao;',
+    '  float fresnel=pow(1.-max(0.,dot(n,V)),3.0);',
+    '  float sheen=fresnel*(.06+.11*wrap)*(1.-cut*.55)*ao;',
+    '  float spec=pow(max(0.,dot(n,H)),mix(18.,40.,cut))*mix(.02,.09,cut)*shadow;',
+    '  float fog=(1.-smoothstep(-13.,3.,vWorld.z))*.34;',
+    '  float sp=snowSparkle(sparkUv,n,H)*.75+snowSparkle(sparkUv*1.61+vec2(5.3,2.7),n,H)*.55;',
+    '  float sparkleAmt=sp*smoothstep(.15,.70,direct)*(1.-cut*.60)*(1.-fog*1.8);',
+    '  col+=litCol*(spec+sheen+sparkleAmt*.68);',
+    '  col=mix(col,fogCol,fog);',
+    '  gl_FragColor=vec4(col,1.);',
+    '}'
   ].join('\n');
   function noiseData() {
     var n=256, data=new Uint8Array(n*n*4), values=new Float32Array(n*n);
@@ -74,7 +180,7 @@
       this.program=gl.createProgram();shaders.forEach(function(s){gl.attachShader(this.program,s);},this);gl.linkProgram(this.program);
       if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(this.program));
       this.attribute=gl.getAttribLocation(this.program,'aPosition');this.uniforms={};
-      var names=['uCamera','uFieldDomain','uNoise','uTracks','uAspect','uObject','uTime','uBall','uRotation','uLight','uShadowCount','uShadows[0]','uSnowColor','uSnowNormal'];
+      var names=['uCamera','uFieldDomain','uTrackScale','uNoise','uTracks','uAspect','uObject','uTime','uBall','uRotation','uLight','uShadowCount','uShadows[0]','uSnowColor','uSnowNormal'];
       names.forEach(function(n){this.uniforms[n]=gl.getUniformLocation(this.program,n);},this);
       for(i=0;i<2;i++){
         var texture=gl.createTexture();this.textures.push(texture);gl.bindTexture(gl.TEXTURE_2D,texture);
@@ -140,6 +246,11 @@
     }
     return .16+n*.045+(rim-cut)*.38;
   };
+  Surface.prototype.basePoint=function(u,v){
+    var ray=this.camera.ray(u,v);if(ray.direction[1]>=-1e-6)return null;
+    var t=(.16-ray.origin[1])/ray.direction[1];
+    return {u:(ray.origin[0]+ray.direction[0]*t)/(12*this.aspect)+.5,v:(ray.origin[2]+ray.direction[2]*t)/12+.5};
+  };
   Surface.prototype.point=function(u,v,pickBall){
     var self=this;
     var p=window.Nature3D.intersect(this.camera,u,v,function(x,z){return self.height(x,z,self.snow);});
@@ -174,18 +285,48 @@
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.textures[0]);gl.uniform1i(U.uNoise,0);
     gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.textures[1]);
     if(this.revision!==field.revision){
-      if(!this.pixels)this.pixels=new Uint8Array(field.depth.length*4);
-      var heights=field.renderDepth();
-      for(var i=0;i<heights.length;i++){this.pixels[i*4]=Math.round(Math.max(0,heights[i])*255);this.pixels[i*4+1]=Math.round(Math.max(0,-heights[i])*255);this.pixels[i*4+2]=128;this.pixels[i*4+3]=128;}
-      if(this.trackSize!==field.size){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,field.size,field.size,0,gl.RGBA,gl.UNSIGNED_BYTE,this.pixels);this.trackSize=field.size;}
-      else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,field.size,field.size,gl.RGBA,gl.UNSIGNED_BYTE,this.pixels);
+      if(!this.pixels){
+        this.pixels=new Uint8Array(field.depth.length*4);
+        for(var z=0;z<field.depth.length;z++){this.pixels[z*4+2]=128;this.pixels[z*4+3]=128;}
+      }
+      var heights=field.renderDepth(),px=this.pixels,n=field.size;
+      var dirty=field.consumeUploadDirty?field.consumeUploadDirty():null;
+      if(this.trackSize!==n)dirty=null;
+      var gy0=dirty?dirty.y0:0,gy1=dirty?dirty.y1:n-1;
+      var gx0=dirty?dirty.x0:0,gx1=dirty?dirty.x1:n-1;
+      if(!field.active&&!dirty){
+        for(var k=0;k<heights.length;k++){var o=k*4;px[o]=0;px[o+1]=0;px[o+2]=128;px[o+3]=128;}
+      }else{
+        for(var gy=gy0;gy<=gy1;gy++){
+          var ym=gy>0?(gy-1)*n:0,y0=gy*n,yp=gy<n-1?(gy+1)*n:(n-1)*n;
+          for(var gx=gx0;gx<=gx1;gx++){
+            var xm=gx>0?gx-1:0,xp=gx<n-1?gx+1:n-1,at=y0+gx,o4=at*4,h=heights[at];
+            if(h===0&&heights[y0+xm]===0&&heights[y0+xp]===0&&heights[ym+gx]===0&&heights[yp+gx]===0&&heights[ym+xm]===0&&heights[ym+xp]===0&&heights[yp+xm]===0&&heights[yp+xp]===0){
+              px[o4]=0;px[o4+1]=0;px[o4+2]=128;px[o4+3]=128;continue;
+            }
+            px[o4]=h>0?((h*255+.5)|0):0;
+            px[o4+1]=h<0?((-h*255+.5)|0):0;
+            var sx=((heights[ym+xp]+heights[y0+xp]*2+heights[yp+xp])-(heights[ym+xm]+heights[y0+xm]*2+heights[yp+xm]))*.125;
+            var sz=((heights[yp+xm]+heights[yp+gx]*2+heights[yp+xp])-(heights[ym+xm]+heights[ym+gx]*2+heights[ym+xp]))*.125;
+            var bx=(128.5+sx*254)|0,bz=(128.5+sz*254)|0;
+            px[o4+2]=bx<1?1:bx>255?255:bx;
+            px[o4+3]=bz<1?1:bz>255?255:bz;
+          }
+        }
+      }
+      if(this.trackSize!==n){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,n,n,0,gl.RGBA,gl.UNSIGNED_BYTE,px);this.trackSize=n;}
+      else if(dirty){
+        var rows=gy1-gy0+1;
+        gl.texSubImage2D(gl.TEXTURE_2D,0,0,gy0,n,rows,gl.RGBA,gl.UNSIGNED_BYTE,px.subarray(gy0*n*4,(gy1+1)*n*4));
+      }else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,n,n,gl.RGBA,gl.UNSIGNED_BYTE,px);
       this.revision=field.revision;
     }
     gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.textures[2]);gl.uniform1i(U.uSnowColor,2);
     gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,this.textures[3]);gl.uniform1i(U.uSnowNormal,3);
-    gl.uniform1i(U.uTracks,1);gl.uniform2f(U.uFieldDomain,field.origin,field.span);gl.uniformMatrix4fv(U.uCamera,false,this.camera.matrix);gl.uniform1f(U.uAspect,this.aspect);gl.uniform1f(U.uTime,time||0);gl.uniform1f(U.uLight,light);gl.uniform1f(U.uObject,0);
+    var cellWorldZ=12*field.span/field.size;
+    gl.uniform1i(U.uTracks,1);gl.uniform2f(U.uFieldDomain,field.origin,field.span);gl.uniform2f(U.uTrackScale,.38/(cellWorldZ*this.aspect),.38/cellWorldZ);gl.uniformMatrix4fv(U.uCamera,false,this.camera.matrix);gl.uniform1f(U.uAspect,this.aspect);gl.uniform1f(U.uTime,time||0);gl.uniform1f(U.uLight,light);gl.uniform1f(U.uObject,0);
     this.shadowData.fill(0);
-    for(i=0;i<snow.balls.length;){
+    for(var i=0;i<snow.balls.length;){
       var ballPosition=this.ballPosition(snow.balls[i]);
       if(this.camera.excludesSphere(ballPosition)){
         snow.stopBall(snow.balls[i]);snow.balls.splice(i,1);
@@ -201,7 +342,11 @@
     for(i=0;i<snow.balls.length;i++){
       var ball=snow.balls[i];gl.uniform4fv(U.uBall,this.shadowData.subarray(i*4,i*4+4));gl.uniform4fv(U.uRotation,ball.rotation||[0,0,0,1]);gl.drawElements(gl.TRIANGLES,this.ballMesh.count,gl.UNSIGNED_SHORT,0);this.count+=this.ballMesh.count;this.drawCalls++;
     }
-    if(weather&&!reduced){this.bind(this.flakeMesh);gl.uniform1f(U.uObject,2);gl.drawArrays(gl.POINTS,0,this.flakeMesh.vertices);this.drawCalls++;}
+    if(weather&&!reduced){
+      gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+      this.bind(this.flakeMesh);gl.uniform1f(U.uObject,2);gl.drawArrays(gl.POINTS,0,this.flakeMesh.vertices);this.drawCalls++;
+      gl.depthMask(true);gl.disable(gl.BLEND);
+    }
     return true;
   };
   Surface.prototype.destroy=function(){this.textureGeneration=(this.textureGeneration||0)+1;var gl=this.gl;if(!gl)return;(this.buffers||[]).forEach(function(b){gl.deleteBuffer(b);});(this.textures||[]).forEach(function(t){gl.deleteTexture(t);});if(this.program)gl.deleteProgram(this.program);};

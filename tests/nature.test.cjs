@@ -332,3 +332,48 @@ test('render smoothing removes one-cell teeth while preserving volume and untouc
   assert(Math.abs(filtered.reduce((a,b)=>a+b,0))<1e-6);assert.equal(filtered[snow.index(.9,.9)],0);
   assert.equal(snow.renderDepth(),filtered);snow.clear();assert(snow.renderDepth().every(v=>v===0));
 });
+test('shoveling clears a wide flat path, accumulates a growing forward snow pile, and conserves snow volume',()=>{
+  const shortPush=new Snow(),longPush=new Snow();shortPush.aspect=1.2;longPush.aspect=1.2;
+  shortPush.shovel(.25,.5,.33,.5,.06,.80);
+  longPush.shovel(.25,.5,.72,.5,.06,.80);
+  const at=(s,u,v)=>s.depth[s.index(u,v)];
+  function forwardPile(s,endU){
+    let piled=0;
+    for(let y=0;y<s.size;y++)for(let x=0;x<s.size;x++){
+      const u=s.origin+x/s.size*s.span;
+      if(u>endU+.01&&s.depth[y*s.size+x]<0)piled-=s.depth[y*s.size+x];
+    }
+    return piled;
+  }
+  assert(at(longPush,.48,.5)>.70,'center of shoveled lane is cleared cleanly');
+  assert(at(longPush,.48,.47)>.70&&at(longPush,.48,.53)>.70,'shoveled floor stays wide and flat across the blade');
+  assert(at(longPush,.48,.42)<-.04&&at(longPush,.48,.58)<-.04,'excess snow spills into both flanking banks');
+  assert(at(longPush,.77,.5)<-.45,'a tall snow mound accumulates directly ahead of the blade');
+  assert(forwardPile(longPush,.72)>forwardPile(shortPush,.33)*2.5,'shoveling farther accumulates significantly more snow ahead of the blade');
+  const v=volume(longPush);assert(v.dug>500&&v.piled>500);assert(Math.abs(v.balance)<.002);
+  assert(longPush.depth.every(d=>Number.isFinite(d)&&d>=-1&&d<=1));
+});
+test('incremental dirty-rect filtering and snowfall match full-grid filtering across mixed shovel, carve and footprint strokes',()=>{
+  const snow=new Snow();snow.aspect=1.3;
+  snow.renderDepth();
+  snow.shovel(.45,.45,.62,.45,.055,.80,0);
+  snow.renderDepth(); // simulate intermediate ray-pick before GPU draw
+  // Now carve and step completely OUTSIDE the earlier shovel bounds.
+  snow.stroke(.05,.15,.95,.18,.025,.75);
+  snow.footprint(.15,.85,.3,.04);
+  snow.update(1.5,true);
+  const incremental=new Float32Array(snow.renderDepth());
+  const uploadBox=snow.consumeUploadDirty();
+  assert(uploadBox,'mixed strokes report a consolidated GPU upload box');
+  assert(uploadBox.y0<=snow.index(.5,.15)/snow.size&&uploadBox.y1>=snow.index(.15,.85)/snow.size,'upload box covers both early shovel and distant later strokes');
+  // Compare against a fresh full-grid filter of the exact same depth array.
+  const ref=new Snow();ref.depth.set(snow.depth);ref.revision++;
+  const full=ref.renderDepth();
+  let maxDiff=0;
+  for(let i=0;i<full.length;i++)maxDiff=Math.max(maxDiff,Math.abs(incremental[i]-full[i]));
+  assert(maxDiff<1e-6,'incremental renderDepth must be bit-identical to full-grid filtering');
+  // Snowfall must eventually refill EVERY stroke (both shoveled and distant carved marks).
+  snow.update(100,true);
+  assert.equal(snow.inspect().markedCells,0);
+  assert.equal(snow.inspect().raisedCells,0);
+});

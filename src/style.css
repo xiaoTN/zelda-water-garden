@@ -453,7 +453,7 @@ h1 { font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif; font-
     padding-bottom: calc(18px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
   }
   .toolbar { padding: 4px; border-radius: 22px; }
-  .toolbar button { width: 50px; height: 50px; border-radius: 16px; }
+  .toolbar button { width: 46px; height: 48px; border-radius: 15px; }
   .toolbar button + button { margin-left: 2px; }
   .toolbar svg { width: 19px; height: 19px; margin-bottom: 3px; }
   .toolbar span { font-size: 10px; letter-spacing: 1px; }

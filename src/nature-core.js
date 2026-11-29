@@ -24,32 +24,172 @@
   function Snow(tuning) {
     this.tuning=tuning||{};this.motionOrder=new Array(12);
     this.size = 640; this.origin = -.6; this.span = 2; this.depth = new Float32Array(this.size * this.size);
-    this.filtered=new Float32Array(this.depth.length);this.filterWork=new Float32Array(this.depth.length);this.filterRevision=-1;this.active=false;
+    this.filtered=new Float32Array(this.depth.length);this.filterWork=new Float32Array(this.depth.length);this.filterRevision=-1;this.filteredReady=false;this.active=false;
+    this.dirtyX0=0;this.dirtyY0=0;this.dirtyX1=-1;this.dirtyY1=-1;this.dirtyRevision=-1;
+    this.uploadX0=0;this.uploadY0=0;this.uploadX1=-1;this.uploadY1=-1;this.uploadRevision=-1;
+    this.activeX0=this.size;this.activeY0=this.size;this.activeX1=-1;this.activeY1=-1;
     this.balls = []; this.ballLimit = 12; this.revision = 0; this.foot = 0; this.aspect = 1;
   }
-  Snow.prototype.clear = function () { this.depth.fill(0); this.active=false; this.balls.length = 0; this.foot = 0; this.revision++; };
+  Snow.prototype.markDirty = function (x0, y0, x1, y1) {
+    var n=this.size-1;
+    x0=Math.max(0,x0|0);y0=Math.max(0,y0|0);x1=Math.min(n,x1|0);y1=Math.min(n,y1|0);
+    if(x0>x1||y0>y1)return;
+    if(this.dirtyX1<this.dirtyX0){this.dirtyX0=x0;this.dirtyY0=y0;this.dirtyX1=x1;this.dirtyY1=y1;}
+    else{
+      if(x0<this.dirtyX0)this.dirtyX0=x0;if(y0<this.dirtyY0)this.dirtyY0=y0;
+      if(x1>this.dirtyX1)this.dirtyX1=x1;if(y1>this.dirtyY1)this.dirtyY1=y1;
+    }
+    if(this.uploadX1<this.uploadX0){this.uploadX0=x0;this.uploadY0=y0;this.uploadX1=x1;this.uploadY1=y1;}
+    else{
+      if(x0<this.uploadX0)this.uploadX0=x0;if(y0<this.uploadY0)this.uploadY0=y0;
+      if(x1>this.uploadX1)this.uploadX1=x1;if(y1>this.uploadY1)this.uploadY1=y1;
+    }
+    if(x0<this.activeX0)this.activeX0=x0;if(y0<this.activeY0)this.activeY0=y0;
+    if(x1>this.activeX1)this.activeX1=x1;if(y1>this.activeY1)this.activeY1=y1;
+  };
+  Snow.prototype.consumeUploadDirty = function () {
+    var valid=this.uploadRevision===this.revision&&this.uploadX1>=this.uploadX0;
+    var n=this.size-1,pad=(this.soft?4:2)+3;
+    var rect=valid?{
+      x0:Math.max(0,this.uploadX0-pad),y0:Math.max(0,this.uploadY0-pad),
+      x1:Math.min(n,this.uploadX1+pad),y1:Math.min(n,this.uploadY1+pad)
+    }:null;
+    this.uploadX0=0;this.uploadY0=0;this.uploadX1=-1;this.uploadY1=-1;
+    return rect;
+  };
+  Snow.prototype.clear = function () {
+    this.depth.fill(0); this.filtered.fill(0); this.filteredReady=true;
+    this.dirtyX0=0;this.dirtyY0=0;this.dirtyX1=-1;this.dirtyY1=-1;
+    this.uploadX0=0;this.uploadY0=0;this.uploadX1=this.size-1;this.uploadY1=this.size-1;
+    this.activeX0=this.size;this.activeY0=this.size;this.activeX1=-1;this.activeY1=-1;
+    this.active=false; this.balls.length = 0; this.foot = 0; this.revision++; this.dirtyRevision=this.revision; this.uploadRevision=this.revision;
+  };
   Snow.prototype.index=function(u,v){var x=clamp(Math.floor((u-this.origin)/this.span*this.size),0,this.size-1),y=clamp(Math.floor((v-this.origin)/this.span*this.size),0,this.size-1);return y*this.size+x;};
   Snow.prototype.renderDepth=function(){
     if(this.filterRevision===this.revision)return this.filtered;
-    var n=this.size,input=this.depth,work=this.filterWork,out=this.filtered;
+    var n=this.size,input=this.depth,work=this.filterWork,out=this.filtered,passes=this.soft?4:2;
+    var usePartial=this.filteredReady&&this.dirtyRevision===this.revision&&this.dirtyX1>=this.dirtyX0;
+    var bx0=usePartial?Math.max(0,this.dirtyX0-passes):0,bx1=usePartial?Math.min(n-1,this.dirtyX1+passes):n-1;
+    var by0=usePartial?Math.max(0,this.dirtyY0-passes):0,by1=usePartial?Math.min(n-1,this.dirtyY1+passes):n-1;
     // Two separable, symmetric diffusion steps smooth the height itself and conserve its sum.
-    for(var pass=0;pass<(this.soft?4:2);pass++){
-      for(var y=0;y<n;y++)for(var x=0;x<n;x++){var at=y*n+x;work[at]=input[at]*.5+(input[y*n+Math.max(0,x-1)]+input[y*n+Math.min(n-1,x+1)])*.25;}
-      for(y=0;y<n;y++)for(x=0;x<n;x++){at=y*n+x;out[at]=work[at]*.5+(work[Math.max(0,y-1)*n+x]+work[Math.min(n-1,y+1)*n+x])*.25;}
+    for(var pass=0;pass<passes;pass++){
+      var rem=passes-1-pass;
+      var x0=usePartial?Math.max(0,bx0-rem):0,x1=usePartial?Math.min(n-1,bx1+rem):n-1;
+      var y0=usePartial?Math.max(0,by0-rem):0,y1=usePartial?Math.min(n-1,by1+rem):n-1;
+      var hy0=Math.max(0,y0-1),hy1=Math.min(n-1,y1+1);
+      for(var y=hy0;y<=hy1;y++){
+        var row=y*n;
+        for(var x=x0;x<=x1;x++){
+          var at=row+x;
+          work[at]=input[at]*.5+(input[row+(x>0?x-1:0)]+input[row+(x<n-1?x+1:n-1)])*.25;
+        }
+      }
+      for(y=y0;y<=y1;y++){
+        row=y*n;
+        var ym=(y>0?y-1:0)*n,yp=(y<n-1?y+1:n-1)*n;
+        for(x=x0;x<=x1;x++){
+          at=row+x;
+          out[at]=work[at]*.5+(work[ym+x]+work[yp+x])*.25;
+        }
+      }
       input=out;
     }
+    this.dirtyX0=0;this.dirtyY0=0;this.dirtyX1=-1;this.dirtyY1=-1;
+    this.filteredReady=true;
     this.filterRevision=this.revision;return out;
   };
   // Reused brush workspace: one synchronous transfer moves material, including old berms.
   var cutIndices=new Int32Array(640*640),cutAmounts=new Float32Array(640*640);
   var bankIndices=new Int32Array(640*640),bankWeights=new Float32Array(640*640);
+  function snowClump(x,y){
+    return .5+.28*Math.sin(x*.31+Math.cos(y*.27)*1.4)*Math.cos(y*.29-Math.sin(x*.23)*1.3)+.22*Math.sin(x*.67-y*.59+Math.sin((x+y)*.19)*1.7);
+  }
+  var fractureLUT=null,clodLUT=null;
+  function ensureSnowLUTs(){
+    if(fractureLUT)return;
+    var n=640,len=n*n;
+    fractureLUT=new Float32Array(len);
+    clodLUT=new Float32Array(len);
+    for(var y=0;y<n;y++){
+      var row=y*n,sy13=Math.sin(y*.13+1.1)*6.5,cy23=Math.cos(y*.23)*2.88;
+      for(var x=0;x<n;x++){
+        var wx=x+sy13,wy=y+Math.cos(x*.11-.7)*6.5;
+        fractureLUT[row+x]=.55*Math.sin(wx*.17+Math.cos(wy*.19)*1.6)*Math.cos(wy*.15-Math.sin(wx*.14)*1.5)
+          +.45*Math.sin(wx*.37-wy*.33+Math.sin((wx-wy)*.11)*2.1);
+        var cx=x+cy23,cy=y+Math.sin(x*.21)*2.88;
+        var a=1-Math.abs(Math.sin(cx*.29+Math.cos(cy*.24)*1.3));
+        var b=1-Math.abs(Math.cos(cy*.34-Math.sin(cx*.27)*1.2));
+        var c=.5+.5*Math.sin(cx*.53+cy*.47+Math.cos(cx*.18-cy*.22)*2.0);
+        var cl=a*b*.72+c*.28;
+        clodLUT[row+x]=cl<0?0:cl>1?1:cl;
+      }
+    }
+  }
+  var slumpDelta=new Float32Array(640*640);
+  var slumpOffsets=[-641,-640,-639,-1,1,639,640,641];
+  var slumpScale=[1.4142,1,1.4142,1,1,1.4142,1,1.4142];
+  var slumpWeight=[.7071,1,.7071,1,1,.7071,1,.7071];
+  Snow.prototype.slump = function (x0, y0, x1, y1, passes) {
+    ensureSnowLUTs();
+    var n=this.size,d=this.depth,fracTable=fractureLUT;
+    x0=Math.max(1,x0|0);y0=Math.max(1,y0|0);x1=Math.min(n-2,x1|0);y1=Math.min(n-2,y1|0);
+    if(x0>x1||y0>y1)return;
+    var steps=passes||2;
+    for(var p=0;p<steps;p++){
+      for(var y=y0-1;y<=y1+1;y++){
+        var row=y*n;
+        for(var x=x0-1;x<=x1+1;x++)slumpDelta[row+x]=0;
+      }
+      var movedAny=false;
+      for(y=y0;y<=y1;y++){
+        row=y*n;
+        for(x=x0;x<=x1;x++){
+          var at=row+x,da=d[at],h=-da;
+          if(h>-.02&&h<.02)continue;
+          // Cohesive snow repose angle varies locally so chunks break naturally instead of forming smooth slopes.
+          var talus=.082+.088*(.5+.5*fracTable[at]);
+          var totalExcess=0,maxExcess=0;
+          for(var k=0;k<8;k++){
+            var nb=at+slumpOffsets[k],diff=h+d[nb]-talus*slumpScale[k];
+            if(diff>0){var wDiff=diff*slumpWeight[k];totalExcess+=wDiff;if(diff>maxExcess)maxExcess=diff;}
+          }
+          if(totalExcess<=1e-5)continue;
+          var give=maxExcess*.48;
+          if(give>1-da)give=1-da;
+          if(give<=1e-5)continue;
+          var sent=0,invTot=give/totalExcess;
+          for(k=0;k<8;k++){
+            nb=at+slumpOffsets[k];diff=h+d[nb]-talus*slumpScale[k];
+            if(diff>0){
+              var share=diff*slumpWeight[k]*invTot;
+              var room=(1+d[nb])*.12;
+              if(share>room)share=room;
+              if(share>0){slumpDelta[nb]-=share;sent+=share;}
+            }
+          }
+          if(sent>0){slumpDelta[at]+=sent;movedAny=true;}
+        }
+      }
+      if(!movedAny)break;
+      for(y=y0-1;y<=y1+1;y++){
+        row=y*n;
+        for(x=x0-1;x<=x1+1;x++){
+          at=row+x;
+          var delta=slumpDelta[at];
+          if(delta!==0){var v=d[at]+delta;d[at]=v<-1?-1:v>1?1:v;}
+        }
+      }
+    }
+    this.markDirty(x0-1,y0-1,x1+1,y1+1);
+  };
   Snow.prototype.stamp = function (u, v, radius, strength, angle, narrow, gather, rate, flowAngle, footSide) {
     if (!(radius > 0) || !isFinite(u+v+radius+strength)) return;
     if(this.soft&&gather)return;
-    var n=this.size,origin=this.origin,scale=n/this.span,aspect=this.aspect,reach=radius*1.8,direction=gather?-1:1;
+    var n=this.size,origin=this.origin,scale=n/this.span,aspect=this.aspect,rimSpan=footSide?1.1:.9,reach=radius*(this.soft?1.8:1+rimSpan),direction=gather?-1:1;
     var x0=Math.max(0,Math.floor((u-reach/aspect-origin)*scale)),x1=Math.min(n-1,Math.ceil((u+reach/aspect-origin)*scale));
     var y0=Math.max(0,Math.floor((v-reach-origin)*scale)),y1=Math.min(n-1,Math.ceil((v+reach-origin)*scale));
     var ca=Math.cos(angle||0),sa=Math.sin(angle||0),cuts=0,banks=0,removed=0,capacity=0;
+    var hasFlow=flowAngle!==undefined,fc=hasFlow?Math.cos(flowAngle):0,fs=hasFlow?Math.sin(flowAngle):0;
     strength=clamp(strength,0,1);
     for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){
       var dx=(origin+x/scale-u)*aspect,dy=origin+y/scale-v;
@@ -63,23 +203,43 @@
         var arch=Math.hypot((fx-.14)/.25,(yy-.08)/.57);
         d=Math.min(fore,heel,arch);
       }
+      var clump=this.soft ? 0.5 : snowClump(x,y);
       if(d<1){
-        var target=strength*(.5+.5*Math.cos(d*Math.PI));
-        if(footSide)target=strength*(1-Math.pow(clamp((d-.55)/.45,0,1),2));
-        if(this.soft)target=strength*Math.pow(1-d*d,2);
+        var target;
+        if(this.soft){
+          target=strength*Math.pow(1-d*d,2);
+        }else if(footSide){
+          // Softly beveled snow wall with natural heel & forefoot pressure variation.
+          var wallT=clamp((d-.38)/.62,0,1),wall=1-wallT*wallT*(3-2*wallT);
+          var pressure=.84+.16*Math.exp(-Math.pow((yy+.38)/.32,2))+.16*Math.exp(-Math.pow((yy-.56)/.28,2));
+          var tread=.032*Math.sin(yy*28)*(1-wallT);
+          target=clamp(strength*wall*Math.min(1.04,pressure)+tread,0,1);
+        }else{
+          // Subtle organic crumb along the outer shoulder while keeping carved channels smooth.
+          var edgeCrumb=(clump-.5)*.045*clamp((d-.55)/.45,0,1);
+          var dEff=clamp(d+edgeCrumb,0,1);
+          target=strength*(.5+.5*Math.cos(dEff*Math.PI));
+        }
         var amount=Math.max(0,target-direction*this.depth[at])*clamp(rate===undefined?1:rate,0,1);
         if(amount>0){
           if(this.soft){this.depth[at]=clamp(this.depth[at]+amount,0,1);cuts++;}
           else {cutIndices[cuts]=at;cutAmounts[cuts++]=amount;removed+=amount;}
         }
-      }else if(d<1.8&&!this.soft){
-        var weight=Math.pow(Math.sin((d-1)/.8*Math.PI),2),room=1+direction*this.depth[at];
-        if(flowAngle!==undefined){var side=(dx*Math.sin(flowAngle)-dy*Math.cos(flowAngle))/Math.max(1e-8,Math.hypot(dx,dy));weight*=.02+.98*side*side;}
+      }else if(d<1+rimSpan&&!this.soft){
+        var t=(d-1)/rimSpan;
+        var profile=Math.sin(t*Math.PI)*Math.pow(Math.max(0,1-t),.62);
+        var crumbGain=footSide ? (.58+.84*clump) : (.72+.56*clump);
+        var weight=profile*profile*crumbGain,room=1+direction*this.depth[at];
+        if(hasFlow){
+          var invDist=1/Math.max(1e-8,Math.hypot(dx,dy));
+          var side=(dx*fs-dy*fc)*invDist;
+          weight*=.02+.98*side*side;
+        }
         if(weight>1e-5&&room>0){bankIndices[banks]=at;bankWeights[banks++]=weight;capacity+=room;}
       }
     }
     // Clouds thin locally and recover; only solid snow is displaced into raised banks.
-    if(this.soft){if(cuts){this.active=true;this.revision++;}return;}
+    if(this.soft){if(cuts){this.active=true;this.markDirty(x0,y0,x1,y1);this.revision++;this.dirtyRevision=this.revision;this.uploadRevision=this.revision;}return;}
     if(!cuts||!banks||capacity<1e-7)return;
     // A full berm limits further excavation instead of deleting excess material.
     var fraction=Math.min(1,capacity/removed),volume=0,i;
@@ -102,13 +262,118 @@
       var ratio=Math.min(1,volume/available);
       for(i=0;i<banks;i++){index=bankIndices[i];this.depth[index]-=direction*(1+direction*this.depth[index])*ratio;}
     }
-    this.active=true;this.revision++;
+    this.active=true;this.markDirty(x0,y0,x1,y1);this.revision++;this.dirtyRevision=this.revision;this.uploadRevision=this.revision;
   };
   Snow.prototype.stroke = function (u, v, x, y, radius, strength) {
     var distance = Math.sqrt(Math.pow((u - x) * this.aspect, 2) + Math.pow(v - y, 2));
-    var count = Math.min(160, Math.max(1, Math.ceil(distance / (radius * .20))));
+    var count = Math.min(180, Math.max(1, Math.ceil(distance / (radius * .14))));
     var flowAngle=Math.atan2(y-v,(x-u)*this.aspect);
     for (var i = 1; i <= count; i++) this.stamp(u + (x - u) * i / count, v + (y - v) * i / count, radius, strength,0,1,false,1,flowAngle);
+  };
+  Snow.prototype.shovelStamp = function (u, v, halfWidth, flowAngle, strength, skipSlump) {
+    if (!(halfWidth > 0) || !isFinite(u + v + halfWidth + (flowAngle || 0) + (strength || 0))) return;
+    ensureSnowLUTs();
+    var n=this.size,origin=this.origin,scale=n/this.span,aspect=this.aspect,invScale=this.span/n;
+    var bladeHalf=halfWidth*.34,fwdSpan=halfWidth*4.0,backSpan=bladeHalf*1.45,latSpan=halfWidth*1.95;
+    var fc=Math.cos(flowAngle||0),fs=Math.sin(flowAngle||0);
+    // Tight axis-aligned bounding box of the rotated forward-facing shovel footprint (~4.5x fewer cells).
+    var minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+    for(var ci=0;ci<4;ci++){
+      var alCorner=ci<2?-backSpan:(bladeHalf+fwdSpan),acCorner=(ci&1)?latSpan:-latSpan;
+      var wx=alCorner*fc-acCorner*fs,wy=alCorner*fs+acCorner*fc;
+      if(wx<minX)minX=wx;if(wx>maxX)maxX=wx;if(wy<minY)minY=wy;if(wy>maxY)maxY=wy;
+    }
+    var x0=Math.max(0,Math.floor((u+minX/aspect-origin)*scale)),x1=Math.min(n-1,Math.ceil((u+maxX/aspect-origin)*scale));
+    var y0=Math.max(0,Math.floor((v+minY-origin)*scale)),y1=Math.min(n-1,Math.ceil((v+maxY-origin)*scale));
+    var cuts=0,banks=0,removed=0,capacity=0,dArr=this.depth,fracTable=fractureLUT,clodTable=clodLUT;
+    var invHalf=1/halfWidth,invFwdScale=1/(halfWidth*1.65),invLatScale=1/(halfWidth*.36),invOnset=1/(halfWidth*.32);
+    var bladeFwdCut=bladeHalf*.55,bladeMaxFwd=bladeHalf+fwdSpan;
+    strength=clamp(strength===undefined ? 0.78 : strength,0,1);
+    for(var y=y0;y<=y1;y++){
+      var dy=origin+y*invScale-v,row=y*n;
+      var dyFs=dy*fs,dyFc=dy*fc;
+      for(var x=x0;x<=x1;x++){
+        var dx=(origin+x*invScale-u)*aspect;
+        var along=dx*fc+dyFs,across=-dx*fs+dyFc;
+        var ax=across<0?-across:across;
+        if(along<-backSpan||along>bladeMaxFwd||ax>latSpan)continue;
+        var at=row+x,frac=fracTable[at],clod=clodTable[at];
+        var latRatio=ax*invHalf;if(latRatio>1.4)latRatio=1.4;
+        var curvedAlong=along+halfWidth*.14*latRatio*latRatio;
+        var localHalf=halfWidth*(.93+.14*frac+.06*(clod-.5));
+        var localBlade=bladeHalf*(curvedAlong<0 ? 1.25 : .95+.14*frac);
+        var rx=ax>localHalf*.62?(ax-localHalf*.62)/(localHalf*.38):0;
+        var absCurved=curvedAlong<0?-curvedAlong:curvedAlong;
+        var ry=absCurved>localBlade*.32?(absCurved-localBlade*.32)/(localBlade*.68):0;
+        var q2=rx*rx+ry*ry;
+        if(q2<1){
+          var q=Math.sqrt(q2);
+          var edgeT=q>.34?(q-.34)/.66:0;if(edgeT>1)edgeT=1;
+          var wall=1-edgeT*edgeT*(3-2*edgeT);
+          var streak=.91+.05*Math.sin(across*115+frac*2.2)-(clod>.58?(clod-.58)*.09:0);
+          var cFrac=ax/localHalf;if(cFrac>1)cFrac=1;
+          var target=strength*wall*streak*(.95+.07*(1-cFrac));
+          if(target>1)target=1;
+          var amount=target-dArr[at];
+          if(amount>0){cutIndices[cuts]=at;cutAmounts[cuts++]=amount;removed+=amount;}
+        }else if(curvedAlong>bladeFwdCut&&curvedAlong<bladeMaxFwd){
+          var warpFwd=curvedAlong-bladeFwdCut+frac*halfWidth*.36;
+          if(warpFwd>0){
+            var latEdge=halfWidth*(.74+.14*frac);
+            var warpLat=ax>latEdge?ax-latEdge:0;
+            var px=warpFwd*invFwdScale,py=warpLat*invLatScale;
+            var r2=px*px+py*py;
+            if(r2<9.61){
+              var rPile=Math.sqrt(r2);
+              var ot=warpFwd*invOnset;if(ot>1)ot=1;
+              var onset=ot*(2-ot);
+              var edgeFade=1-rPile*(1/3.1);
+              var weight=onset*onset*edgeFade*Math.exp(-rPile*1.52)*(.42+1.18*clod*clod);
+              var room=1+dArr[at];
+              if(weight>1e-7&&room>0){bankIndices[banks]=at;bankWeights[banks++]=weight;capacity+=room;}
+            }
+          }
+        }
+      }
+    }
+    if(!cuts||!banks||capacity<1e-7)return;
+    var fraction=capacity<removed?capacity/removed:1,volume=0,i;
+    for(i=0;i<cuts;i++){var index=cutIndices[i],before=dArr[index];dArr[index]+=cutAmounts[i]*fraction;volume+=dArr[index]-before;}
+    for(var pass=0;pass<6&&volume>1e-6;pass++){
+      var total=0;
+      for(i=0;i<banks;i++)if(1+dArr[bankIndices[i]]>1e-7)total+=bankWeights[i];
+      if(total<=0)break;
+      var budget=volume/total;
+      for(i=0;i<banks;i++){
+        index=bankIndices[i];before=dArr[index];var space=1+before;
+        var moved=budget*bankWeights[i];if(moved>space)moved=space;
+        var next=before-moved;if(next<-1)next=-1;else if(next>1)next=1;
+        dArr[index]=next;volume-=before-next;
+      }
+    }
+    if(volume>1e-6){
+      var available=0;for(i=0;i<banks;i++)available+=1+dArr[bankIndices[i]];
+      var ratio=volume<available?volume/available:1;
+      for(i=0;i<banks;i++){index=bankIndices[i];dArr[index]-=(1+dArr[bankIndices[i]])*ratio;}
+    }
+    this.markDirty(x0,y0,x1,y1);
+    if(!skipSlump)this.slump(x0,y0,x1,y1,2);
+    this.active=true;this.revision++;this.dirtyRevision=this.revision;this.uploadRevision=this.revision;
+  };
+  Snow.prototype.shovel = function (u, v, x, y, halfWidth, strength, angle) {
+    if (!(halfWidth > 0) || !isFinite(u + v + x + y + halfWidth)) return;
+    var distance=Math.hypot((x-u)*this.aspect,y-v);
+    if(distance<1e-8)return;
+    var step=Math.max(.008,halfWidth*.24);
+    var count=Math.min(120,Math.max(1,Math.ceil(distance/step)));
+    var flowAngle=angle===undefined ? Math.atan2(y-v,(x-u)*this.aspect) : angle;
+    var prevX0=this.dirtyX0,prevY0=this.dirtyY0,prevX1=this.dirtyX1,prevY1=this.dirtyY1;
+    this.dirtyX0=0;this.dirtyY0=0;this.dirtyX1=-1;this.dirtyY1=-1;
+    for(var i=1;i<=count;i++)this.shovelStamp(u+(x-u)*i/count,v+(y-v)*i/count,halfWidth,flowAngle,strength,true);
+    var sx0=this.dirtyX0,sy0=this.dirtyY0,sx1=this.dirtyX1,sy1=this.dirtyY1;
+    if(sx1>=sx0)this.slump(sx0,sy0,sx1,sy1,2);
+    if(prevX1>=prevX0)this.markDirty(prevX0,prevY0,prevX1,prevY1);
+    this.revision++;this.dirtyRevision=this.revision;this.uploadRevision=this.revision;
   };
   Snow.prototype.footprint = function (u, v, angle, radius) {
     this.foot++;
@@ -170,7 +435,9 @@
       // Actual rolling travel gathers more snow onto the visible starting sphere.
       ball.radius=nextRadius;
       if(ball.radius>0){
-        this.stroke(ball.u,ball.v,x,y,Math.max(.002,ball.radius*.65),.65);
+        var trackRadius=Math.max(.011,ball.radius*.78);
+        var trackStrength=clamp(.30+ball.radius*6.0,.30,.68);
+        this.stroke(ball.u,ball.v,x,y,trackRadius,trackStrength);
         ball.rotation=math.rotation(ball.rotation,dx,dz,ball.radius);ball.turn+=travel/ball.radius;
       }
       ball.u=x;ball.v=y;if(near)this.mergeBalls(ball,from,position);
@@ -219,11 +486,29 @@
   Snow.prototype.update = function (dt, falling) {
     if (!falling) return;
     var changed = false, amount = dt * .044 * setting(this.tuning,'snowfall',1);
-    for (var i = 0; i < this.depth.length; i++) {
-      var d = this.depth[i];
-      if (d !== 0) { this.depth[i] = d > 0 ? Math.max(0, d - amount) : Math.min(0, d + amount); changed = true; }
+    var n=this.size,dArr=this.depth;
+    var useBox=this.active&&this.activeX1>=this.activeX0;
+    var x0=useBox?this.activeX0:0,x1=useBox?this.activeX1:n-1;
+    var y0=useBox?this.activeY0:0,y1=useBox?this.activeY1:n-1;
+    var nx0=n,ny0=n,nx1=-1,ny1=-1;
+    for(var y=y0;y<=y1;y++){
+      var row=y*n;
+      for(var x=x0;x<=x1;x++){
+        var i=row+x,d=dArr[i];
+        if(d!==0){
+          var next=d>0?(d>amount?d-amount:0):(d<-amount?d+amount:0);
+          dArr[i]=next;changed=true;
+          if(next!==0){if(x<nx0)nx0=x;if(x>nx1)nx1=x;if(y<ny0)ny0=y;if(y>ny1)ny1=y;}
+        }
+      }
     }
-    if (changed) this.revision++;
+    if(changed){
+      this.markDirty(x0,y0,x1,y1);
+      if(nx1>=nx0){this.activeX0=nx0;this.activeY0=ny0;this.activeX1=nx1;this.activeY1=ny1;}
+      else{this.activeX0=n;this.activeY0=n;this.activeX1=-1;this.activeY1=-1;this.active=false;}
+      this.revision++;
+      if(useBox){this.dirtyRevision=this.revision;this.uploadRevision=this.revision;}
+    }
   };
   Snow.prototype.inspect = function () {
     var cells = 0, depth = 0, raised = 0, raisedCells = 0;

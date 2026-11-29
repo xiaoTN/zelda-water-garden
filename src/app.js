@@ -15,7 +15,7 @@
   var slowFrames = 0, frameSamples = 0, frameTotal = 0, quality = 'normal', resized = false;
   var audio = null, master = null, sceneAudio = null, music = null, audioLast = 0, audioNodes = [], noticeTimer = 0;
   var pageInactive = false;
-  var hints = { touch: '轻触起涟漪 · 滑动拨水 · 长按蓄波', leaf: '轻放一片叶 · 拨水送它远行', boat: '轻放纸船 · 拖动随行 · 轻甩送它远去', stone: '轻点落石，让涟漪慢慢散开' };
+  var hints = { touch: '轻触起涟漪 · 滑动拨水 · 长按蓄波', leaf: '轻放一片叶 · 拨水送它远行', boat: '轻放纸船 · 拖动随行 · 轻甩送它远去', stone: '轻点落石，让涟漪慢慢散开', feed: '轻点撒一把鱼食 · 滑动沿水面播撒，看锦鲤游来觅食' };
   var sceneKind = 'water', natureCanvas = document.getElementById('nature');
   var sandCanvas = document.getElementById('sand'), sandRenderer = null;
   var tuning = new window.GardenTuning.Settings(), developer = window.GardenDeveloper.prepare(tuning);
@@ -23,7 +23,7 @@
   var snow = new window.GardenNature.Snow(tuning.values);
   var natureRenderer = new window.NatureRenderer(natureCanvas, snow);
   var natureModes = { snow: 0 }, natureWeather = { snow: true };
-  var snowHints = ['滑动留痕 · 长按轻压新雪', '轻点留下脚印 · 拖动串起足迹', '滑动雪面，从小滚大 · 快速甩动，让雪球滚远'];
+  var snowHints = ['滑动留痕 · 长按轻压新雪', '轻点留下脚印 · 拖动串起足迹', '滑动雪面，从小滚大 · 快速甩动，让雪球滚远', '拖动宽铲推开积雪 · 前方与两侧自然堆起雪墙'];
   if (window.matchMedia) reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var sceneTransition = new window.SceneTransition(sceneKind, reduced), sceneVeil = document.getElementById('scene-veil');
   function applyTuning() {
@@ -299,10 +299,14 @@
       if(stoneDrops.add(p.u,p.v)){stoneBedDirty=true;fishSchool.scare(p.u,p.v,.9);}
       return;
     }
-    fingers[id] = { u: p.u, v: p.v, startU: p.u, startV: p.v, born: now, last: now, movedAt: now, rippleDistance: 0, travel: 0, charged: false };
-    fishSchool.scare(p.u,p.v,.65);
-    if (mode === 'leaf') { addLeaf(p.u, p.v, true); splash(p.u, p.v, .10, true, true); }
-    else { splash(p.u, p.v, .32, true, true); }
+    fingers[id] = { u: p.u, v: p.v, startU: p.u, startV: p.v, born: now, last: now, movedAt: now, rippleDistance: 0, feedDistance: 0, travel: 0, charged: false };
+    if (mode === 'feed') {
+      if (fishSchool.feed(p.u, p.v, 5) && (!tapAudio || !tapAudio.play(.26))) sound(.18, false);
+    } else {
+      fishSchool.scare(p.u,p.v,.65);
+      if (mode === 'leaf') { addLeaf(p.u, p.v, true); splash(p.u, p.v, .10, true, true); }
+      else { splash(p.u, p.v, .32, true, true); }
+    }
   }
   function move(id, x, y, time) {
     var f = fingers[id]; if (!f) return;
@@ -323,7 +327,10 @@
     if (sceneKind !== 'water') {
       if(!natureRenderer.available())return;
       if(Math.hypot(x-f.screenX,y-f.screenY)<1)return;
-      p=natureRenderer.surface.point(p.u,p.v,false);if(!p)return;
+      p = (!f.ball && natureModes[sceneKind] === 3)
+        ? natureRenderer.surface.basePoint(p.u, p.v)
+        : natureRenderer.surface.point(p.u, p.v, false);
+      if(!p)return;
       f.screenX=x;f.screenY=y;distance=Math.hypot((p.u-f.u)*width,(p.v-f.v)*height);moveNature(f,p,distance,time);return;
     }
     if(f.boat){
@@ -341,11 +348,19 @@
     p=waterPoint(p);dx=(p.u-f.u)*width;dy=(p.v-f.v)*height;distance=Math.sqrt(dx*dx+dy*dy);
     f.travel += distance;
     if (core.shore(p.u, p.v) < -.02) {
-      fishSchool.scare(p.u,p.v,Math.min(1,.35+distance/65),f.u,f.v);
-      field.stroke(f.u, f.v, p.u, p.v, Math.min(.17, .035 + distance * .002) * tuning.values.waterStroke);
-      if (strokeAudio && distance > .5) strokeAudio.stroke(distance / Math.min(width, height) / Math.max(.016, now - f.movedAt));
-      pushFloaters(p.u, p.v, dx / width, dy / height);
-      swipeRipple(f, p, distance);
+      if (mode === 'feed') {
+        f.feedDistance += distance;
+        if (f.feedDistance >= 36) {
+          fishSchool.feed(p.u, p.v, 2);
+          f.feedDistance %= 36;
+        }
+      } else {
+        fishSchool.scare(p.u,p.v,Math.min(1,.35+distance/65),f.u,f.v);
+        field.stroke(f.u, f.v, p.u, p.v, Math.min(.17, .035 + distance * .002) * tuning.values.waterStroke);
+        if (strokeAudio && distance > .5) strokeAudio.stroke(distance / Math.min(width, height) / Math.max(.016, now - f.movedAt));
+        pushFloaters(p.u, p.v, dx / width, dy / height);
+        swipeRipple(f, p, distance);
+      }
     } else { f.rippleDistance = 0; }
     f.u = p.u; f.v = p.v; f.movedAt = now;
   }
@@ -360,6 +375,9 @@
       if (sceneKind === 'snow' && f.ball) {
         if (!cancelled && f.fling) { var velocity = f.fling.velocity(time===undefined?inputTime():time); snow.launch(f.ball,velocity[0],velocity[1]); }
         else snow.stopBall(f.ball);
+      } else if (sceneKind === 'snow' && !cancelled && !f.ball && natureModes.snow === 3 && !f.shoveled) {
+        snow.shovelStamp(f.u, f.v, Math.max(.034, natureRadius() * .052), 0, .82);
+        if (terrainHits.snowStep) terrainHits.snowStep.play(.85);
       }
       delete fingers[id];
       if(rollAudio&&!Object.keys(fingers).some(function(key){return fingers[key].ball;}))rollAudio.release();
@@ -371,7 +389,7 @@
       delete fingers[id];if(strokeAudio&&!Object.keys(fingers).length)strokeAudio.release();return;
     }
     if (!cancelled && mode === 'touch' && f.charged) { splash(f.u, f.v, Math.min(1.1, .45 + (now - f.born) * .18), true); sound(1, true); }
-    else if (!cancelled && f.travel < 15) {
+    else if (!cancelled && mode !== 'feed' && f.travel < 15) {
       // Wait until release to distinguish a tap from a swipe; swipes have no drawn rings.
       addRing(f.u, f.v, mode === 'leaf' ? .10 : .32);
       if (!tapAudio || !tapAudio.play(mode === 'leaf' ? .2 : .6)) sound(.32, false);
@@ -444,7 +462,7 @@
     document.getElementById('nature-modes').hidden = !snowScene;
     var controls = document.querySelectorAll('[data-nature]');
     for (var i = 0; i < controls.length; i++) {
-      controls[i].querySelector('span').textContent = ['划雪','脚印','滚雪球'][i];
+      controls[i].querySelector('span').textContent = ['划雪','脚印','滚雪球','铲雪'][i];
       var active = i === natureModes.snow;
       controls[i].classList.toggle('selected', active); controls[i].setAttribute('aria-pressed', String(active));
     }
@@ -521,7 +539,13 @@
     f.fling=new window.GardenNature.Fling(p.u,p.v,time===undefined?inputTime():time,snow.aspect);
     if(p.ball){f.ball=p.ball;snow.stopBall(f.ball);}
     else if (selected === 0) snow.stamp(p.u, p.v, r * tuning.values.snowBrush, .65);
-    else if (selected === 1) snow.footprint(p.u, p.v, 0, r * .07);
+    else if (selected === 1) snow.footprint(p.u, p.v, 0, Math.max(.022, r * .032));
+    else if (selected === 3) {
+      var base = natureRenderer.surface.basePoint(x / width, y / height);
+      if (base) { f.u = base.u; f.v = base.v; }
+      f.shoveled = false;
+      f.shovelAngle = undefined;
+    }
     if(!f.ball&&selected===1&&terrainHits.snowStep)terrainHits.snowStep.play(.9);
   }
   function moveNature(f, p, distance, time) {
@@ -547,14 +571,28 @@
       snowMove=Math.hypot((p.u-f.u)*snow.aspect,p.v-f.v);
     }
     else if (selected === 1 && distance > 0) {
-      var dx = (p.u - f.u) * width, dy = (p.v - f.v) * height, step = Math.min(width, height) * .15;
+      var dx = (p.u - f.u) * width, dy = (p.v - f.v) * height, step = Math.min(width, height) * (width > height ? .20 : .155);
       f.angle = Math.atan2(dy, dx) + Math.PI / 2;
       var actual = Math.hypot(dx, dy), next = step - f.spacing;
-      for (; next <= actual; next += step) snow.footprint(f.u + (p.u - f.u) * next / actual, f.v + (p.v - f.v) * next / actual, f.angle, r * .07);
+      for (; next <= actual; next += step) snow.footprint(f.u + (p.u - f.u) * next / actual, f.v + (p.v - f.v) * next / actual, f.angle, Math.max(.022, r * .032));
       if(actual>=step-f.spacing&&terrainHits.snowStep&&now-f.last>=.11){
         terrainHits.snowStep.play(.76);f.last=now;
       }
       f.spacing = (f.spacing + actual) % step;
+    }
+    else if (selected === 3) {
+      var sdx = (p.u - f.u) * snow.aspect, sdy = p.v - f.v, seg = Math.hypot(sdx, sdy);
+      if (seg > 1e-5) {
+        var nextAngle = Math.atan2(sdy, sdx);
+        if (f.shovelAngle === undefined) f.shovelAngle = nextAngle;
+        else {
+          var diff = Math.atan2(Math.sin(nextAngle - f.shovelAngle), Math.cos(nextAngle - f.shovelAngle));
+          f.shovelAngle += diff * Math.min(1, seg / .028);
+        }
+        snow.shovel(f.u, f.v, p.u, p.v, Math.max(.036, r * .056), .80, f.shovelAngle);
+        f.shoveled = true;
+        snowMove = seg * 1.25;
+      }
     }
     if(f.ball && snowMove>.00001){snow.stopBall(f.ball);f.fling.sample(f.ball.u,f.ball.v,time===undefined?inputTime():time);}
     var movementAudio=f.ball ? rollAudio : terrainLoops.snowBrush;
@@ -593,7 +631,7 @@
   for (var b = 0; b < buttons.length; b++) buttons[b].addEventListener('click', function () {
     if (strokeAudio) strokeAudio.release();
     boats.stopMotion();fingers = {}; mode = this.getAttribute('data-mode'); hint.textContent = hints[mode];
-    canvas.setAttribute('aria-label', mode === 'boat' ? '交互水池，轻点放纸船，拖动纸船，快速甩动后松手滑行' : mode === 'stone' ? '交互水池，轻点选择落点，石头从高空落下' : '交互水池，轻点起涟漪，滑动拨水');
+    canvas.setAttribute('aria-label', mode === 'boat' ? '交互水池，轻点放纸船，拖动纸船，快速甩动后松手滑行' : mode === 'stone' ? '交互水池，轻点选择落点，石头从高空落下' : mode === 'feed' ? '交互水池，轻点或滑动撒下鱼食，吸引锦鲤游近觅食' : '交互水池，轻点起涟漪，滑动拨水');
     for (var i = 0; i < buttons.length; i++) { var selected = buttons[i] === this; buttons[i].classList.toggle('selected', selected); buttons[i].setAttribute('aria-pressed', String(selected)); }
   });
   document.getElementById('light').addEventListener('click', function () {
@@ -678,6 +716,35 @@
         ctx.stroke();
       }
     }
+    for (i = 0; i < fishSchool.foods.length; i++) {
+      var pellet = fishSchool.foods[i], px = pellet.u * width, py = pellet.v * height, pr = pellet.size;
+      var dropY = pellet.landed ? 0 : pellet.z * Math.min(width, height) * .18;
+      var pBob = pellet.landed && !reduced ? field.sample(pellet.u, pellet.v) * 6 + Math.sin(now * 2.4 + pellet.seed) * .45 : 0;
+      var pFade = pellet.age > 24 ? Math.max(0, 1 - (pellet.age - 24) / 4) : 1;
+      ctx.save();
+      ctx.globalAlpha = pFade;
+      // Soft underwater shadow beneath the floating or dropping pellet.
+      ctx.fillStyle = light === 2 ? 'rgba(6,18,28,.35)' : 'rgba(10,46,38,.32)';
+      ctx.beginPath();
+      ctx.ellipse(px + 1.4, py + 2.2 + pBob * .4, pr * (pellet.landed ? 1.1 : .75), pr * (pellet.landed ? .8 : .5), 0, 0, 6.28);
+      ctx.fill();
+      if (pellet.landed) {
+        ctx.strokeStyle = 'rgba(' + ringTint + '0.28)';
+        ctx.lineWidth = .75;
+        ctx.beginPath();
+        ctx.ellipse(px, py + pBob, pr * 1.48, pr * 1.15, 0, 0, 6.28);
+        ctx.stroke();
+      }
+      ctx.fillStyle = light === 2 ? '#8ca0a4' : light === 1 ? '#d9a06a' : (pellet.seed % 2 ? '#d7a45c' : '#c68d46');
+      ctx.beginPath();
+      ctx.ellipse(px, py - dropY + pBob, pr, pr * .82, (pellet.seed % 7) * .45, 0, 6.28);
+      ctx.fill();
+      ctx.fillStyle = light === 2 ? 'rgba(218,236,248,.48)' : 'rgba(255,246,220,.58)';
+      ctx.beginPath();
+      ctx.arc(px - pr * .28, py - dropY + pBob - pr * .22, pr * .34, 0, 6.28);
+      ctx.fill();
+      ctx.restore();
+    }
     for (i = 0; i < leaves.length; i++) {
       var leaf = leaves[i], gx = field.sample(leaf.u + .005, leaf.v) - field.sample(leaf.u - .005, leaf.v), gy = field.sample(leaf.u, leaf.v + .005) - field.sample(leaf.u, leaf.v - .005);
       leaf.vx = core.clamp(leaf.vx * Math.pow(.72, dt) - gx * dt * .045, -.09, .09); leaf.vy = core.clamp(leaf.vy * Math.pow(.72, dt) - gy * dt * .045, -.09, .09);
@@ -747,7 +814,14 @@
       if(stoneDrops.pruneOffscreen())stoneBedDirty=true;
       if(stoneBedDirty){refreshStoneBed();stoneBedDirty=false;}
       fishSchool.anticipate(stoneDrops.items);
-      fishSchool.update(dt,field.bathymetry,reduced,field);
+      fishSchool.update(dt,field.bathymetry,reduced,field,function(event,pellet){
+        if(event==='land'){
+          addRing(pellet.u,pellet.v,.08);
+        }else if(event==='eat'){
+          addRing(pellet.u,pellet.v,.24);
+          if(sceneTransition.phase==='idle'&&(!tapAudio||!tapAudio.play(.22)))sound(.16,false);
+        }
+      });
       for (var key in fingers) {
         var finger = fingers[key];
         if (!finger.boat && mode === 'touch' && finger.travel < 15 && now - finger.born > .55) {
@@ -827,6 +901,7 @@
     boats:boats.inspect(),boatTriangles:boats.items.length*window.WaterBoats.triangles,boatLimit:window.WaterBoats.limit,
     sceneTransition: sceneTransition.inspect(),
     fishTime: fishSchool.clock, fish: fishSchool.items.map(function(f){return {u:f.u,v:f.v,y:f.y,angle:f.angle,fear:f.fear,speed:f.speed,swim:f.swim,flowX:f.flowX,flowZ:f.flowZ};}), fishTriangles: fishSchool.vertices.length/33,
+    foods: fishSchool.foods.length, foodsEaten: fishSchool.eaten,
     ready: !!field,
     stones: stoneDrops.items.map(function(s){return {u:s.u,v:s.v,y:s.y,radius:s.radius,top:s.top,entered:s.entered,settled:s.settled,speed:s.body.velocity.length(),rotation:[s.body.quaternion.x,s.body.quaternion.y,s.body.quaternion.z,s.body.quaternion.w]};}),
     stoneImpacts: stoneDrops.impacts, stonePhysicsTime: stoneDrops.world ? stoneDrops.world.time : 0,

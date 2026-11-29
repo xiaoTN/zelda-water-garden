@@ -1118,3 +1118,45 @@ test('all viewport sizes obey pixel and DPR budgets', () => {
     }
   }
 });
+
+test('scattered fish food lands with ripples, requires actual 3D mouth contact at surface to eat, respects capacity and clears on calm', () => {
+  const school = new FishSchool(), field = new WaveField(96, 96, 1.2);
+  school.attach(1.2);
+  assert.equal(school.feed(1.2, .5, 5), 0, 'out-of-viewport coordinates are rejected');
+  assert.equal(school.feed(NaN, .5, 5), 0);
+  for (let n = 0; n < 12; n++) school.feed(.5, .5, 5);
+  assert.equal(school.foods.length, school.foodLimit, 'food capacity stays bounded');
+  school.calm();
+  assert.equal(school.foods.length, 0, 'calm clears remaining floating food');
+  // A deep koi whose tail/body sits near food must not eat it before its mouth touches at the surface.
+  const koi = school.items[0];
+  koi.u = .45; koi.v = .50; koi.angle = Math.PI; koi.fear = 0; koi.y = -.095;
+  school.foods.push({ u: .46, v: .50, vx: 0, vy: 0, z: 0, vz: 0, landed: true, size: 2.5, seed: 1, age: 0 });
+  school.update(1 / 60, null, false, field);
+  assert.equal(school.eaten, 0, 'body or deep proximity must never eat food without mouth contact');
+  school.calm();
+  koi.u = .42; koi.v = .50; koi.angle = 0; koi.fear = 0; koi.y = -.09;
+  assert.equal(school.feed(.54, .50, 3), 3);
+  const events = [];
+  let maxMouthErr = 0, maxDepthY = koi.y;
+  for (let step = 0; step < 260; step++) {
+    school.update(1 / 30, null, false, field, (kind, pellet, eater) => {
+      events.push(kind);
+      if (kind === 'eat' && eater) {
+        const r = eater.size * school.scale;
+        const mouthX = (eater.u - .5) * 2 * school.aspect + Math.cos(eater.angle) * r * .51;
+        const mouthZ = (eater.v - .5) / .4330127 + Math.sin(eater.angle) * r * .51;
+        const fx = (pellet.u - .5) * 2 * school.aspect, fz = (pellet.v - .5) / .4330127;
+        maxMouthErr = Math.max(maxMouthErr, Math.hypot(fx - mouthX, fz - mouthZ));
+        assert(eater.y + .0137 * r > -.028, 'koi mouth must be near the water surface when biting');
+      }
+    });
+    field.step();
+    if (koi.y > maxDepthY) maxDepthY = koi.y;
+  }
+  assert(events.includes('land'), 'dropping pellets emit landing events');
+  assert(events.includes('eat') && school.eaten >= 1, 'nearby koi swim to and consume floating pellets');
+  assert(maxMouthErr < .024 * school.scale, 'eating must happen right at mouth contact, not from afar');
+  assert(maxDepthY > -.03, 'koi rise right up to the surface while approaching floating food');
+  assert(field.energy() > 0, 'pellet landing and koi feeding disturb the water surface');
+});
