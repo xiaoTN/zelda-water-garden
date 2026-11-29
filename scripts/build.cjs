@@ -6,9 +6,9 @@ run(process.execPath, ['scripts/bundle-audio.cjs']);
 run(process.execPath, ['--test', 'tests/water.test.cjs', 'tests/nature.test.cjs', 'tests/nature-3d.test.cjs', 'tests/music.test.cjs', 'tests/sand.test.cjs']);
 run(process.execPath, ['scripts/verify-package.cjs']);
 run(process.execPath, ['scripts/audit-artifact.mjs', 'src']);
-const version = require('../package.json').version;
+const { name, version } = require('../package.json');
 const out = path.join(root, 'artifacts'); fs.mkdirSync(out, { recursive: true });
-const zip = path.join(out, 'zelda-water-garden-minitool-v' + version + '.zip');
+const zip = path.join(out, name + '-minitool-v' + version + '.zip');
 if (fs.existsSync(zip)) fs.unlinkSync(zip);
 if (process.platform === 'win32') {
   const quote = text => "'" + text.replace(/'/g, "''") + "'";

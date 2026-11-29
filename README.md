@@ -35,7 +35,7 @@ v1.11.2 去掉雪地、云层可见范围内的矩形交互边界，痕迹可延
 
 ## 开发与交付
 
-v1.16.6：纸船与雪球达到数量上限后继续创建，自动移除最早的物体，不弹出放置提示；浮叶与落石沿用相同规则。见 [物体替换说明](docs/release-v1.16.6.md)。按选定参数将拨云范围设为 0.045、羽化范围 0.12、推云力度 1.7、云隙恢复速度 1.4，场景切换时长 0.66 秒。滚雪球从可见的小球开始，默认初始半径 0.01（按视口短边比例缩放），可在本机面板调整。保留用户选定的纸船大小 0.6，雪球减速摩擦 4.6、甩动触发速度 3.8、生长速度 0.035。详见 [选定云层参数说明](docs/release-v1.16.5.md)、[初始雪球说明](docs/release-v1.16.3.md)、[选定参数说明](docs/release-v1.16.2.md) 和 [调参指南](docs/developer-tuning.md)。纸船顺流漂动见 [水流说明](docs/release-v1.16.1.md)，造型及方向见 [折纸船说明](docs/release-v1.16.0.md)。三场景仍统一循环播放水光背景音乐，见 [统一背景音乐说明](docs/release-v1.15.1.md)。当时的离线包为 `artifacts/zelda-water-garden-minitool-v1.16.6.zip`，包含 `src/` 的 32 个静态文件。
+v1.16.6：纸船与雪球达到数量上限后继续创建，自动移除最早的物体，不弹出放置提示；浮叶与落石沿用相同规则。见 [物体替换说明](docs/release-v1.16.6.md)。按选定参数将拨云范围设为 0.045、羽化范围 0.12、推云力度 1.7、云隙恢复速度 1.4，场景切换时长 0.66 秒。滚雪球从可见的小球开始，默认初始半径 0.01（按视口短边比例缩放），可在本机面板调整。保留用户选定的纸船大小 0.6，雪球减速摩擦 4.6、甩动触发速度 3.8、生长速度 0.035。详见 [选定云层参数说明](docs/release-v1.16.5.md)、[初始雪球说明](docs/release-v1.16.3.md)、[选定参数说明](docs/release-v1.16.2.md) 和 [调参指南](docs/developer-tuning.md)。纸船顺流漂动见 [水流说明](docs/release-v1.16.1.md)，造型及方向见 [折纸船说明](docs/release-v1.16.0.md)。三场景仍统一循环播放水光背景音乐，见 [统一背景音乐说明](docs/release-v1.15.1.md)。
 
 v1.11.25 加入用户提供的三场景背景音乐，各场景单曲循环，切换时约 1.5 秒淡入淡出；新声源从曲目前半段随机起播，快速切回继续原来的播放进度。完整原始素材保留，音乐离线打包、按需解码，隐藏页面停止播放。见 [背景音乐发布说明](docs/release-v1.11.25.md)。
 
@@ -58,7 +58,7 @@ npm run build
 
 交付代码为 Chrome 61 / ES2017 基线的经典脚本，运行时不请求网络。开发构建依赖固定版本的 Cannon-es 与 esbuild，`npm run build` 自动重新打包物理引擎，也可单独运行 `npm run physics`。浏览器验证使用环境已有的 Playwright 与 Edge；可用 `CODEX_NODE_MODULES`、`BROWSER_CHANNEL` 指定验证运行时。
 
-上传包：`artifacts/zelda-water-garden-minitool-v1.12.0.zip`。`src/` 的 30 个静态文件进入 ZIP，入口位于包根。v1.12.0 合并从零滚出多个雪球、碰撞合并和水声阈值 0.01 的调整，保留场景背景音乐、雪声录音与落石固定修复。踩碎雪球及碎雪堆积已回退。见 [合并验证说明](docs/merge-main-2026-10-05/validation.md) 与 [滚雪球改版说明](docs/release-v1.12.0.md)。水声分支同版本的发布记录归档在 `docs/water-ripple-history/`。v1.11.24 将落稳的石头固定为静态碰撞体，全部落稳后跳过物理步进，见 [落石固定说明](docs/release-v1.11.24.md)。v1.11.23 为划雪和滚雪球接入前 10 秒录音，处理循环接缝、淡入淡出并保留暂停进度，见 [循环雪声说明](docs/release-v1.11.23.md)。v1.11.22 移除视角按钮和切换逻辑，固定雪地、云海的相机角度，见 [固定视角说明](docs/release-v1.11.22.md)。v1.11.21 将界面统一为「片刻」的唯美自然文案，见 [文案改版说明](docs/release-v1.11.21.md)。v1.11.20 修复云层滑动时的堆高边缘，见 `docs/release-v1.11.20.md`。v1.11.19 移除云海工具栏，仅保留滑动交互，见 `docs/release-v1.11.19.md`。v1.11.18 为场景切换增加双向声音淡入淡出，见 `docs/release-v1.11.18.md`。v1.11.17 移除雪地树木，见 `docs/release-v1.11.17.md`。v1.11.16 移除声音开关，首次操作自动播放默认开启的声音，见 `docs/release-v1.11.16.md`。v1.11.15 增加随实际水波强弱变化、松手后持续的荡漾录音，见 `docs/release-v1.11.15.md`。v1.11.14 接入用户指定的石头入水录音，见 `docs/release-v1.11.14.md`。v1.11.13 合并雪地、云层场景与本地雨势连续过渡、录音和长声音淡入淡出，保留冰霜移除，见 `docs/release-v1.11.13.md`。降雨与音频改动见 `docs/release-v1.9.6.md` 至 `docs/release-v1.9.13.md`；雪地、云层改动见 `docs/release-v1.10.0.md` 至 `docs/release-v1.11.12.md`。锦鲤发布记录与证据保存在 `docs/fish-history/`，Blender 制作源文件在 `assets-source/fish/`。
+当前构建产物位于 `artifacts/moment-garden-minitool-v1.19.0.zip`，由 `src/` 的全部静态文件打包生成，入口 `index.html` 位于包根。历史版本更新记录与验证证据保存在 `docs/`（如 v1.12.0 滚雪球合并见 [合并验证说明](docs/merge-main-2026-10-05/validation.md) 与 [滚雪球改版说明](docs/release-v1.12.0.md)，水声演进归档在 `docs/water-ripple-history/`，锦鲤发布记录与证据保存在 `docs/fish-history/`，Blender 制作源文件在 `assets-source/fish/`）。
 
 WebGL 1 用于真正的三维水面网格、顶点位移、实时法线与卡通光照；能力不足时暂停并显示 3D 状态说明，上下文恢复后重建低档资源。纹理最长边 1024，默认画布 DPR ≤ 1.5、像素 ≤ 200 万，低档 DPR ≤ 1、像素 ≤ 100 万；基础场景每帧 6 次 draw call（含鱼群的 1 次 / 1175 个三角形），动态落石最多增加 2 次和 420 个三角形。立体池岸、144 块几何岸石、动态石头、阴影与半透明水面共用深度缓冲。石头露出部分遮挡水面、水下部分透出水色；草叶与蕨类仍为地形材质。页面隐藏时暂停模拟与音频。
 
@@ -72,6 +72,6 @@ WebGL 1 用于真正的三维水面网格、顶点位移、实时法线与卡通
 
 ## 独立仓库与子模块
 
-独立仓库：[xiaoTN/zelda-water-garden](https://github.com/xiaoTN/zelda-water-garden)。可直接克隆，也可在工具集合中初始化本子模块。代码提交在本仓库完成；集合需要采用新版本时，再更新主仓库的提交指针。
+本仓库为《片刻》（`moment-garden`）独立仓库，可直接克隆，也可作为子模块纳入工具集合。代码提交在本仓库完成；集合需要采用新版本时，再更新主仓库的提交指针。
 
-平台规范随本仓库一起维护，见 [小工具构建 Skill](.codex/minitool-zip-builder-1.6.0/minitool-zip-builder/SKILL.md)。迁移说明与验证记录见 [2026-10-04 子模块迁移](docs/submodule-migration-2026-10-04.md)。
+平台规范随本仓库一起维护，见 [小工具构建 Skill](.codex/minitool-zip-builder-1.6.0/minitool-zip-builder/SKILL.md)。
