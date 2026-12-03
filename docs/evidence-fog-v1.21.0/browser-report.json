@@ -1,0 +1,172 @@
+{
+  "portrait": {
+    "initial": {
+      "renderer": "webgl",
+      "quality": "normal",
+      "triangles": 34998,
+      "drawCalls": 5,
+      "active": false,
+      "steps": 0,
+      "revision": 1,
+      "energy": 0,
+      "maxClear": 0,
+      "wakes": 0,
+      "mistAudio": false,
+      "mistFading": false,
+      "hit": [
+        0,
+        2.0661312619066283,
+        0.9190486572658676
+      ],
+      "bufferWidth": 585,
+      "bufferHeight": 1266
+    },
+    "midSwipe": {
+      "renderer": "webgl",
+      "quality": "normal",
+      "triangles": 34998,
+      "drawCalls": 5,
+      "active": true,
+      "steps": 1,
+      "revision": 34,
+      "energy": 0.1896346086939445,
+      "maxClear": 0.8203484471986738,
+      "wakes": 0,
+      "mistAudio": true,
+      "mistFading": false,
+      "hit": [
+        0,
+        2.081829712575246,
+        0.9332472559597758
+      ],
+      "bufferWidth": 585,
+      "bufferHeight": 1266
+    },
+    "follow": {
+      "renderer": "webgl",
+      "quality": "normal",
+      "triangles": 34998,
+      "drawCalls": 5,
+      "active": true,
+      "steps": 12,
+      "revision": 56,
+      "energy": 0.1424030957560453,
+      "maxClear": 0.4430806951373971,
+      "wakes": 1,
+      "mistAudio": true,
+      "mistFading": false,
+      "hit": [
+        0,
+        2.0762347630289923,
+        0.9281868557332285
+      ],
+      "bufferWidth": 585,
+      "bufferHeight": 1266
+    },
+    "closing": {
+      "renderer": "webgl",
+      "quality": "normal",
+      "triangles": 34998,
+      "drawCalls": 5,
+      "active": true,
+      "steps": 138,
+      "revision": 203,
+      "energy": 0.0009295802724418573,
+      "maxClear": 0.052182851672424146,
+      "wakes": 0,
+      "mistAudio": true,
+      "mistFading": true,
+      "hit": [
+        0,
+        2.070123774446916,
+        0.9226597195634527
+      ],
+      "bufferWidth": 585,
+      "bufferHeight": 1266
+    },
+    "closed": {
+      "renderer": "webgl",
+      "quality": "normal",
+      "triangles": 34998,
+      "drawCalls": 5,
+      "active": false,
+      "steps": 323,
+      "revision": 388,
+      "energy": 0,
+      "maxClear": 0,
+      "wakes": 0,
+      "mistAudio": true,
+      "mistFading": true,
+      "hit": [
+        0,
+        2.0661312619066283,
+        0.9190486572658676
+      ],
+      "bufferWidth": 585,
+      "bufferHeight": 1266
+    },
+    "low": {
+      "renderer": "webgl",
+      "quality": "low",
+      "triangles": 7814,
+      "drawCalls": 3,
+      "active": false,
+      "steps": 0,
+      "revision": 516,
+      "energy": 0,
+      "maxClear": 0,
+      "wakes": 0,
+      "mistAudio": true,
+      "mistFading": true,
+      "hit": [
+        0,
+        2.0661312619066283,
+        0.9190486572658676
+      ],
+      "bufferWidth": 390,
+      "bufferHeight": 844
+    }
+  },
+  "offlineTouch": {
+    "renderer": "webgl",
+    "quality": "normal",
+    "triangles": 34998,
+    "drawCalls": 5,
+    "active": true,
+    "steps": 4,
+    "revision": 7,
+    "energy": 0,
+    "maxClear": 0.39689159456727724,
+    "wakes": 0,
+    "mistAudio": false,
+    "mistFading": false,
+    "hit": [
+      0,
+      1.958472018981408,
+      0.3885368562441194
+    ],
+    "bufferWidth": 480,
+    "bufferHeight": 852
+  },
+  "desktop": {
+    "renderer": "webgl",
+    "quality": "normal",
+    "triangles": 34998,
+    "drawCalls": 5,
+    "active": true,
+    "steps": 8,
+    "revision": 106,
+    "energy": 0.20067865670411578,
+    "maxClear": 0.5245112833104368,
+    "wakes": 1,
+    "mistAudio": true,
+    "mistFading": false,
+    "hit": [
+      0,
+      1.9942479295485995,
+      0.8540331592095614
+    ],
+    "bufferWidth": 1788,
+    "bufferHeight": 1118
+  }
+}

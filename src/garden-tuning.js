@@ -17,6 +17,21 @@
     {key:'snowBrush', group:'雪地', label:'划雪范围', value:.02, min:.01, max:.09, step:.005},
     {key:'snowfall', group:'雪地', label:'飘雪回填速度', value:1, min:0, max:3, step:.1},
     {key:'waterStroke', group:'水面', label:'拨水力度', value:1, min:.25, max:2, step:.05},
+    {key:'fogScale', group:'迷雾形态', label:'单团雾大小', value:1, min:.35, max:2.5, step:.05},
+    {key:'fogDensity', group:'迷雾形态', label:'雾层浓淡', value:1, min:.25, max:1.8, step:.05},
+    {key:'fogContrast', group:'迷雾形态', label:'雾团层次感', value:1, min:.3, max:2, step:.05},
+    {key:'fogLayerSpread', group:'迷雾形态', label:'多层立体厚度', value:1, min:0, max:2.2, step:.05},
+    {key:'fogWind', group:'迷雾形态', label:'自然飘动速度', value:1, min:0, max:3, step:.1},
+    {key:'fogRimGlow', group:'迷雾形态', label:'拨开边缘亮光', value:1, min:0, max:2.5, step:.05},
+    {key:'fogBrush', group:'迷雾交互', label:'拨雾宽度', value:.18, min:.08, max:1.2, step:.02},
+    {key:'fogClearDepth', group:'迷雾交互', label:'拨开透彻度', value:.85, min:.3, max:2, step:.05},
+    {key:'fogFollow', group:'迷雾交互', label:'滑动跟随惯性', value:2.2, min:0, max:3.5, step:.05},
+    {key:'fogFollowRadius', group:'迷雾交互', label:'跟随尾流范围', value:1, min:.4, max:2, step:.05},
+    {key:'fogSwirl', group:'迷雾交互', label:'涡旋卷动强度', value:0, min:0, max:2.5, step:.05},
+    {key:'fogWarp', group:'迷雾交互', label:'雾纹拉丝跟随', value:3, min:0, max:3, step:.05},
+    {key:'fogRecovery', group:'迷雾交互', label:'闭合速度', value:.15, min:.1, max:3, step:.05},
+    {key:'fogPinch', group:'迷雾交互', label:'向内合拢吸力', value:.45, min:0, max:2.5, step:.05},
+    {key:'fogSpread', group:'迷雾交互', label:'扩散影响范围', value:1.2, min:.2, max:2.5, step:.05},
     {key:'sceneDuration', group:'场景', label:'切换时长（秒）', value:.66, min:.3, max:1.8, step:.06}
   ];
   function Settings() { this.values = {}; this.reset(); }

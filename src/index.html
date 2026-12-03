@@ -14,6 +14,7 @@
     <canvas id="life" aria-hidden="true"></canvas>
     <canvas id="nature" aria-hidden="true" tabindex="-1"></canvas>
     <canvas id="sand" aria-hidden="true" tabindex="-1" aria-label="交互沙丘，轻触或滑动拨沙，也可按空格或回车触碰中央"></canvas>
+    <canvas id="fog" aria-hidden="true" tabindex="-1" aria-label="交互迷雾，轻触或滑动拨雾，雾气会顺势跟随并很快合拢，也可按空格或回车触碰中央"></canvas>
     <div class="vignette" aria-hidden="true"></div>
     <div id="scene-veil" aria-hidden="true" hidden></div>
     <header class="topbar">
@@ -27,6 +28,7 @@
       <button data-scene="water" class="selected" aria-pressed="true"><svg class="scene-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 8.5c2-2 3.8-2 5.5 0s3.5 2 5.5 0 2.5-1.5 4 0M2.5 13c2-2 3.8-2 5.5 0s3.5 2 5.5 0 2.5-1.5 4 0"/></svg><span>水面</span></button>
       <button data-scene="snow" aria-pressed="false"><svg class="scene-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M4 6.5l12 7M16 6.5l-12 7M8 4.5l2 1.8 2-1.8M8 15.5l2-1.8 2 1.8"/></svg><span>雪地</span></button>
       <button data-scene="sand" aria-pressed="false"><svg class="scene-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 13.5c3-5 6.2-5 9.2-1.8 2 2.1 4 2.1 5.8-.7M3 16.5c4-2.2 8-2.2 14 0"/></svg><span>沙丘</span></button>
+      <button data-scene="fog" aria-pressed="false"><svg class="scene-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8c2.2-1.4 4.4-1.4 6.6 0s4.4 1.4 7.4 0M2.5 12c2.5-1.5 5-1.5 7.5 0s4.5 1.5 7.5 0M4.5 16c2-1 4-1 6 0s3.4 1 5.2 0"/></svg><span>迷雾</span></button>
     </nav>
     <div id="cursor" aria-hidden="true"><span></span></div>
     <div class="pool-caption" aria-hidden="true"><span>✧</span> 一池水，一点宁静 <span>✧</span></div>
@@ -87,6 +89,8 @@
   <script src="./sand-field.js"></script>
   <script src="./sand-texture.js"></script>
   <script src="./sand-renderer.js"></script>
+  <script src="./fog-field.js"></script>
+  <script src="./fog-renderer.js"></script>
   <script src="./weather.js"></script>
   <script src="./water-tap-asset.js"></script>
   <script src="./water-swipe-asset.js"></script>

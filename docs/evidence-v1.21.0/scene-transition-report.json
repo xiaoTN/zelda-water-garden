@@ -1,0 +1,226 @@
+{
+  "browser": "158.0.4370.45",
+  "errors": [],
+  "reports": [
+    {
+      "quality": "normal",
+      "scenario": "selected defaults and panel reset",
+      "tuning": {
+        "boatInertia": 1.1,
+        "boatFriction": 1.25,
+        "boatThrowThreshold": 0.15,
+        "boatMaxSpeed": 1.5,
+        "boatSize": 0.6,
+        "boatRocking": 0.7,
+        "boatFlow": 1,
+        "inertia": 1.15,
+        "friction": 4.6,
+        "throwThreshold": 3.8,
+        "maxSpeed": 10,
+        "growth": 0.035,
+        "initialRadius": 0.01,
+        "snowBrush": 0.02,
+        "snowfall": 1,
+        "waterStroke": 1,
+        "fogScale": 1,
+        "fogDensity": 1,
+        "fogContrast": 1,
+        "fogLayerSpread": 1,
+        "fogWind": 1,
+        "fogRimGlow": 1,
+        "fogBrush": 0.18,
+        "fogClearDepth": 0.85,
+        "fogFollow": 2.2,
+        "fogFollowRadius": 1,
+        "fogSwirl": 0,
+        "fogWarp": 3,
+        "fogRecovery": 0.15,
+        "fogPinch": 0.45,
+        "fogSpread": 1.2,
+        "sceneDuration": 0.66
+      },
+      "result": "passed"
+    },
+    {
+      "quality": "normal",
+      "from": "water",
+      "to": "snow",
+      "cover": 0.43200601728024046,
+      "midpoint": 1,
+      "reveal": 0.4999999965909092
+    },
+    {
+      "quality": "normal",
+      "from": "snow",
+      "to": "sand",
+      "cover": 0.43200601728024046,
+      "midpoint": 1,
+      "reveal": 0.4999999965909092
+    },
+    {
+      "quality": "normal",
+      "from": "sand",
+      "to": "fog",
+      "cover": 0.43200601728024046,
+      "midpoint": 1,
+      "reveal": 0.4999999965909092
+    },
+    {
+      "quality": "normal",
+      "from": "fog",
+      "to": "water",
+      "cover": 0.43200601728024046,
+      "midpoint": 1,
+      "reveal": 0.4999999965909092
+    },
+    {
+      "quality": "normal",
+      "from": "water",
+      "to": "fog",
+      "cover": 0.43200601728024046,
+      "midpoint": 1,
+      "reveal": 0.4999999965909092
+    },
+    {
+      "quality": "normal",
+      "from": "fog",
+      "to": "sand",
+      "cover": 0.43200601728024046,
+      "midpoint": 1,
+      "reveal": 0.4999999965909092
+    },
+    {
+      "quality": "normal",
+      "from": "sand",
+      "to": "snow",
+      "cover": 0.43200601728024046,
+      "midpoint": 1,
+      "reveal": 0.4999999965909092
+    },
+    {
+      "quality": "normal",
+      "from": "snow",
+      "to": "water",
+      "cover": 0.43200601728024046,
+      "midpoint": 1,
+      "reveal": 0.4999999965909092
+    },
+    {
+      "quality": "normal",
+      "scenario": "retarget, page return, resize, real context loss/recovery and picking",
+      "result": "passed"
+    },
+    {
+      "quality": "low",
+      "scenario": "selected defaults and panel reset",
+      "tuning": {
+        "boatInertia": 1.1,
+        "boatFriction": 1.25,
+        "boatThrowThreshold": 0.15,
+        "boatMaxSpeed": 1.5,
+        "boatSize": 0.6,
+        "boatRocking": 0.7,
+        "boatFlow": 1,
+        "inertia": 1.15,
+        "friction": 4.6,
+        "throwThreshold": 3.8,
+        "maxSpeed": 10,
+        "growth": 0.035,
+        "initialRadius": 0.01,
+        "snowBrush": 0.02,
+        "snowfall": 1,
+        "waterStroke": 1,
+        "fogScale": 1,
+        "fogDensity": 1,
+        "fogContrast": 1,
+        "fogLayerSpread": 1,
+        "fogWind": 1,
+        "fogRimGlow": 1,
+        "fogBrush": 0.18,
+        "fogClearDepth": 0.85,
+        "fogFollow": 2.2,
+        "fogFollowRadius": 1,
+        "fogSwirl": 0,
+        "fogWarp": 3,
+        "fogRecovery": 0.15,
+        "fogPinch": 0.45,
+        "fogSpread": 1.2,
+        "sceneDuration": 0.66
+      },
+      "result": "passed"
+    },
+    {
+      "quality": "low",
+      "from": "water",
+      "to": "snow",
+      "cover": 0.43200601728024046,
+      "midpoint": 1,
+      "reveal": 0.4999999965909092
+    },
+    {
+      "quality": "low",
+      "from": "snow",
+      "to": "sand",
+      "cover": 0.43200601728024046,
+      "midpoint": 1,
+      "reveal": 0.4999999965909092
+    },
+    {
+      "quality": "low",
+      "from": "sand",
+      "to": "fog",
+      "cover": 0.43200601728024046,
+      "midpoint": 1,
+      "reveal": 0.4999999965909092
+    },
+    {
+      "quality": "low",
+      "from": "fog",
+      "to": "water",
+      "cover": 0.43200601728024046,
+      "midpoint": 1,
+      "reveal": 0.4999999965909092
+    },
+    {
+      "quality": "low",
+      "from": "water",
+      "to": "fog",
+      "cover": 0.43200601728024046,
+      "midpoint": 1,
+      "reveal": 0.4999999965909092
+    },
+    {
+      "quality": "low",
+      "from": "fog",
+      "to": "sand",
+      "cover": 0.43200601728024046,
+      "midpoint": 1,
+      "reveal": 0.4999999965909092
+    },
+    {
+      "quality": "low",
+      "from": "sand",
+      "to": "snow",
+      "cover": 0.43200601728024046,
+      "midpoint": 1,
+      "reveal": 0.4999999965909092
+    },
+    {
+      "quality": "low",
+      "from": "snow",
+      "to": "water",
+      "cover": 0.43200601728024046,
+      "midpoint": 1,
+      "reveal": 0.4999999965909092
+    },
+    {
+      "quality": "low",
+      "scenario": "retarget, page return, resize, real context loss/recovery and picking",
+      "result": "passed"
+    },
+    {
+      "scenario": "reduced motion uses a shorter opacity-only transition",
+      "result": "passed"
+    }
+  ]
+}

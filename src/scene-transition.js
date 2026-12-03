@@ -10,7 +10,7 @@
     this.duration = Math.max(.04, (phase === 'cover' ? this.cover * (1 - this.opacity) : this.reveal * this.opacity));
   };
   Transition.prototype.request = function (kind) {
-    if (kind !== 'water' && kind !== 'snow' && kind !== 'sand') return false;
+    if (kind !== 'water' && kind !== 'snow' && kind !== 'sand' && kind !== 'fog') return false;
     if (kind === this.target) return false;
     this.target = kind;
     // Retarget from the visible opacity; never reset the veil or flash a skipped scene.

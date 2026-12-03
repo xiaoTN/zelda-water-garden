@@ -18,7 +18,7 @@ async function run() {
       const select = async kind => { await page.locator('button[data-scene="' + kind + '"]').click(); await page.waitForFunction(kind => NatureGarden.inspect().scene === kind && WaterGarden.inspect().sceneTransition.phase === 'idle', kind); };
       // These geometry fixtures need stationary spheres; fling behavior has its own browser check.
       const releaseStationary = async () => { await page.waitForTimeout(140); await page.mouse.up(); };
-      assert.deepEqual(await page.locator('.scene-switch button').evaluateAll(buttons=>buttons.map(button=>button.dataset.scene)),['water','snow','sand']);
+      assert.deepEqual(await page.locator('.scene-switch button').evaluateAll(buttons=>buttons.map(button=>button.dataset.scene)),['water','snow','sand','fog']);
       assert.equal(await page.locator('#view-3d').count(),0,'the camera toggle is removed from the page');
       const copyChecks = [];
       const checkCopy = async kind => {

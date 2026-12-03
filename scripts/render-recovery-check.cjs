@@ -9,7 +9,7 @@ const server = require('./serve.cjs')();
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const browser = await playwright.chromium.launch({channel:'msedge',headless:true,args:['--enable-unsafe-swiftshader']});
   try {
-    for (const kind of ['snow','sand','water']) {
+    for (const kind of ['snow','sand','fog','water']) {
       const page = await browser.newPage({viewport:{width:320,height:568}});
       await page.addInitScript(() => {
         let queued = [], clock = 0;
@@ -21,7 +21,7 @@ const server = require('./serve.cjs')();
         document.querySelector('[data-scene="'+kind+'"]').click();
         advanceFrames(400);
         const canvas=document.getElementById(kind==='snow'?'nature':kind);
-        const state=kind==='water'?WaterGarden.inspect():kind==='sand'?SandGarden.inspect():NatureGarden.inspect();
+        const state=kind==='water'?WaterGarden.inspect():kind==='sand'?SandGarden.inspect():kind==='fog'?FogGarden.inspect():NatureGarden.inspect();
         return {kind,renderer:state.renderer,quality:WaterGarden.inspect().quality,lost:canvas.getContext('webgl').isContextLost(),status:document.getElementById('render-status').textContent,hidden:document.getElementById('render-status').hidden};
       },kind);
       console.log(result);
@@ -34,7 +34,7 @@ const server = require('./serve.cjs')();
         advanceFrames(1);
         const before=WaterGarden.inspect().steps;
         advanceFrames(5);
-        const available=kind==='water'?WaterGarden.inspect().renderer:kind==='sand'?SandGarden.inspect().renderer:NatureGarden.inspect().renderer;
+        const available=kind==='water'?WaterGarden.inspect().renderer:kind==='sand'?SandGarden.inspect().renderer:kind==='fog'?FogGarden.inspect().renderer:NatureGarden.inspect().renderer;
         return {available,stepsAdvanced:WaterGarden.inspect().steps>before};
       },kind);
       assert.equal(continued.available,'webgl','resize after slow delivery must render again');

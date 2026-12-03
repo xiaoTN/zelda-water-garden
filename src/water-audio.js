@@ -9,7 +9,7 @@
   }
   function SceneMixer(context,output){
     this.context=context;this.kind='water';this.buses={};
-    for(var i=0,names=['water','snow','sand','cloud'];i<names.length;i++){
+    for(var i=0,names=['water','snow','sand','fog','cloud'];i<names.length;i++){
       var bus=context.createGain();bus.gain.value=i===0?1:0;bus.connect(output);this.buses[names[i]]=bus;
     }
   }
@@ -230,6 +230,57 @@
     for(var name in this.tracks){var t=this.tracks[name];if(t.node)tracks.push({scene:name,offset:t.node.offset,duration:t.buffer.duration,loop:t.node.source.loop,fading:!!t.fadeEnd});}
     return {scene:this.kind,voices:tracks,loading:Object.keys(this.tracks).filter(function(name){return this.tracks[name].loading;},this).length};
   };
-  root.WaterSound = { Music: Music, Stroke: StrokeAudio, Rolling: RollingAudio, Ripple: RippleAudio, Tap: TapAudio, OneShot: TapAudio, SceneMixer: SceneMixer, fadeParameter: fadeParameter };
+  function MistAudio(context, output) {
+    this.context = context; this.output = output; this.node = null; this.fadeEnd = 0; this.level = 0;
+    var length = Math.floor(context.sampleRate * 2);
+    var buffer = context.createBuffer(1, length, context.sampleRate), data = buffer.getChannelData(0);
+    // Soft pink-weighted breeze buffer for smooth mist whooshes with zero external assets.
+    var b0 = 0, b1 = 0, b2 = 0;
+    for (var i = 0; i < length; i++) {
+      var white = Math.random() * 2 - 1;
+      b0 = .997 * b0 + white * .029;
+      b1 = .985 * b1 + white * .032;
+      b2 = .950 * b2 + white * .048;
+      data[i] = (b0 + b1 + b2 + white * .018) * .9;
+    }
+    this.buffer = buffer;
+  }
+  MistAudio.prototype.update = function (energy) {
+    var c = this.context, strength = Number.isFinite(energy) ? Math.max(0, energy) : 0;
+    var threshold = this.node && !this.fadeEnd ? .035 : .055;
+    if (strength <= threshold || c.state !== 'running') {
+      this.stop(c.state !== 'running');
+      if (this.fadeEnd && c.currentTime >= this.fadeEnd) this.stop(true);
+      return;
+    }
+    var level = Math.min(1, (strength - .03) / .95), prev = this.level;
+    this.level = level; this.fadeEnd = 0;
+    if (!this.node) {
+      var source = c.createBufferSource(), filter = c.createBiquadFilter(), gain = c.createGain();
+      source.buffer = this.buffer; source.loop = true;
+      filter.type = 'bandpass'; filter.frequency.value = 320; filter.Q.value = .85;
+      gain.gain.value = 0;
+      source.connect(filter); filter.connect(gain); gain.connect(this.output);
+      source.start();
+      this.node = { source: source, filter: filter, gain: gain };
+    }
+    this.node.filter.frequency.setTargetAtTime(260 + level * 580, c.currentTime, .08);
+    this.node.gain.gain.setTargetAtTime(level * .26, c.currentTime, level > prev ? .06 : .18);
+  };
+  MistAudio.prototype.stop = function (immediate) {
+    this.level = 0;
+    if (!this.node) { this.fadeEnd = 0; return; }
+    if (!immediate && this.context.state === 'running') {
+      if (!this.fadeEnd) {
+        this.node.gain.gain.setTargetAtTime(0, this.context.currentTime, .14);
+        this.fadeEnd = this.context.currentTime + .72;
+      }
+      return;
+    }
+    var n = this.node; this.node = null; this.fadeEnd = 0;
+    try { n.source.stop(); } catch (error) {}
+    n.source.disconnect(); n.filter.disconnect(); n.gain.disconnect();
+  };
+  root.WaterSound = { Music: Music, Stroke: StrokeAudio, Rolling: RollingAudio, Ripple: RippleAudio, Mist: MistAudio, Tap: TapAudio, OneShot: TapAudio, SceneMixer: SceneMixer, fadeParameter: fadeParameter };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.WaterSound;
 }(typeof window !== 'undefined' ? window : global));

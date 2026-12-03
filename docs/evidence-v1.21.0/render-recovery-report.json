@@ -1,0 +1,42 @@
+[
+  {
+    "kind": "snow",
+    "renderer": "webgl",
+    "quality": "low",
+    "lost": false,
+    "status": "",
+    "hidden": true,
+    "available": "webgl",
+    "stepsAdvanced": false
+  },
+  {
+    "kind": "sand",
+    "renderer": "webgl",
+    "quality": "low",
+    "lost": false,
+    "status": "",
+    "hidden": true,
+    "available": "webgl",
+    "stepsAdvanced": false
+  },
+  {
+    "kind": "fog",
+    "renderer": "webgl",
+    "quality": "low",
+    "lost": false,
+    "status": "",
+    "hidden": true,
+    "available": "webgl",
+    "stepsAdvanced": false
+  },
+  {
+    "kind": "water",
+    "renderer": "webgl",
+    "quality": "low",
+    "lost": false,
+    "status": "",
+    "hidden": true,
+    "available": "webgl",
+    "stepsAdvanced": true
+  }
+]

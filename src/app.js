@@ -18,6 +18,7 @@
   var hints = { touch: '轻触起涟漪 · 滑动拨水 · 长按蓄波', leaf: '轻放一片叶 · 拨水送它远行', boat: '轻放纸船 · 拖动随行 · 轻甩送它远去', stone: '轻点落石，让涟漪慢慢散开', feed: '轻点撒一把鱼食 · 滑动沿水面播撒，看锦鲤游来觅食' };
   var sceneKind = 'water', natureCanvas = document.getElementById('nature');
   var sandCanvas = document.getElementById('sand'), sandRenderer = null;
+  var fogCanvas = document.getElementById('fog'), fogRenderer = null, mistAudio = null;
   var tuning = new window.GardenTuning.Settings(), developer = window.GardenDeveloper.prepare(tuning);
   var boats = new window.WaterBoats.System(tuning.values);
   var snow = new window.GardenNature.Snow(tuning.values);
@@ -26,12 +27,17 @@
   var snowHints = ['滑动留痕 · 长按轻压新雪', '轻点留下脚印 · 拖动串起足迹', '滑动雪面，从小滚大 · 快速甩动，让雪球滚远', '拖动宽铲推开积雪 · 前方与两侧自然堆起雪墙'];
   if (window.matchMedia) reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var sceneTransition = new window.SceneTransition(sceneKind, reduced), sceneVeil = document.getElementById('scene-veil');
+  var devPanel = null;
   function applyTuning() {
     sceneTransition.cover = tuning.values.sceneDuration * (reduced ? .10/.84 : 1/3);
     sceneTransition.reveal = tuning.values.sceneDuration * (reduced ? .16/.84 : 2/3);
+    if (sceneKind === 'fog' && fogRenderer && fogRenderer.available()) fogRenderer.draw(light, reduced);
   }
   applyTuning();
-  if (developer) window.GardenDeveloper.mount(tuning, applyTuning);
+  if (developer) {
+    devPanel = window.GardenDeveloper.mount(tuning, applyTuning);
+    if (devPanel) devPanel.setScene(sceneKind);
+  }
   function inputTime() { return window.performance && window.performance.now ? window.performance.now()/1000 : Date.now()/1000; }
   function gestureTime(event) {
     var stamp=event && event.timeStamp;
@@ -88,10 +94,13 @@
       terrainLoops.sandBrush = new sound.Rolling(audio, sandOutput, samples['sand-brush']);
       terrainLoops.sandFlow = new sound.Rolling(audio, sandOutput, samples['sand-flow']);
       terrainHits.sandTap = new sound.OneShot(audio, sandOutput, samples['sand-tap']);
+    } else if (sceneKind === 'fog' && !mistAudio) {
+      mistAudio = new sound.Mist(audio, sceneAudio.output('fog'));
     }
   }
   function stopTerrainAudio(immediate) {
     if (rollAudio) rollAudio.stop(immediate);
+    if (mistAudio) mistAudio.stop(immediate);
     for (var name in terrainLoops) terrainLoops[name].stop(immediate);
     for (var hit in terrainHits) {
       if (immediate) terrainHits[hit].stop();
@@ -120,7 +129,7 @@
     if(sceneAudio)for(var kind in sceneAudio.buses)sceneAudio.buses[kind].disconnect();
     if(master)master.disconnect();
     audio=null;master=null;sceneAudio=null;music=null;
-    weatherAudio=null;strokeAudio=null;tapAudio=null;stoneAudio=null;rippleAudio=null;rollAudio=null;
+    weatherAudio=null;strokeAudio=null;tapAudio=null;stoneAudio=null;rippleAudio=null;rollAudio=null;mistAudio=null;
     terrainLoops={};terrainHits={};
     if(old&&old.state!=='closed')try{old.close().catch(function(){});}catch(error){}
   }
@@ -192,6 +201,7 @@
     resizeWaterOverlay();
     natureRenderer.resize(width, height, quality !== 'normal');
     if (sandRenderer) sandRenderer.resize(width, height, quality !== 'normal');
+    if (fogRenderer) fogRenderer.resize(width, height, quality !== 'normal');
     if (renderer) renderer.destroy(); renderer = null;
     var aspect = width / height, nx = aspect >= 1 ? 192 : Math.max(64, Math.round(192 * aspect)), ny = aspect >= 1 ? Math.max(64, Math.round(192 / aspect)) : 192;
     field = new core.WaveField(nx, ny, aspect); scene = window.WaterScene.create(aspect, fallbackMode);
@@ -280,6 +290,15 @@
       fingers[id] = { sand: hit, screenX: x, screenY: y, movedAt: time === undefined ? inputTime() : time };
       return;
     }
+    if (sceneKind === 'fog') {
+      var fogHit = fogRenderer && fogRenderer.pick(p.u, p.v);
+      if (!fogHit) return;
+      initAudio();
+      garden.classList.add('touched');
+      fogRenderer.field.tap(fogHit[0], fogHit[2], .9);
+      fingers[id] = { fog: fogHit, screenX: x, screenY: y, movedAt: time === undefined ? inputTime() : time, vx: 0, vz: 0, travel: 0 };
+      return;
+    }
     if (sceneKind !== 'water') { if(!natureRenderer.available())return; p=natureRenderer.surface.point(p.u,p.v,true); if(p)beginNature(id, p, x, y, time); return; }
     var boat=boats.pick(p.u,p.v,true),surface=boats.surface(p.u,p.v),gesture=time===undefined?inputTime():time;
     if(boat && boat.held)return;
@@ -321,6 +340,25 @@
       f.screenX = x; f.screenY = y;
       f.movedAt = movedAt;
       if (hit) f.sand = hit;
+      return;
+    }
+    if (f.fog) {
+      var fogScreenDist = Math.hypot(x - f.screenX, y - f.screenY);
+      if (fogScreenDist < 1) return;
+      var fogNext = fogRenderer && fogRenderer.pick(x / width, y / height);
+      var fogMovedAt = time === undefined ? inputTime() : time;
+      var fogDt = Math.max(.008, Math.min(.08, fogMovedAt - f.movedAt));
+      if (fogNext) {
+        fogRenderer.field.stroke(f.fog, fogNext, fogDt);
+        var instVx = (fogNext[0] - f.fog[0]) / fogDt;
+        var instVz = (fogNext[2] - f.fog[2]) / fogDt;
+        f.vx = f.vx * .42 + instVx * .58;
+        f.vz = f.vz * .42 + instVz * .58;
+        f.travel += Math.hypot(fogNext[0] - f.fog[0], fogNext[2] - f.fog[2]);
+        f.fog = fogNext;
+      }
+      f.screenX = x; f.screenY = y;
+      f.movedAt = fogMovedAt;
       return;
     }
     var p = point(x, y), dx = (p.u - f.u) * width, dy = (p.v - f.v) * height, distance = Math.sqrt(dx * dx + dy * dy);
@@ -369,6 +407,14 @@
     if (f.sand) {
       delete fingers[id];
       if (terrainLoops.sandBrush && !Object.keys(fingers).length) terrainLoops.sandBrush.release();
+      return;
+    }
+    if (f.fog) {
+      var releaseAt = time === undefined ? inputTime() : time;
+      if (!cancelled && f.travel > .12 && releaseAt - f.movedAt < .14 && fogRenderer) {
+        fogRenderer.field.release(f.fog[0], f.fog[2], f.vx, f.vz);
+      }
+      delete fingers[id];
       return;
     }
     if (sceneKind !== 'water') {
@@ -427,7 +473,7 @@
       surface.addEventListener('mousedown', function (event) { if (event.button === 0) begin('mouse', event.clientX, event.clientY, gestureTime(event)); });
     }
   }
-  bindInteractions(canvas); bindInteractions(fallback); bindInteractions(natureCanvas); bindInteractions(sandCanvas);
+  bindInteractions(canvas); bindInteractions(fallback); bindInteractions(natureCanvas); bindInteractions(sandCanvas); bindInteractions(fogCanvas);
   if (!window.PointerEvent) {
     window.addEventListener('mousemove', function (event) { move('mouse', event.clientX, event.clientY, gestureTime(event)); });
     window.addEventListener('mouseup', function (event) { end('mouse', false, gestureTime(event)); });
@@ -436,27 +482,33 @@
   canvas.addEventListener('keydown', keyRipple); fallback.addEventListener('keydown', keyRipple);
   natureCanvas.addEventListener('keydown', keyRipple);
   sandCanvas.addEventListener('keydown', keyRipple);
+  fogCanvas.addEventListener('keydown', keyRipple);
   function syncSurfaces() {
-    var water = sceneKind === 'water', sandScene = sceneKind === 'sand';
-    var sandAvailable = sandScene && sandRenderer.available();
+    var water = sceneKind === 'water', sandScene = sceneKind === 'sand', fogScene = sceneKind === 'fog';
+    var sandAvailable = sandScene && sandRenderer && sandRenderer.available();
+    var fogAvailable = fogScene && fogRenderer && fogRenderer.available();
     var status = document.getElementById('render-status');
-    status.hidden = water ? !fallbackMode : sandScene ? sandAvailable : natureRenderer.available();
+    status.hidden = water ? !fallbackMode : sandScene ? sandAvailable : fogScene ? fogAvailable : natureRenderer.available();
     if (sandScene && !sandAvailable) {
-      status.textContent = sandRenderer.lost ? '3D 沙丘暂时中断，等待恢复；也可刷新重试。' : '3D 沙丘无法加载，请刷新重试。';
+      status.textContent = sandRenderer && sandRenderer.lost ? '3D 沙丘暂时中断，等待恢复；也可刷新重试。' : '3D 沙丘无法加载，请刷新重试。';
+    } else if (fogScene && !fogAvailable) {
+      status.textContent = fogRenderer && fogRenderer.lost ? '3D 迷雾暂时中断，等待恢复；也可刷新重试。' : '3D 迷雾无法加载，请刷新重试。';
     } else if (water && fallbackMode) {
       status.textContent = waterStatus;
     }
     canvas.style.display = water && !fallbackMode ? 'block' : 'none';
     fallback.style.display = 'none'; overlay.style.display = water && !fallbackMode ? 'block' : 'none';
-    natureCanvas.style.display = water || sandScene ? 'none' : 'block';
+    natureCanvas.style.display = water || sandScene || fogScene ? 'none' : 'block';
     sandCanvas.style.display = sandAvailable ? 'block' : 'none';
+    fogCanvas.style.display = fogAvailable ? 'block' : 'none';
     canvas.setAttribute('aria-hidden', String(!water || fallbackMode)); canvas.tabIndex = water && !fallbackMode ? 0 : -1;
     fallback.setAttribute('aria-hidden', 'true'); fallback.tabIndex = -1;
-    natureCanvas.setAttribute('aria-hidden', String(water || sandScene)); natureCanvas.tabIndex = sceneKind === 'snow' ? 0 : -1;
+    natureCanvas.setAttribute('aria-hidden', String(water || sandScene || fogScene)); natureCanvas.tabIndex = sceneKind === 'snow' ? 0 : -1;
     sandCanvas.setAttribute('aria-hidden', String(!sandAvailable)); sandCanvas.tabIndex = sandAvailable ? 0 : -1;
+    fogCanvas.setAttribute('aria-hidden', String(!fogAvailable)); fogCanvas.tabIndex = fogAvailable ? 0 : -1;
   }
   function syncNatureControls() {
-    var water = sceneKind === 'water', snowScene = sceneKind === 'snow', sandScene = sceneKind === 'sand';
+    var water = sceneKind === 'water', snowScene = sceneKind === 'snow', sandScene = sceneKind === 'sand', fogScene = sceneKind === 'fog';
     var toolbar = document.querySelector('.toolbar');
     document.querySelector('.modes').hidden = !water;
     document.getElementById('nature-modes').hidden = !snowScene;
@@ -466,14 +518,14 @@
       var active = i === natureModes.snow;
       controls[i].classList.toggle('selected', active); controls[i].setAttribute('aria-pressed', String(active));
     }
-    hint.textContent = water ? hints[mode] : snowScene ? snowHints[natureModes.snow] : '轻触或划过沙坡，看细沙慢慢滑落';
+    hint.textContent = water ? hints[mode] : snowScene ? snowHints[natureModes.snow] : sandScene ? '轻触或划过沙坡，看细沙慢慢滑落' : '轻划拨开流雾 · 雾气顺势跟随，又很快合拢';
     natureCanvas.setAttribute('aria-label', '交互雪地，' + snowHints[natureModes.snow] + '；空格或回车触碰中央');
     var weatherName = rain ? window.WaterWeather.profiles[weather.level].name : '下雨';
     var rainButton = document.getElementById('rain'); rainButton.hidden = !water; rainButton.querySelector('span').textContent = weatherName;
     rainButton.setAttribute('aria-pressed', String(rain)); rainButton.setAttribute('aria-label', rain ? '选择雨势，当前' + weatherName : '开启小雨并选择雨势');
-    document.getElementById('reset').querySelector('span').textContent = water ? '平静' : sandScene ? '复原' : '新雪';
-    document.getElementById('reset').setAttribute('aria-label', water ? '让水池归于平静' : sandScene ? '复原沙丘' : '铺一场新雪，清除足迹和雪球');
-    toolbar.setAttribute('aria-label', water ? '水面互动' : sandScene ? '沙丘互动' : '雪地互动');
+    document.getElementById('reset').querySelector('span').textContent = water ? '平静' : sandScene ? '复原' : fogScene ? '聚雾' : '新雪';
+    document.getElementById('reset').setAttribute('aria-label', water ? '让水池归于平静' : sandScene ? '复原沙丘' : fogScene ? '让迷雾重新合拢' : '铺一场新雪，清除足迹和雪球');
+    toolbar.setAttribute('aria-label', water ? '水面互动' : sandScene ? '沙丘互动' : fogScene ? '迷雾互动' : '雪地互动');
   }
   function commitScene(kind) {
     if (kind === sceneKind) return;
@@ -484,18 +536,24 @@
       sandRenderer = new window.SandRenderer(sandCanvas, syncSandContext);
       sandRenderer.resize(width, height, quality !== 'normal');
     }
+    if (kind === 'fog' && !fogRenderer) {
+      fogRenderer = new window.FogRenderer(fogCanvas, tuning.values, syncFogContext);
+      fogRenderer.resize(width, height, quality !== 'normal');
+    }
     garden.setAttribute('data-scene', kind); garden.classList.remove('touched');
-    var titles = { water: '水光', snow: '雪落', sand: '沙丘' };
+    var titles = { water: '水光', snow: '雪落', sand: '沙丘', fog: '雾霭' };
     document.getElementById('scene-title').textContent = titles[kind]; document.title = '片刻 · ' + titles[kind];
     garden.setAttribute('aria-label', document.title);
-    document.getElementById('scene-subtitle').textContent = { water: '风过水面，留下一点温柔', snow: '雪落无声，时光也轻了', sand: '' }[kind];
-    document.querySelector('.pool-caption').textContent = { water: '✧ 一池水，一点宁静 ✧', snow: '✧ 把足迹，轻轻留在雪里 ✧', sand: '' }[kind];
-    document.querySelector('.footnote').textContent = { water: '风吹过的地方，水会记得。', snow: '每一步，都有柔软的回声。', sand: '' }[kind];
+    document.getElementById('scene-subtitle').textContent = { water: '风过水面，留下一点温柔', snow: '雪落无声，时光也轻了', sand: '', fog: '指尖拨雾，山色浮现片刻' }[kind];
+    document.querySelector('.pool-caption').textContent = { water: '✧ 一池水，一点宁静 ✧', snow: '✧ 把足迹，轻轻留在雪里 ✧', sand: '', fog: '' }[kind];
+    document.querySelector('.footnote').textContent = { water: '风吹过的地方，水会记得。', snow: '每一步，都有柔软的回声。', sand: '', fog: '' }[kind];
     var selectors = document.querySelectorAll('[data-scene]');
     for (var i = 0; i < selectors.length; i++) if (selectors[i].tagName === 'BUTTON') { var selected = selectors[i].getAttribute('data-scene') === kind; selectors[i].classList.toggle('selected', selected); selectors[i].setAttribute('aria-pressed', String(selected)); }
     showRainOptions(false); if(weatherAudio){weatherAudio.stop();if(kind==='water')weatherAudio.setLevel(weather.level);}
     syncSurfaces(); syncNatureControls();
+    if (devPanel) devPanel.setScene(kind);
     if (kind === 'sand') sandRenderer.draw(light, reduced);
+    else if (kind === 'fog') fogRenderer.draw(light, reduced);
     else if (kind !== 'water') natureRenderer.draw(light, now, natureWeather.snow, reduced);
     if (audioActive()) initAudio();
   }
@@ -615,6 +673,14 @@
       }
       return;
     }
+    if (sceneKind === 'fog') {
+      if (fogRenderer && fogRenderer.available()) {
+        fogRenderer.field.update(dt, reduced);
+        if (mistAudio) mistAudio.update(sceneTransition.phase === 'idle' ? fogRenderer.field.energy : 0);
+        fogRenderer.draw(light, reduced);
+      }
+      return;
+    }
     if(!natureRenderer.available()){fingers={};snow.stopMotion();natureRenderer.draw(light,now,false,reduced);return;}
     for (var id in fingers) {
       var f = fingers[id], selected = natureModes[sceneKind];
@@ -639,7 +705,7 @@
     garden.setAttribute('data-light', String(light));
     document.getElementById('light-label').textContent = name; this.setAttribute('aria-label', '切换光照，当前' + name);
     this.querySelector('.sun-icon').textContent = ['☼','◐','☾'][light];
-    notice(sceneKind === 'water' ? ['晨光落在水底','把一池水染成暮色','月光与萤火，陪你片刻'][light] : sceneKind === 'snow' ? ['晨光照亮新雪','雪原染上晚霞','月光静静落在雪上'][light] : name);
+    notice(sceneKind === 'water' ? ['晨光落在水底','把一池水染成暮色','月光与萤火，陪你片刻'][light] : sceneKind === 'snow' ? ['晨光照亮新雪','雪原染上晚霞','月光静静落在雪上'][light] : sceneKind === 'fog' ? ['晨光照透薄雾','晚霞染亮雾霭','月光轻拂流雾'][light] : name);
   });
   function showRainOptions(show) {
     rainOptions.hidden = !show; document.getElementById('rain').setAttribute('aria-expanded', String(show));
@@ -673,6 +739,13 @@
       sandRenderer.field.clear();
       stopTerrainAudio();
       notice('沙丘已复原');
+      return;
+    }
+    if (sceneKind === 'fog') {
+      fingers = {};
+      if (fogRenderer) fogRenderer.field.clear();
+      stopTerrainAudio();
+      notice('迷雾重新合拢');
       return;
     }
     if (strokeAudio) strokeAudio.stop();
@@ -800,11 +873,12 @@
     }
     // Water follows the display clock, including 90/120 Hz panels. Physics keeps
     // its fixed 60 Hz accumulator below; quality tiers reduce rendering cost.
-    if (sceneKind === 'water' || time - lastRender >= (quality === 'normal' ? 32 : 40)) {
+    if (sceneKind === 'water' || sceneKind === 'fog' || time - lastRender >= (quality === 'normal' ? 32 : 40)) {
       var dt = Math.min(.08, (time - lastRender) / 1000 || .033); lastRender = time;
       // Long audio tails finish even while their water scene is inactive.
       if (strokeAudio) strokeAudio.update();
       if (rollAudio) rollAudio.update();
+      if (mistAudio && sceneKind !== 'fog') mistAudio.update(0);
       for (var loop in terrainLoops) terrainLoops[loop].update();
       if (weatherAudio) weatherAudio.update();
       if (music) music.update();
@@ -854,6 +928,7 @@
       frameSamples = 0; frameTotal = 0;
       if (slowFrames >= 2 && quality === 'normal') { quality = 'low'; resizeWaterOverlay(); if (renderer) { renderer.low = true; renderer.resize(width, height); } natureRenderer.resize(width, height, true); drops.length = 0; slowFrames = 0; }
       if (quality !== 'normal' && sandRenderer && !sandRenderer.low) sandRenderer.resize(width, height, true);
+      if (quality !== 'normal' && fogRenderer && !fogRenderer.low) fogRenderer.resize(width, height, true);
       if (quality !== 'normal') slowFrames = 0;
     }
     frameId = requestAnimationFrame(tick);
@@ -870,6 +945,13 @@
     if(sandRenderer.lost)stopTerrainAudio();
     syncSurfaces();
     sandRenderer.draw(light, reduced);
+  }
+  function syncFogContext() {
+    if (sceneKind !== 'fog') return;
+    fingers = {};
+    if (fogRenderer && fogRenderer.lost) stopTerrainAudio();
+    syncSurfaces();
+    if (fogRenderer && fogRenderer.available()) fogRenderer.draw(light, reduced);
   }
   canvas.addEventListener('webglcontextrestored', function () {
     if (lostCount > 1) return;
@@ -952,6 +1034,27 @@
       tapPlayed: terrainHits.sandTap ? terrainHits.sandTap.played : 0,
       drawCalls: sandRenderer.drawCalls, hit: typeof u === 'number' ? sandRenderer.pick(u, v) : null,
       bufferWidth: sandCanvas.width, bufferHeight: sandCanvas.height
+    };
+  } };
+  window.FogGarden = { inspect: function (u, v) {
+    if (!fogRenderer) return null;
+    var state = fogRenderer.field.inspect();
+    return {
+      renderer: fogRenderer.available() ? 'webgl' : 'unavailable',
+      error: fogRenderer.error,
+      quality: fogRenderer.low ? 'low' : 'normal',
+      triangles: fogRenderer.triangles,
+      drawCalls: fogRenderer.drawCalls,
+      active: state.active,
+      steps: state.steps,
+      revision: state.revision,
+      energy: state.energy,
+      maxClear: state.maxClear,
+      wakes: state.wakes,
+      mistAudio: !!(mistAudio && mistAudio.node),
+      mistFading: !!(mistAudio && mistAudio.fadeEnd),
+      hit: typeof u === 'number' ? fogRenderer.pick(u, v) : null,
+      bufferWidth: fogCanvas.width, bufferHeight: fogCanvas.height
     };
   } };
   resize();

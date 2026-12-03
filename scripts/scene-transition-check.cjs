@@ -33,7 +33,7 @@ const server = require('./serve.cjs')(), reports = [], errors = [];
       reports.push({quality:low?'low':'normal',scenario:'selected defaults and panel reset',tuning,result:'passed'});
       const coverFrames=Math.ceil(tuning.sceneDuration/3/.02),coverHalf=Math.floor(coverFrames/2);
       const revealFrames=Math.ceil(tuning.sceneDuration*2/3/.02),revealHalf=Math.floor(revealFrames/2);
-      for (const target of ['snow','sand','water','sand','snow','water']) {
+      for (const target of ['snow','sand','fog','water','fog','sand','snow','water']) {
         const before = await page.evaluate(() => NatureGarden.inspect().scene);
         await page.evaluate(target => document.querySelector('button[data-scene="'+target+'"]').click(),target);
         assert.equal(await page.evaluate(()=>NatureGarden.inspect().scene),before,'the world must not change on the click');
@@ -62,7 +62,7 @@ const server = require('./serve.cjs')(), reports = [], errors = [];
         assert.equal(await page.evaluate(()=>document.getElementById('garden').getAttribute('aria-busy')),'false');
         const state = await page.evaluate(()=>{
           const scene=NatureGarden.inspect().scene;
-          return scene==='water'?WaterGarden.inspect():scene==='sand'?SandGarden.inspect():NatureGarden.inspect();
+          return scene==='water'?WaterGarden.inspect():scene==='sand'?SandGarden.inspect():scene==='fog'?FogGarden.inspect():NatureGarden.inspect();
         });
         assert.equal(state.renderer,'webgl');assert((state.surfaceTriangles||state.triangles)>0);
         reports.push({quality:low?'low':'normal',from:before,to:target,cover:cover.opacity,midpoint:midpoint.opacity,reveal:reveal.opacity});
