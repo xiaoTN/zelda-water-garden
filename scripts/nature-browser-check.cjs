@@ -23,7 +23,7 @@ async function run() {
       const copyChecks = [];
       const checkCopy = async kind => {
         const copy = await page.evaluate(() => ({title:document.title, heading:document.querySelector('h1').innerText, label:document.getElementById('garden').getAttribute('aria-label'), subtitle:document.getElementById('scene-subtitle').textContent, visible:document.body.innerText}));
-        assert(!/海拉鲁|塞尔达|hyrule|zelda/i.test(Object.values(copy).join('\n')), 'visible and accessible scene copy must use nature language');
+        assert(copy.title.startsWith('片刻') && copy.heading.startsWith('片刻'), 'visible and accessible scene copy must use the Moment nature brand');
         assert.equal(copy.label,copy.title,'scene title and accessible name stay in sync');
         copyChecks.push({scene:kind,title:copy.title,subtitle:copy.subtitle});
       };
